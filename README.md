@@ -115,6 +115,8 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 ├── code/        # IoT edge & microcontroller code (Raspberry Pi hub, ESP32 nodes, GSM SMS utility)
 │   ├── README.md
 │   └── send_sms.py   # Python GSM SMS utility (Neoway M590 serial modem)
+├── components/  # Hardware, sensor, actuator, and process component inventory & roles
+│   └── README.md
 ├── crm/         # Custom MineLoop CRM design (data model, QR Passports, Release Gate, SMS/WhatsApp)
 │   └── README.md
 ├── report/      # Final reports linked directly to verified proofs in research/
@@ -127,6 +129,7 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 | Folder | Documentation | Scope |
 | :--- | :--- | :--- |
 | `code/` | [`code/README.md`](code/README.md) | IoT control architecture (Raspberry Pi + ESP32) and `send_sms.py` GSM SMS CLI usage |
+| `components/` | [`components/README.md`](components/README.md) | Authoritative list of hardware, sensor, actuator, and process components and their roles |
 | `crm/` | [`crm/README.md`](crm/README.md) | Custom MineLoop CRM design, data entities, QR Block Passport, and Quality Release Gate |
 | `report/` | [`report/README.md`](report/README.md) | Final report index, claim-to-proof citation rules (`../research/`), and pre-publish checklist |
 | `research/` | [`research/README.md`](research/README.md) | Research & evidence rules, proof tracks, and Master Proof Index (`PRF-XXX`) |
