@@ -1,0 +1,101 @@
+# MineLoop — Bench Prototype Wiring (Draft)
+
+[← Code README](README.md) · [Handoff](../docs/HANDOFF.md) · [Decision Log](../docs/DECISIONS.md)
+
+---
+
+> **Status: Draft.** This wiring uses boards the team already has ([D-12](../docs/DECISIONS.md)). Items marked **Assumed** must be confirmed on the real parts before power-up. The field target architecture (Raspberry Pi hub + ESP32 nodes) is described in [`README.md`](README.md).
+
+## Assumptions to Confirm
+
+| Item | Assumption | Open decision |
+| :--- | :--- | :--- |
+| Hub | Raspberry Pi 3 (Model B or B+) | O-04 |
+| Station 2 board | An Arduino Uno is available in addition to the Mega | O-04 |
+| Turbidity sensor | Common analog-output hobby module (VCC / GND / analog OUT) | O-03 |
+| E-stop | Has a spare contact for the software sense line | O-05 |
+
+---
+
+## System Overview
+
+| Board | Role | Link to hub |
+| :--- | :--- | :--- |
+| **Raspberry Pi 3** (hub) | Batch state machine, per-grade water totals (weight from Mega + grade from Uno), local dashboard over its Wi-Fi hotspot, CSV log on the SD card, network time when online, SMS alerts | — |
+| **NodeMCU** (pit node) | Drives the feed-pump relay; reads the level probe and stops the pump locally at the level line | Wi-Fi |
+| **Arduino Mega** (Station 1) | Reads load cells via HX711; operator restart button; E-stop sense; alarm LED | USB serial |
+| **Arduino Uno** (Station 2) | Reads the turbidity sensor; drives the servo that swings the outlet over the Grade A / B / C jars | USB serial |
+| **Neoway M590E** GSM modem | Offline SMS alerts via [`send_sms.py`](send_sms.py) logic | Pi UART |
+
+---
+
+## Raspberry Pi 3 (Hub)
+
+| Connection | Pi side | Other side |
+| :--- | :--- | :--- |
+| Arduino Mega | USB port 1 | Mega USB |
+| Arduino Uno | USB port 2 | Uno USB |
+| NodeMCU, operator laptop/phone | Pi Wi-Fi hotspot | Wi-Fi |
+| GSM modem TX → Pi | Physical pin 10 (GPIO15 RXD) | Modem TX **through a 1 kΩ / 2 kΩ divider if the modem's TX is 5 V** (Pi pins are 3.3 V only) |
+| Pi → GSM modem RX | Physical pin 8 (GPIO14 TXD) | Modem RX |
+| Ground | Physical pin 6 (GND) | Modem GND |
+
+**Pi serial setup:** enable the serial hardware, disable the login shell on serial, and add `dtoverlay=disable-bt` so the full UART is on pins 8/10.
+
+---
+
+## Neoway M590E GSM Modem
+
+- Power it from its **own supply** (bench: the 12 V DC jack on the module board). **Never power it from the Pi** — transmit bursts draw more current than the Pi can supply.
+- The M590E is **2G only**. Use a SIM from an operator that still runs 2G service in the area.
+- Common ground with the Pi.
+
+---
+
+## NodeMCU — Pit Node
+
+| NodeMCU pin | Connects to |
+| :--- | :--- |
+| D1 | Relay module IN |
+| VIN / G | Relay module power |
+| D2 and G | Level-probe screws (probe shorts through the sludge at the level line) |
+
+**Pump power path:** 12 V supply + → **E-stop (normally-closed contact)** → relay COM → relay NO → pump +. Pump − → 12 V supply −. The E-stop cuts pump power directly, independent of any software ([D-15](../docs/DECISIONS.md)).
+
+---
+
+## Arduino Mega — Station 1 (Dewatering)
+
+| Mega pin | Connects to |
+| :--- | :--- |
+| D2 | HX711 DT |
+| D3 | HX711 SCK |
+| 5V / GND | HX711 VCC / GND |
+| D4 | Operator restart button (to GND) |
+| D5 | E-stop sense contact (to GND). If the E-stop has no spare contact, jumper D5 to GND and rely on the hard-wired cut. |
+| D8 | Alarm LED through a 1 kΩ resistor |
+
+Load cells connect to the HX711 as a full bridge (E+, E−, A+, A−).
+
+---
+
+## Arduino Uno — Station 2 (Grading)
+
+| Uno pin | Connects to |
+| :--- | :--- |
+| 5V / GND | Turbidity sensor VCC / GND |
+| A0 | Turbidity sensor analog OUT |
+| D9 | SG90 servo signal |
+
+**Servo power:** from a **separate 5 V supply** with a 470 µF capacitor across it, not from the Uno's 5 V pin. Tie all grounds together.
+
+---
+
+## Safety Behaviour (all boards)
+
+- Every node goes to its safe state on its own if it hears nothing from the hub for longer than the configured watchdog timeout ([D-15](../docs/DECISIONS.md)):
+  - NodeMCU: pump relay off.
+  - Uno: outlet to **Grade C**.
+  - Mega: alarm LED on, report fault when the hub returns.
+- On startup, every board starts in the safe state and waits for the hub.
+- Any fault needs a **manual operator restart** (Mega D4 button) before the batch continues.
