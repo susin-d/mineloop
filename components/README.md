@@ -30,8 +30,8 @@ This directory maintains the authoritative list of **MineLoop** physical, electr
 | :--- | :--- | :--- | :--- |
 | **Intake Level Sensor / Shutoff Switch** | Stage 1 — Dewatering | Monitors sludge level in the feed vessel and triggers automated level shutoff to prevent overflow. | `Active Architecture` |
 | **Load Cells** *(Dewatering Bed / Bag Mass)* | Stage 1 & 2 — Dewatering & Water Accounting | Continuously track geotextile dewatering bag mass to monitor cake dewatering progress, flag pressing readiness, and compute **flowless water volume accounting** (crediting recovered water to the active grade via weight drops rather than clog-prone mechanical flow meters). | `Active Architecture` |
-| **Inline Dual-Angle IR Turbidity Sensor** | Stage 2 — Optical Water Grading | Measures transmitted and scattered infrared light with ambient-light cancellation inside a bubble-free optical measurement chamber to classify filtrate into **Grade A**, **Grade B**, or **Grade C** (calibrated against a laboratory turbidimeter). | `Active Architecture` |
-| **Optical Measurement Chamber** | Stage 2 — Optical Water Grading | Bubble-free inline flow cell housing the dual-angle IR turbidity sensor to ensure stable, repeatable optical readings. | `Active Architecture` |
+| **Inline Optical Turbidity Sensor** | Stage 2 — Optical Water Grading | Measures filtrate cloudiness inside a bubble-free measurement chamber to classify it into **Grade A**, **Grade B**, or **Grade C**, calibrated against a laboratory turbidimeter. Bench prototype uses an available analog turbidity module; final field sensor design is open ([D-13](../docs/DECISIONS.md)). | `Active Architecture` |
+| **Optical Measurement Chamber** | Stage 2 — Optical Water Grading | Bubble-free inline flow cell housing the turbidity sensor to ensure stable, repeatable optical readings. | `Active Architecture` |
 | **Hardware E-Stop (Emergency Stop) Switch** | Cross-Stage — Hardware Safety | Provides physical power isolation independent of software and signals the control layer; engagement forces water routing to **Grade C** recirculation, halts sludge feed pumping, and requires manual operator reset. | `Active Architecture` |
 
 ---
@@ -45,7 +45,7 @@ This directory maintains the authoritative list of **MineLoop** physical, electr
 | **PAM Flocculant Dosing & Gentle Mixing Unit** | Stage 1 — Dewatering | Meters anionic polyacrylamide (PAM) flocculant (tuned via site jar testing) and gently mixes slurry to aggregate fine mineral particles without shearing flocs. | `Active Architecture` |
 | **Geotextile Dewatering Bag & Drainage Bed** | Stage 1 — Dewatering | Gravity-filters flocculated slurry over a drainage bed, retaining dewatered mineral sludge cake while releasing filtrate to Stage 2 optical grading. | `Active Architecture` |
 | **Automated 3-Way Diverter Valve** | Stage 2 — Optical Water Grading | Routes graded filtrate to **Grade A** (plant M-sand washing), **Grade B** (dust suppression & block curing), or **Grade C** (recirculation for re-filtration). Defaults to **Grade C** on startup, fault, or E-stop. | `Active Architecture` |
-| **Block Mixer & Block Press** | Stage 3 — Block Production | Blends dewatered sludge cake with quarry dust and OPC cement into a semi-dry mix and presses paving/building blocks while logging physical inspection data (press force, mass, density). | `Active Architecture` |
+| **Block Mixer & Block Press** | Stage 3 — Block Production | Blends dewatered sludge cake with quarry dust and a binder (OPC or geopolymer) into a semi-dry mix and presses paving/building blocks while logging physical inspection data (press force, mass, density). | `Active Architecture` |
 | **Shade Curing Yard / Grade B Curing Setup** | Stage 3 — Block Production | Cures pressed blocks using recovered **Grade B** water, eliminating freshwater demand during curing. | `Active Architecture` |
 | **Compression-Strength Testing Apparatus** | Stage 3 — Quality Release Gate | Verifies block compression strength prior to transitioning batches from `PendingTest` to `Released` (or `Held` on failure) in the CRM. | `Active Architecture` |
 
@@ -56,8 +56,33 @@ This directory maintains the authoritative list of **MineLoop** physical, electr
 | Component | System Stage | Role & Use | Status |
 | :--- | :--- | :--- | :--- |
 | **Anionic Polyacrylamide (PAM) Flocculant** | Stage 1 — Dewatering | Coagulates/flocculates fine mineral particles in pit sludge; dosing is calibrated per site via jar testing. | `Active Architecture` |
-| **Quarry Dust & Ordinary Portland Cement (OPC)** | Stage 3 — Block Production | Structural binder and aggregate blended with dewatered mineral sludge cake to produce paving and building blocks. | `Active Architecture` |
+| **Quarry Dust** | Stage 3 — Block Production | Aggregate blended with dewatered mineral sludge cake. | `Active Architecture` |
+| **Ordinary Portland Cement (OPC)** | Stage 3 — Block Production | Binder for the **cement product line** ([D-10](../docs/DECISIONS.md)). | `Active Architecture` |
+| **Fly Ash and/or GGBS** | Stage 3 — Block Production | Precursor powders for the **geopolymer product line** ([D-10](../docs/DECISIONS.md)). | `Active Architecture` |
+| **Alkaline Activator (Sodium Hydroxide + Sodium Silicate)** | Stage 3 — Block Production | Activates the geopolymer reaction. **Caustic:** handle with gloves and eye protection; add to water, never water to solid NaOH. | `Active Architecture` |
 | **QR Block Passport Labels / Identifiers** | Stage 3 & 4 — Traceability | Unique batch-linked QR codes applied to blocks/lots, resolving to public read-only **QR Block Passports** in the [Custom MineLoop CRM](../crm/README.md). | `Active Architecture` |
+
+---
+
+## 5. Bench Prototype Parts
+
+Parts in hand for the bench prototype ([D-12](../docs/DECISIONS.md)). Wiring is in [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md).
+
+| Component | Role on the Bench | Status |
+| :--- | :--- | :--- |
+| **Raspberry Pi 3** | Hub: batch state machine, dashboard on Wi-Fi hotspot, CSV log, SMS | `Active` (model to confirm) |
+| **NodeMCU** | Pit node: feed-pump relay and level probe | `Active` |
+| **Arduino Mega** | Station 1: load cells via HX711, restart button, E-stop sense, alarm LED | `Active` |
+| **Arduino Uno** | Station 2: turbidity sensor and outlet servo | `Active` (availability to confirm) |
+| **Load Cells + HX711 Amplifier** | Bag weight for dewatering progress and water accounting | `Active` |
+| **Analog Turbidity Sensor Module** | Bench water grading | `Active` (model to confirm) |
+| **SG90 Servo** | Swings the outlet tube over Grade A / B / C jars | `Active` |
+| **Relay Module** | Switches the feed pump | `Active` |
+| **DC Submersible Pump** | Feed pump; gravity feed is the fallback ([D-14](../docs/DECISIONS.md)) | `Active` |
+| **Screw-Terminal Level Probe** | Stops the pump at the feed-vessel level line | `Active` |
+| **Emergency-Stop Switch** | Hard-wired cut of pump power | `Active` |
+| **Neoway M590E GSM Modem** | Offline SMS (2G only; own power supply) | `Active` |
+| **Turbine Flow Sensor** | Considered for water metering | `Deprecated` — replaced by load-cell accounting ([D-04](../docs/DECISIONS.md)) |
 
 ---
 
