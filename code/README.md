@@ -17,7 +17,13 @@ MineLoop uses a **dual-tier edge control architecture** built for dusty, connect
 | Tier | Platform | Responsibilities |
 | :--- | :--- | :--- |
 | **Main Edge Hub** | **Raspberry Pi** | Process orchestration, local live dashboard hosting, persistent telemetry logging, synchronization with the [Custom MineLoop CRM](../crm/README.md), and cellular **GSM SMS** alerts & buyer updates. |
-| **Backup & Distributed IoT Nodes** | **ESP32** | Redundant failover supervision alongside distributed field sensing and actuation—covering screened intake level shutoff, continuous load-cell dewatering tracking, flowless weight-based water volume accounting, inline dual-angle IR turbidity grading, fail-safe-to-Grade-C diverter control, and hardware E-stop monitoring. |
+| **Backup & Distributed IoT Nodes** | **ESP32** | Redundant failover supervision alongside distributed field sensing and actuation—covering screened intake level shutoff, continuous load-cell dewatering tracking, flowless weight-based water volume accounting, inline optical turbidity grading, fail-safe-to-Grade-C diverter control, and hardware E-stop monitoring. |
+
+---
+
+## Bench Prototype
+
+The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](../docs/DECISIONS.md)): a **Raspberry Pi 3 hub**, a **NodeMCU** pit node, an **Arduino Mega** for Station 1 (dewatering) and an **Arduino Uno** for Station 2 (grading), plus the Neoway M590E modem. Wiring, power and safety behaviour are in [`BENCH-WIRING.md`](BENCH-WIRING.md) (draft).
 
 ---
 
@@ -25,6 +31,8 @@ MineLoop uses a **dual-tier edge control architecture** built for dusty, connect
 
 | Path | Status | Description |
 | :--- | :--- | :--- |
+| [`BENCH-WIRING.md`](BENCH-WIRING.md) | **Draft** | Bench prototype wiring, power and safety behaviour. |
+| `bench/` | *(Planned)* | Bench programs: Pi hub (Python), NodeMCU pit node, Mega Station 1 and Uno Station 2 sketches. |
 | [`send_sms.py`](send_sms.py) | **Available** | Standalone Python CLI utility for sending offline GSM-03.38 SMS alerts and buyer notifications via a Neoway M590 serial cellular modem. |
 | `raspberry_pi/` | *(Planned)* | Main edge hub orchestrator, local operator dashboard, telemetry store, and CRM sync client. |
 | `esp32/` | *(Planned)* | Failover controller firmware and distributed IoT station firmware modules. |

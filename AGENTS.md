@@ -9,7 +9,7 @@ This file provides authoritative project context, folder boundaries, evidence ru
 **MineLoop** is an on-site, closed-loop M-sand (manufactured sand) settling-pit sludge recycling system targeting M-sand washing plants across India and global quarrying hubs. It converts pit sludge into two traceable outputs:
 
 1. **Graded Reusable Water:** Inline optical turbidity grading into **Grade A** (plant M-sand washing), **Grade B** (dust suppression and block curing), and **Grade C** (recirculated for re-filtration).
-2. **Quality-Certified Paving & Building Blocks:** Dewatered mineral cake blended with quarry dust and OPC cement, pressed, cured with recovered Grade B water, verified at a compression-strength **Quality Release Gate**, and dispatched with a **QR Block Passport**.
+2. **Quality-Certified Paving & Building Blocks:** Dewatered mineral cake blended with quarry dust and a binder (OPC cement or geopolymer — two product lines), pressed, cured with recovered Grade B water, verified at a compression-strength **Quality Release Gate**, and dispatched with a **QR Block Passport**.
 
 ---
 
@@ -18,9 +18,10 @@ This file provides authoritative project context, folder boundaries, evidence ru
 Always align new code, diagrams, and documentation with the current system architecture:
 
 - **Main Edge Controller:** **Raspberry Pi** (process orchestration, local live dashboard, telemetry logging, CRM sync, and cellular **GSM SMS** alerts & buyer updates).
-- **Backup & Field Controllers:** **ESP32** (redundant failover controller + distributed IoT station nodes for level shutoff, load-cell dewatering & flowless water volume accounting, dual-angle IR turbidity sensing, fail-safe diverter, and E-stop monitoring).
+- **Backup & Field Controllers:** **ESP32** (redundant failover controller + distributed IoT station nodes for level shutoff, load-cell dewatering & flowless water volume accounting, inline optical turbidity sensing, fail-safe diverter, and E-stop monitoring).
 - **Offline Communications:** Direct cellular **GSM SMS** via Neoway M590 serial modem (`code/send_sms.py`) for remote quarry alerts and offline-capable buyer updates.
 - **CRM & Traceability:** **Custom MineLoop CRM** (`crm/`, currently tech-stack-agnostic) with QR Block Passports, Quality Release Gating (`Pressed → Curing → PendingTest → Released / Held → Dispatched`), and **SMS + WhatsApp** buyer notifications.
+- **Bench Prototype:** Raspberry Pi hub + NodeMCU pit node + Arduino Mega (Station 1) + Arduino Uno (Station 2), using parts in hand. Documented as a draft in `code/BENCH-WIRING.md`; ESP32 remains the field target (see `docs/DECISIONS.md`, D-12).
 - **Scale Policy:** Keep documentation **scale-agnostic** until plant/batch sizing is formally finalized and verified.
 
 ### Deprecated Details — Do NOT Reintroduce
@@ -37,7 +38,8 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 | Path | Role | Agent Guidelines |
 | :--- | :--- | :--- |
 | `README.md` | External pitch & stakeholder overview | Keep concise, scale-agnostic, and free of low-level pinout tables or unverified figures. |
-| `code/` | IoT edge hub, ESP32 firmware & comms utilities (`code/README.md`) | Document CLI/setup clearly; keep Raspberry Pi + ESP32 roles consistent; preserve fail-safe defaults. |
+| `docs/` | Team handoff, decision log (`D-XX`), test plan, glossary | Read `docs/HANDOFF.md` first. Log every design choice in `docs/DECISIONS.md`; never renumber entries. No measured numbers here — those go in `research/`. |
+| `code/` | IoT edge hub, ESP32 firmware, bench prototype wiring & comms utilities (`code/README.md`, `code/BENCH-WIRING.md`) | Document CLI/setup clearly; keep Raspberry Pi + ESP32 roles consistent; preserve fail-safe defaults. |
 | `crm/` | Custom MineLoop CRM design & implementation (`crm/README.md`) | Keep design tech-stack-agnostic until the user selects a stack; enforce `Released`-only order dispatch. |
 | `research/` | Research rules, verified stats, lab logs & field proofs (`research/README.md`) | Separate `Verified`, `In Progress`, and `Provisional` entries; assign sequential `PRF-XXX` Proof IDs. |
 | `report/` | Final stakeholder & technical reports (`report/README.md`) | Every quantitative claim, lab result, or economic metric must cite a `Verified` `PRF-XXX` link in `../research/`. |
@@ -60,6 +62,11 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 - **No secrets or personal identifiers:** Never place real phone numbers, SIM PINs, Wi-Fi passwords, API keys, or unredacted quarry identities into documentation, examples, or new source files. Use placeholders (e.g., `+91XXXXXXXXXX`) in docs and environment variables/untracked config in code.
 - **Respect existing code scope:** Do not modify existing code files (such as `code/send_sms.py`) unless explicitly requested.
 
-### 4. Git Hygiene
+### 4. Decisions & Patent Caution
+- **Decision log:** Record each architecture, process or product decision as a new `D-XX` entry in `docs/DECISIONS.md`; supersede rather than edit old entries.
+- **Patent caution:** A patent application for the core method is being prepared. Until the faculty in-charge confirms filing, do not add new detection algorithms, calibration methods, control logic or test data that explain how the method works to this public repository.
+
+### 5. Git Hygiene
+- Work on a branch and open a pull request; do not push straight to `main`.
 - Keep commits small, descriptive, and logically grouped.
 - Do not commit secrets, `.env` files, virtual environments (`.venv/`), caches (`__pycache__/`), or temporary scratch files.

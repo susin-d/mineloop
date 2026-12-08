@@ -18,7 +18,7 @@ Across India and global quarrying hubs, M-sand washing plants continuously accum
    - **Grade A:** Clean enough to return directly to plant M-sand washing.
    - **Grade B:** Routed for site dust suppression and block curing.
    - **Grade C:** Automatically recirculated back for re-filtration.
-2. **Quality-Certified Paving & Building Blocks:** Dewatered mineral cake is blended with quarry dust and cement, pressed into blocks, cured using recovered Grade B water, verified through compression-strength testing, and dispatched with a **QR-linked digital passport**.
+2. **Quality-Certified Paving & Building Blocks:** Dewatered mineral cake is blended with quarry dust and a binder (cement or geopolymer), pressed into blocks, cured using recovered Grade B water, verified through compression-strength testing, and dispatched with a **QR-linked digital passport**.
 
 ---
 
@@ -32,14 +32,14 @@ flowchart TD
     S1_FEED --> S1_BAG["Geotextile Dewatering Bag & Load-Cell Tracking"]
 
     %% Water Stream
-    S1_BAG -->|"Recovered Filtrate"| S2_CELL["Stage 2: Inline Dual-Angle IR Turbidity Cell"]
+    S1_BAG -->|"Recovered Filtrate"| S2_CELL["Stage 2: Inline Optical Turbidity Sensing"]
     S2_CELL --> S2_SORT{"Automated 3-Way Diverter (Fail-Safe to Grade C)"}
     S2_SORT -->|"Grade A"| USE_A["Plant M-Sand Washing"]
     S2_SORT -->|"Grade B"| USE_B["Dust Control & Block Curing"]
     S2_SORT -->|"Grade C"| S1_BAG
 
     %% Solid Cake Stream
-    S1_BAG -->|"Dewatered Sludge Cake"| S3_MIX["Stage 3: Cake + Quarry Dust + OPC Cement Mix"]
+    S1_BAG -->|"Dewatered Sludge Cake"| S3_MIX["Stage 3: Cake + Quarry Dust + Binder (Cement or Geopolymer)"]
     S3_MIX --> S3_PRESS["Block Pressing & Physical Inspection"]
     S3_PRESS --> S3_CURE["Shade Curing with Recovered Grade B Water"]
     USE_B -.->|"Closed-Loop Curing"| S3_CURE
@@ -65,12 +65,13 @@ flowchart TD
 - **Geotextile Filtration & Real-Time Solids Tracking:** Flocculated slurry drains by gravity through a dewatering bag over a drainage bed. Integrated load cells monitor bag mass continuously to track cake dewatering progress in real time and flag readiness for block pressing.
 
 ### 2. Optical Water Grading & Fail-Safe Routing
-- **Inline Dual-Angle Optical Sensing:** Filtrate flows through a bubble-free optical measurement chamber equipped with a dual-angle infrared turbidity sensor (measuring both transmitted and scattered light) with ambient-light cancellation, calibrated against a laboratory turbidimeter.
+- **Inline Optical Sensing:** Filtrate flows through a bubble-free inline measurement chamber fitted with an optical turbidity sensor calibrated against a laboratory turbidimeter. The bench prototype uses an available analog turbidity module; the final field sensor design is under evaluation ([D-13](docs/DECISIONS.md)).
 - **Debounced Three-Tier Sorting:** Readings are filtered and stabilized before switching an automated diverter valve across **Grade A** (washing reuse), **Grade B** (dust control and curing), and **Grade C** (recirculation).
 - **Zero-Contamination Fail-Safe:** On startup, sensor disconnection or fault, frozen telemetry, fill timeout, or emergency stop, the system automatically locks routing to **Grade C**, cuts feed pumping, raises an alert, and requires manual operator reset—ensuring turbid water never contaminates clean reuse storage.
 
 ### 3. Sludge-to-Block Production & Certification
-- **Mineral Valorisation Mix:** Dewatered sludge cake is combined with quarry dust and Ordinary Portland Cement (OPC) to form a semi-dry structural mix.
+- **Mineral Valorisation Mix:** Dewatered sludge cake is combined with quarry dust and a binder to form a semi-dry structural mix. MineLoop runs **two binder product lines**: Ordinary Portland Cement (OPC) and a cement-free **geopolymer** binder (fly ash and/or GGBS with an alkaline activator), with proportions set by recorded trials ([D-10](docs/DECISIONS.md)).
+- **Product Class by Test:** Each lot is classed as a landscaping block, masonry block (IS 2185-1) or paver (IS 15658) according to the strength it actually achieves ([D-11](docs/DECISIONS.md)).
 - **Pressing & Closed-Loop Curing:** Blocks are pressed with logged physical inspection data (press force, mass, and density) and shade-cured using recovered **Grade B** water—eliminating fresh water demand in the curing yard.
 - **QR Digital Passport & Release Gate:** Every block receives a unique batch-linked identifier and QR code. Blocks only move from **Curing** to **Released** after passing compression-strength verification; failing batches remain **Held** and cannot be dispatched.
 
@@ -114,11 +115,17 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 .
 ├── code/        # IoT edge & microcontroller code (Raspberry Pi hub, ESP32 nodes, GSM SMS utility)
 │   ├── README.md
+│   ├── BENCH-WIRING.md  # Bench prototype wiring (draft)
 │   └── send_sms.py   # Python GSM SMS utility (Neoway M590 serial modem)
 ├── components/  # Hardware, sensor, actuator, and process component inventory & roles
 │   └── README.md
 ├── crm/         # Custom MineLoop CRM design (data model, QR Passports, Release Gate, SMS/WhatsApp)
 │   └── README.md
+├── docs/        # Team handoff, decision log, test plan, glossary
+│   ├── HANDOFF.md
+│   ├── DECISIONS.md
+│   ├── TEST-PLAN.md
+│   └── GLOSSARY.md
 ├── report/      # Final reports linked directly to verified proofs in research/
 │   └── README.md
 ├── research/    # Research rules, verified statistics, lab/calibration logs, and field proofs
@@ -130,6 +137,7 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 | :--- | :--- | :--- |
 | `code/` | [`code/README.md`](code/README.md) | IoT control architecture (Raspberry Pi + ESP32) and `send_sms.py` GSM SMS CLI usage |
 | `components/` | [`components/README.md`](components/README.md) | Authoritative list of hardware, sensor, actuator, and process components and their roles |
+| `docs/` | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current status, open decisions, next tasks, [decision log](docs/DECISIONS.md), [test plan](docs/TEST-PLAN.md) and [glossary](docs/GLOSSARY.md) |
 | `crm/` | [`crm/README.md`](crm/README.md) | Custom MineLoop CRM design, data entities, QR Block Passport, and Quality Release Gate |
 | `report/` | [`report/README.md`](report/README.md) | Final report index, claim-to-proof citation rules (`../research/`), and pre-publish checklist |
 | `research/` | [`research/README.md`](research/README.md) | Research & evidence rules, proof tracks, and Master Proof Index (`PRF-XXX`) |

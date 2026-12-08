@@ -54,6 +54,25 @@ Every finalized proof receives a sequential **Proof ID** (`PRF-001`, `PRF-002`, 
 
 ---
 
+## Planned Proof Backlog
+
+Expected proofs from the bench test plan ([`docs/TEST-PLAN.md`](../docs/TEST-PLAN.md)). Each becomes a `PRF-XXX` entry once its raw data exist.
+
+| Planned evidence | Test | Track |
+| :--- | :--- | :--- |
+| Load-cell calibration log | T-01 | `calibration-iot/` |
+| Turbidity sensor vs laboratory turbidimeter | T-02 | `calibration-iot/` |
+| Grade switching and fail-safe response logs | T-03, T-04 | `calibration-iot/` |
+| Per-grade water accounting check | T-05 | `calibration-iot/` |
+| Flocculant jar test | T-06 | `lab-material/` |
+| Dewatering curve and oven-dry cake moisture | T-07 | `lab-material/` |
+| Binder trial cube strengths (cement and geopolymer lines) | T-08 | `lab-material/` |
+| Block strength per IS method and product class | T-09 | `lab-material/` |
+| M-sand washing-plant settling-pit observations (identities redacted) | Field visits | `field-evidence/` |
+| Emission factors for cement, fly ash, GGBS and activator (for CO₂ per block) | Literature | `market-stats/` |
+
+---
+
 ## How to Add a New Proof
 
 1. **Place the raw artifact** (PDF, CSV, Markdown note, or image) inside the matching track directory (`market-stats/`, `lab-material/`, `calibration-iot/`, or `field-evidence/`).
