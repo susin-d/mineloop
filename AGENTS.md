@@ -48,6 +48,14 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 
 ## Key Working Rules
 
+### 0. Source of Truth — GitHub First
+- **This repository is the single source of truth.** `github.com/susin-d/mineloop` (branch `main`) holds the authoritative design, decisions, components, wiring, test plan, code and evidence. Chat transcripts, Claude Docs, drive files and slides are working drafts: when they disagree with this repository, the repository wins.
+- **Update as you go.** Any session (human or AI) that changes a decision, design, component, wiring, test, CRM spec or program must commit that change here in the same session, on a branch with a pull request. A change that exists only in a chat, an attachment or an external doc is not done.
+- **Code lives here.** Every program that runs on the hub or a station board goes under `code/` (bench programs under `code/bench/`) with setup notes in its README.
+- **Start and finish with the repo.** Begin each session by pulling `main` and reading this file and `docs/HANDOFF.md`; end it by updating the status and next tasks in `docs/HANDOFF.md`.
+- **Exceptions are held, not lost.** Material barred by sections 3 (privacy) and 4 (patent caution) stays in the team's private drive; record in `docs/HANDOFF.md` only that it exists and where, never its content. Move it in once the restriction is lifted (for example, after the patent filing is confirmed or the repository is made private).
+- **External copies point back here.** Drafts that reuse repository content state "Source: github.com/susin-d/mineloop" and are refreshed from the repository, never the other way round.
+
 ### 1. Evidence & Documentation Integrity
 - **Zero fabricated numbers:** Never invent test results, water yields, strength measurements, turbidity cutoffs, or cost figures.
 - **Claim-to-proof traceability:** In `report/`, link every factual claim to a `Verified` entry in `research/README.md` (and its raw artifact file once present).

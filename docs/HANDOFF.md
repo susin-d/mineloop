@@ -19,7 +19,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Concept & process architecture | Defined | [`README.md`](../README.md) |
 | Decision log | Started (D-01 onward) | [`docs/DECISIONS.md`](DECISIONS.md) |
 | Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
-| Bench control programs (hub + 3 station boards) | **Not written yet** | [`code/README.md`](../code/README.md) |
+| Bench control programs (hub + 3 station boards) | Station 2 grader (manual grading mode) and Raspberry Pi hub step 1 written and tested in practice mode, **held outside the repo** under D-21 (team private drive). Mega and NodeMCU programs not written. | [`code/README.md`](../code/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Custom CRM | Design spec only (tech stack not chosen) | [`crm/README.md`](../crm/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
@@ -68,6 +68,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 ## How to Work in This Repo
 
+- **GitHub first ([D-22](DECISIONS.md)):** this repository is the source of truth. Pull `main` before you start, commit every change to design, decisions or code in the same session, and update this page's status and next tasks before you stop. Chats and external docs are drafts.
 - Branch from `main`, keep commits small, open a pull request for review. Do not push straight to `main`.
 - Log every design choice in [`DECISIONS.md`](DECISIONS.md) with a new `D-XX` number; never renumber old entries.
 - Put measured numbers only in `research/` with a `PRF-XXX` ID; reports cite those IDs.
