@@ -8,7 +8,7 @@
 
 This page tells a new team member (or an AI agent) where MineLoop stands, what is decided, what is still open, and what to work on next. Read it together with [`AGENTS.md`](../AGENTS.md), which holds the binding repository rules.
 
-> **Patent caution:** A patent application for the core dewatering-and-grading method is being prepared. Until the faculty in-charge confirms it has been filed, do **not** add new design detail to this public repository: detection algorithms, calibration methods, control logic, or test data that explain *how* the method works. Discuss such material in private team channels first.
+> **Patent caution:** A patent application for the core dewatering-and-grading method is being prepared. The repository is **private** ([D-23](DECISIONS.md)), so all code and test data belong here. Do not make it public, or share method details publicly, until the faculty in-charge confirms the patent has been filed.
 
 ---
 
@@ -19,7 +19,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Concept & process architecture | Defined | [`README.md`](../README.md) |
 | Decision log | Started (D-01 onward) | [`docs/DECISIONS.md`](DECISIONS.md) |
 | Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
-| Bench control programs (hub + 3 station boards) | **Not written yet** | [`code/README.md`](../code/README.md) |
+| Bench control programs (hub + 3 station boards) | Station 2 grader (manual grading mode) and Raspberry Pi hub step 1 written and tested in practice mode, not yet committed: **add them to `code/bench/`** (hold lifted by D-23). Mega and NodeMCU programs not written. | [`code/README.md`](../code/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Custom CRM | Design spec only (tech stack not chosen) | [`crm/README.md`](../crm/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
@@ -46,7 +46,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 | ID | Question | Owner | Notes |
 | :--- | :--- | :--- | :--- |
-| O-01 | Make the repository private until the patent filing is confirmed? | Team + faculty in-charge | Strongly recommended; see patent caution above. |
+| O-01 | ~~Make the repository private until the patent filing is confirmed?~~ | Team + faculty in-charge | **Resolved 2026-12-09:** repository made private ([D-23](DECISIONS.md)). |
 | O-02 | Target field controller: ESP32 nodes (current target) or keep the bench boards' split? | Hardware lead | Tracked in [D-12](DECISIONS.md). |
 | O-03 | Exact model of the turbidity sensor used on the bench | Hardware lead | Needed for [`BENCH-WIRING.md`](../code/BENCH-WIRING.md) and calibration proof. |
 | O-04 | Confirm Raspberry Pi model and that an Arduino Uno is available alongside the Mega | Hardware lead | Assumed in the wiring draft. |
@@ -58,7 +58,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 ## Next Tasks
 
-1. **Write the four bench programs** under `code/` — Raspberry Pi hub (Python), NodeMCU pit node, Mega Station 1, Uno Station 2 — following the fail-safe rules in [`AGENTS.md`](../AGENTS.md). *(Hold public push until O-01 is settled.)*
+1. **Write the four bench programs** under `code/` — Raspberry Pi hub (Python), NodeMCU pit node, Mega Station 1, Uno Station 2 — following the fail-safe rules in [`AGENTS.md`](../AGENTS.md).
 2. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells, turbidity sensor) and register each as a `PRF-XXX` entry.
 3. **Cast the binder trial cubes** for both product lines and log the results as proofs.
 4. **Field visits** to M-sand washing plants to record real settling-pit practice (redact identities before committing — see [`research/README.md`](../research/README.md)).
@@ -68,6 +68,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 ## How to Work in This Repo
 
+- **GitHub first ([D-22](DECISIONS.md)):** this repository is the source of truth. Pull `main` before you start, commit every change to design, decisions or code in the same session, and update this page's status and next tasks before you stop. Chats and external docs are drafts.
 - Branch from `main`, keep commits small, open a pull request for review. Do not push straight to `main`.
 - Log every design choice in [`DECISIONS.md`](DECISIONS.md) with a new `D-XX` number; never renumber old entries.
 - Put measured numbers only in `research/` with a `PRF-XXX` ID; reports cite those IDs.
