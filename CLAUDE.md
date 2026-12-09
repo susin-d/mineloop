@@ -14,7 +14,7 @@ Read [`AGENTS.md`](AGENTS.md) in full; it holds the binding project rules. The p
 
 ## Limits that still apply
 
-- **Patent hold ([D-21](docs/DECISIONS.md)):** until the filing is confirmed or the repository is made private, keep method-revealing code, algorithms, calibration methods and test data out of the repository. Record in `docs/HANDOFF.md` only that such material exists and where it is kept, and move it in once the hold lifts.
+- **Patent (D-21 superseded by [D-23](docs/DECISIONS.md)):** the repository is private, so commit all code, algorithms, calibration methods and test data here. Never make the repository public, or copy method details to public places, until the patent filing is confirmed.
 - **Privacy and scale rules** in `AGENTS.md`: no phone numbers, PINs, passwords, keys, personal contacts, quarry identities, competition IDs, budgets, thresholds, mix ratios or block sizes.
 - **Hardware safety:** never run `code/send_sms.py` or send serial commands to real hardware without the user's explicit go-ahead.
 
