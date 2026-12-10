@@ -1,0 +1,16 @@
+[Unit]
+Description=MineLoop CRM Raspberry Pi Offline Sync & GSM SMS Outbox Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/mineloop
+EnvironmentFile=/opt/mineloop/.env
+ExecStart=/usr/bin/python3 /opt/mineloop/crm/integrations/pi_sync/sync_daemon.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
