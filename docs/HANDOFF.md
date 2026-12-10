@@ -21,7 +21,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
 | Bench control programs (hub + 3 station boards) | **Not written yet** | [`code/README.md`](../code/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
-| Custom CRM | Design spec only (tech stack not chosen) | [`crm/README.md`](../crm/README.md) |
+| Custom CRM | Production architecture & implementation (`Next.js` + `FastAPI` + `Neon`) | [`crm/README.md`](../crm/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
 | Evidence & proofs | No `Verified` proofs yet; backlog listed | [`research/README.md`](../research/README.md) |
 | Test plan | Draft | [`docs/TEST-PLAN.md`](TEST-PLAN.md) |
@@ -52,7 +52,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 | O-04 | Confirm Raspberry Pi model and that an Arduino Uno is available alongside the Mega | Hardware lead | Assumed in the wiring draft. |
 | O-05 | Does the emergency stop have a spare contact for the software sense line? | Hardware lead | If not, jumper the sense input as described in the wiring draft. |
 | O-06 | Block press type available (hydraulic / manual / compression machine) and how press force will be recorded | Materials lead | Affects the press inspection record in the CRM. |
-| O-07 | CRM tech stack | Software lead | Spec is stack-agnostic until chosen. |
+| O-07 | CRM tech stack | Software lead | **Resolved** in [D-22](DECISIONS.md) (`Next.js` + `FastAPI` + `Neon`). |
 
 ---
 

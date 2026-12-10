@@ -8,7 +8,7 @@
 
 This directory defines the architecture and design of the **Custom MineLoop CRM**—the batch-to-buyer traceability, quality-gating, and dispatch layer that connects on-site sludge processing to certified block sales.
 
-> **Design Principle:** This specification is intentionally **tech-stack-agnostic** (frontend, backend, and database frameworks will be finalized during implementation) while locking in the domain workflows, data model, Quality Release Gate rules, and IoT/communications contracts.
+> **Production Stack ([D-22](../docs/DECISIONS.md)–[D-25](../docs/DECISIONS.md)):** Cloud-hosted **Next.js (TypeScript) + Tailwind CSS** frontend, **FastAPI (Python)** backend with native `HttpOnly` JWT authentication, and **Neon (PostgreSQL database only, `aws-ap-southeast-1`)**, paired with S3-compatible evidence storage and a local SQLite offline sync & GSM SMS Outbox daemon on the Raspberry Pi hub. All domain workflows, Quality Release Gate triggers, and SHA-256 `StageRecords` invariants are enforced at the database layer.
 
 ---
 
@@ -101,11 +101,12 @@ Deferred until enough paired production and test data exist ([D-19](../docs/DECI
 
 ---
 
-## Planned Directory Layout
+## Directory Layout
 
 | Path | Status | Description |
 | :--- | :--- | :--- |
-| `docs/` | *(Planned)* | Wireframes, QR passport mockups, and API/event contracts. |
-| `schema/` | *(Planned)* | Database schema definitions and state-transition constraints. |
-| `app/` | *(Planned)* | Custom CRM web interface, QR passport viewer, and dispatch workflows. |
-| `integrations/` | *(Planned)* | Raspberry Pi telemetry ingestion adapter and SMS/WhatsApp dispatch connectors. |
+| `neon.ts` | **Active** | Declarative Neon PostgreSQL branch policy (DB only). |
+| `schema/` | **Active** | Canonical PostgreSQL DDL (`001_initial_schema.sql`) with Quality Release Gate and hash-chain triggers. |
+| `backend/` | **Active** | Production FastAPI (Python) API, Alembic migrations, RBAC, hash-chain verification, notifications, and `pytest` suite. |
+| `frontend/` | **Active** | Production Next.js (App Router, TypeScript) CRM UI and public SSR QR Block Passport viewer. |
+| `integrations/pi_sync/` | **Active** | Raspberry Pi offline SQLite telemetry uploader and GSM SMS Outbox poller (`code/send_sms.py` bridge). |
