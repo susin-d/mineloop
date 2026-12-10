@@ -1,0 +1,206 @@
+import type {
+  Batch,
+  BlockLot,
+  Buyer,
+  BuyerMatch,
+  EdgeDevice,
+  NotificationConfig,
+  Order,
+  ProductLine,
+  PublicPassport,
+  QualityTest,
+  Site,
+} from "./types";
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+
+function authHeaders(): HeadersInit {
+  if (typeof window === "undefined") return {};
+  const token = window.localStorage.getItem("mineloop_jwt");
+  const devEmail = window.localStorage.getItem("mineloop_dev_email");
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  } else if (devEmail) {
+    headers["X-Dev-User-Email"] = devEmail;
+  }
+  return headers;
+}
+
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const resp = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+      ...(init?.headers || {}),
+    },
+    cache: "no-store",
+  });
+  if (!resp.ok) {
+    const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
+    throw new Error(errBody.detail || `Request failed (${resp.status})`);
+  }
+  return resp.json() as Promise<T>;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+  is_org_admin: boolean;
+  memberships: Record<string, string>;
+}
+
+export const crmApi = {
+  // First-party Auth (HttpOnly session cookies)
+  signup: (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    role: string;
+    site_code?: string;
+    site_name?: string;
+    district?: string;
+    state?: string;
+  }) =>
+    apiFetch<{ user: AuthUser }>("/api/v1/auth/signup", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  login: (payload: { email: string; password: string }) =>
+    apiFetch<{ user: AuthUser }>("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  logout: () =>
+    apiFetch<{ status: string }>("/api/v1/auth/logout", {
+      method: "POST",
+    }),
+  me: () => apiFetch<{ user: AuthUser }>("/api/v1/auth/me"),
+
+  // Public (zero login)
+  getPublicPassport: (qrToken: string) =>
+    apiFetch<PublicPassport>(`/api/v1/public/passports/${encodeURIComponent(qrToken)}`),
+
+  // Sites & Config
+  listSites: () => apiFetch<Site[]>("/api/v1/sites"),
+  listProductLines: (siteId: string) =>
+    apiFetch<ProductLine[]>(`/api/v1/sites/${siteId}/product-lines`),
+  listEdgeDevices: (siteId: string) =>
+    apiFetch<EdgeDevice[]>(`/api/v1/sites/${siteId}/edge-devices`),
+  provisionEdgeDevice: (siteId: string, deviceName: string) =>
+    apiFetch<{ id: string; device_name: string; raw_api_key: string }>(
+      `/api/v1/sites/${siteId}/edge-devices`,
+      { method: "POST", body: JSON.stringify({ device_name: deviceName }) }
+    ),
+  getNotificationConfig: (siteId: string) =>
+    apiFetch<NotificationConfig>(`/api/v1/sites/${siteId}/notification-config`),
+  updateNotificationConfig: (
+    siteId: string,
+    payload: Omit<NotificationConfig, "id" | "site_id" | "updated_at">
+  ) =>
+    apiFetch<NotificationConfig>(`/api/v1/sites/${siteId}/notification-config`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  // Presigned evidence uploads
+  presignUpload: (
+    siteId: string,
+    payload: {
+      category: "batch_photo" | "curing_photo" | "lab_certificate" | "stage_photo";
+      content_type: string;
+      content_length: number;
+    }
+  ) =>
+    apiFetch<{ object_key: string; upload_url: string; expires_in: number }>(
+      `/api/v1/sites/${siteId}/uploads/presign`,
+      { method: "POST", body: JSON.stringify(payload) }
+    ),
+
+  // Batches
+  listBatches: (siteId: string) => apiFetch<Batch[]>(`/api/v1/sites/${siteId}/batches`),
+  createBatch: (
+    siteId: string,
+    payload: {
+      dewatering_status?: string;
+      evidence_photo_key?: string | null;
+      notes?: string | null;
+    }
+  ) =>
+    apiFetch<Batch>(`/api/v1/sites/${siteId}/batches`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Blocks & Release Gate
+  listBlocks: (siteId: string, status?: string) =>
+    apiFetch<BlockLot[]>(
+      `/api/v1/sites/${siteId}/blocks${status ? `?status=${encodeURIComponent(status)}` : ""}`
+    ),
+  createBlock: (
+    siteId: string,
+    payload: {
+      batch_id: string;
+      product_line_id: string;
+      quantity: number;
+      press_force_kn?: string | null;
+      evidence_photo_key?: string | null;
+      notes?: string | null;
+    }
+  ) =>
+    apiFetch<BlockLot>(`/api/v1/sites/${siteId}/blocks`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  advanceBlock: (
+    siteId: string,
+    blockId: string,
+    payload: {
+      target_stage: "Curing" | "PendingTest";
+      curing_log?: Record<string, unknown>;
+      evidence_photo_key?: string | null;
+      notes?: string | null;
+    }
+  ) =>
+    apiFetch<BlockLot>(`/api/v1/sites/${siteId}/blocks/${blockId}/advance`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  recordQualityTest: (
+    siteId: string,
+    payload: {
+      block_id: string;
+      outcome: "Pass" | "Fail";
+      assigned_product_class?: string | null;
+      compression_mpa?: string | null;
+      moisture_pct?: string | null;
+      lab_certificate_key?: string | null;
+      proof_ref?: string | null;
+      notes?: string | null;
+    }
+  ) =>
+    apiFetch<QualityTest>(`/api/v1/sites/${siteId}/quality-tests`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Buyers & Orders
+  listBuyers: (siteId: string) => apiFetch<Buyer[]>(`/api/v1/sites/${siteId}/buyers`),
+  matchBuyers: (siteId: string, blockId: string) =>
+    apiFetch<BuyerMatch[]>(
+      `/api/v1/sites/${siteId}/buyers/match?block_id=${encodeURIComponent(blockId)}`
+    ),
+  listOrders: (siteId: string) => apiFetch<Order[]>(`/api/v1/sites/${siteId}/orders`),
+  createOrder: (
+    siteId: string,
+    payload: { buyer_id: string; block_ids: string[]; notes?: string | null }
+  ) =>
+    apiFetch<Order>(`/api/v1/sites/${siteId}/orders`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};

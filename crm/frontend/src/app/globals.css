@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+:root {
+  --ml-ground: #f6f5f1;
+  --ml-surface: #ffffff;
+  --ml-surface-alt: #eeece5;
+  --ml-ink: #181a18;
+  --ml-muted: #5a5f59;
+  --ml-border: #dad6cc;
+  --ml-accent: #1f5c4d;
+  --ml-accent-hover: #17473b;
+  --ml-grade-a: #0e6f78;
+  --ml-grade-b: #b36b14;
+  --ml-grade-c: #b43b2b;
+  --ml-released: #1f6b48;
+  --ml-nav-h: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: var(--ml-nav-h);
+}
+
+html,
+body {
+  background-color: var(--ml-ground);
+  color: var(--ml-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.ml-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.ml-h1 {
+  font-size: clamp(1.875rem, 3.6vw + 0.75rem, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.ml-h2 {
+  font-size: clamp(1.5rem, 2.2vw + 0.65rem, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* Quarry-grade accessible focus ring and micro-interactions */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ml-accent);
+  outline-offset: 2px;
+}
+
+.ml-card {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: 10px;
+}
+
+.ml-card-interactive {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: 10px;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.ml-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #b7b1a3;
+}
+
+.ml-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border-radius: 8px;
+  background-color: var(--ml-accent);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition: background-color 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.ml-btn-primary:hover {
+  background-color: var(--ml-accent-hover);
+}
+
+.ml-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.ml-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ml-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  background-color: var(--ml-surface);
+  color: var(--ml-ink);
+  border: 1px solid var(--ml-border);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.ml-btn-secondary:hover {
+  background-color: var(--ml-surface-alt);
+  border-color: #b7b1a3;
+}
+
+.ml-btn-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Subtle hero entrance and edge-pulse animation */
+@keyframes ml-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ml-enter {
+  animation: ml-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ml-pulse-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.ml-flow-line {
+  stroke-dasharray: 6 6;
+  animation: ml-pulse-dash 1.8s linear infinite;
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-card-interactive,
+  .ml-btn-primary,
+  .ml-btn-secondary,
+  .ml-enter,
+  .ml-flow-line {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+}
