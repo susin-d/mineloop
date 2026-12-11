@@ -77,7 +77,9 @@
 | D5 | E-stop sense contact (to GND). If the E-stop has no spare contact, jumper D5 to GND and rely on the hard-wired cut. |
 | D8 | Alarm LED through a 1 kΩ resistor |
 
-Load cells connect to the HX711 as a full bridge (E+, E−, A+, A−).
+**Bench uses one 4-wire (full-bridge, bar-type) load cell** ([D-30](../docs/DECISIONS.md)): red → E+, black → E−, green → A+, white → A− on the HX711 (confirm the colours on the cell's label or datasheet; sellers differ). One end of the bar is bolted to the base, the tray plate sits on the other end. If a cell gives a negative reading under load, swap A+ and A−. A field build with several cells joins them into one bridge.
+
+![Mega Station 1 wiring](bench/mega_station1/wiring.png)
 
 ---
 
