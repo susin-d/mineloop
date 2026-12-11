@@ -1,0 +1,176 @@
+export type BlockStatus =
+  | "Pressed"
+  | "Curing"
+  | "PendingTest"
+  | "Released"
+  | "Held"
+  | "Dispatched";
+
+export type ProductClass = "Landscaping" | "Masonry_IS2185" | "Paver_IS15658";
+
+export interface Site {
+  id: string;
+  site_code: string;
+  name: string;
+  district: string;
+  state: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface ProductLine {
+  id: string;
+  site_id: string;
+  code: "C" | "G";
+  binder_type: "cement" | "geopolymer";
+  name: string;
+  trial_proof_ref: string | null;
+  active: boolean;
+}
+
+export interface Batch {
+  id: string;
+  site_id: string;
+  batch_code: string;
+  intake_at: string;
+  flocculation_log: Record<string, unknown>;
+  dewatering_status: string;
+  cake_ready_at: string | null;
+  evidence_photo_key: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface WaterSummary {
+  grade_a_litres: string;
+  grade_b_litres: string;
+  grade_c_litres: string;
+  failsafe_events: number;
+  sample_count: number;
+}
+
+export interface BlockLot {
+  id: string;
+  site_id: string;
+  lot_code: string;
+  batch_id: string;
+  product_line_id: string;
+  product_class: ProductClass | null;
+  quantity: number;
+  press_force_kn: string | null;
+  avg_mass_kg: string | null;
+  avg_density_kg_m3: string | null;
+  curing_log: Record<string, unknown>;
+  qr_token: string;
+  status: BlockStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QualityTest {
+  id: string;
+  site_id: string;
+  block_id: string;
+  tested_at: string;
+  outcome: "Pass" | "Fail";
+  assigned_product_class: ProductClass | null;
+  compression_mpa: string | null;
+  moisture_pct: string | null;
+  lab_certificate_key: string | null;
+  proof_ref: string | null;
+  notes: string | null;
+}
+
+export interface StageRecord {
+  seq_no: number;
+  stage: BlockStatus;
+  recorded_at: string;
+  evidence_photo_key: string | null;
+  payload_json: Record<string, unknown>;
+  prev_hash: string;
+  record_hash: string;
+}
+
+export interface Buyer {
+  id: string;
+  site_id: string;
+  organization_name: string;
+  contact_name: string;
+  delivery_district: string;
+  sms_phone: string;
+  whatsapp_phone: string | null;
+  whatsapp_opt_in: boolean;
+  preferred_product_classes: ProductClass[];
+  active: boolean;
+}
+
+export interface BuyerMatch {
+  buyer: Buyer;
+  match_score: number;
+  reasons: string[];
+}
+
+export interface Order {
+  id: string;
+  site_id: string;
+  order_code: string;
+  buyer_id: string;
+  dispatch_slip_code: string;
+  delivery_code: string;
+  dispatched_at: string;
+  whatsapp_status: string;
+  whatsapp_link: string | null;
+  sms_status: string;
+  block_ids: string[];
+  notes: string | null;
+}
+
+export interface EdgeDevice {
+  id: string;
+  site_id: string;
+  device_name: string;
+  last_seen_at: string | null;
+  active: boolean;
+  created_at: string;
+}
+
+export interface NotificationConfig {
+  id: string;
+  site_id: string;
+  operator_alert_phones: string[];
+  sms_enabled: boolean;
+  whatsapp_mode: "wa_me" | "cloud_api" | "disabled";
+  sms_min_interval_s: number;
+  updated_at: string;
+}
+
+export interface PublicPassport {
+  lot_code: string;
+  status: BlockStatus;
+  site_code: string;
+  site_name: string;
+  site_district: string;
+  batch_code: string;
+  production_date: string;
+  product_line_code: string;
+  binder_type: string;
+  product_line_name: string;
+  product_class: ProductClass | null;
+  quantity: number;
+  press_force_kn: string | null;
+  avg_mass_kg: string | null;
+  avg_density_kg_m3: string | null;
+  grade_b_curing_confirmed: boolean;
+  water_recovery: WaterSummary;
+  quality_verification: QualityTest | null;
+  co2_estimate: {
+    kg_co2_per_block: string;
+    verification_status: "Provisional" | "Verified";
+    proof_ref: string | null;
+    source_citation: string;
+  } | null;
+  chain_verified: boolean;
+  chain_errors: string[];
+  stage_records: StageRecord[];
+  delivery_code: string | null;
+}

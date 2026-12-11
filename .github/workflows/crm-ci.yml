@@ -1,0 +1,67 @@
+name: MineLoop CRM CI
+
+on:
+  pull_request:
+    paths:
+      - "crm/**"
+      - ".github/workflows/crm-ci.yml"
+  push:
+    branches: [main, feat/crm-production]
+    paths:
+      - "crm/**"
+
+jobs:
+  backend:
+    name: FastAPI Backend (Lint + Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Ruff lint
+        run: ruff check app tests
+      - name: Pytest suite
+        run: pytest -v
+
+  pi-sync:
+    name: Raspberry Pi Sync Daemon Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Pi sync unit tests
+        run: |
+          pip install pytest
+          PYTHONPATH=crm/integrations/pi_sync pytest crm/integrations/pi_sync/test_pi_sync.py -v
+
+  frontend:
+    name: Next.js Frontend (Typecheck + Lint + Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: crm/frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: ESLint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
