@@ -22,7 +22,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
 | Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and Raspberry Pi hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega program not written. | [`code/bench/README.md`](../code/bench/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
-| Custom CRM | Design spec only (tech stack not chosen); hub → CRM event contract drafted ([D-26](DECISIONS.md), [D-27](DECISIONS.md)) | [`crm/README.md`](../crm/README.md), [System Design §10](SYSTEM-DESIGN.md#10-crm-integration) |
+| Custom CRM | Built in three parts ([D-35](DECISIONS.md)): **frontend** (Next.js, incl. read-only Site hubs page), **backend** (FastAPI + Postgres, event ingest and SMS jobs, [D-36](DECISIONS.md)) and **IoT** hub agent for the Pi (outbox, sync, SMS jobs, device registry, [D-37](DECISIONS.md)). All tested locally, incl. hub step 1 → agent → backend end to end; nothing deployed or run on the Pi yet. Stack [D-31](DECISIONS.md)–[D-34](DECISIONS.md). | [`crm/README.md`](../crm/README.md), [`crm/iot/README.md`](../crm/iot/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
 | Evidence & proofs | No `Verified` proofs yet; backlog listed | [`research/README.md`](../research/README.md) |
 | Test plan | Draft | [`docs/TEST-PLAN.md`](TEST-PLAN.md) |
@@ -53,7 +53,8 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 | O-04 | Confirm Raspberry Pi model and that an Arduino Uno is available alongside the Mega | Hardware lead | Assumed in the wiring draft. |
 | O-05 | Does the emergency stop have a spare contact for the software sense line? | Hardware lead | If not, jumper the sense input as described in the wiring draft. |
 | O-06 | Block press type available (hydraulic / manual / compression machine) and how press force will be recorded | Materials lead | Affects the press inspection record in the CRM. |
-| O-07 | CRM tech stack | Software lead | Spec is stack-agnostic until chosen. |
+| O-07 | ~~CRM tech stack~~ | Software lead | **Resolved 2026-12-10:** Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md)). |
+| O-08 | Where to host the CRM backend and frontend, and who holds the Neon and storage accounts | Software lead | Needed before buyers can scan passports; keys and URLs go in `.env`, never in the repo. |
 
 ---
 
@@ -65,8 +66,10 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 4. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).
 5. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells; turbidity sensor once one is available) and register each as a `PRF-XXX` entry. Record the jar-test and grading results the team already ran.
 6. **Cast and test the binder trial cubes** for both product lines and log the results as proofs.
-7. **Choose the CRM stack and hosting (O-07)** and start `crm/schema/` with the ingest and SMS-job endpoints from [System Design §10](SYSTEM-DESIGN.md#10-crm-integration).
-8. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
+7. **Bring up the CRM IoT link on the bench** ([`crm/iot/README.md`](../crm/iot/README.md#set-it-up-on-the-pi-bench)): run the backend (laptop or hosted, O-08), mint a hub key, fill `crm/iot/config/hub.env`, run `python3 -m hub_agent doctor`, then `once`, then install the service. Keep `MINELOOP_SMS_LIVE=false` until the team agrees to a live SMS test.
+8. **Hub step 2 writes events to the outbox directly** (`water.credited`, `batch.*`, `weight.sample`) with `hub_agent.outbox.Outbox`, then set `MINELOOP_STEP1_ADAPTER=false`. Match Uno `OUTLET` replies by command order (step 1 leaves the first of two same-second entries unconfirmed).
+9. **Review and merge the CRM pull request**; after that the old `feat/crm-production` branch can be deleted (its work is carried over, decisions renumbered D-31–D-34).
+10. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
 
 ---
 

@@ -20,7 +20,7 @@ Always align new code, diagrams, and documentation with the current system archi
 - **Main Edge Controller:** **Raspberry Pi** (process orchestration, local live dashboard, telemetry logging, CRM sync, and cellular **GSM SMS** alerts & buyer updates).
 - **Backup & Field Controllers:** **ESP32** (redundant failover controller + distributed IoT station nodes for level shutoff, load-cell dewatering & flowless water volume accounting, inline optical turbidity sensing, fail-safe diverter, and E-stop monitoring).
 - **Offline Communications:** Direct cellular **GSM SMS** via Neoway M590 serial modem (`code/send_sms.py`) for remote quarry alerts and offline-capable buyer updates.
-- **CRM & Traceability:** **Custom MineLoop CRM** (`crm/`, currently tech-stack-agnostic) with QR Block Passports, Quality Release Gating (`Pressed → Curing → PendingTest → Released / Held → Dispatched`), and **SMS + WhatsApp** buyer notifications.
+- **CRM & Traceability:** **Custom MineLoop CRM** (`crm/`, three parts: `frontend/` Next.js, `backend/` FastAPI + Postgres, `iot/` hub agent on the Pi — D-31, D-35) with QR Block Passports, Quality Release Gating (`Pressed → Curing → PendingTest → Released / Held → Dispatched`), and **SMS + WhatsApp** buyer notifications.
 - **Bench Prototype:** Raspberry Pi hub + NodeMCU pit node + Arduino Mega (Station 1) + Arduino Uno (Station 2), using parts in hand. Documented as a draft in `code/BENCH-WIRING.md`; ESP32 remains the field target (see `docs/DECISIONS.md`, D-12).
 - **Scale Policy:** Keep documentation **scale-agnostic** until plant/batch sizing is formally finalized and verified.
 
@@ -40,7 +40,7 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 | `README.md` | External pitch & stakeholder overview | Keep concise, scale-agnostic, and free of low-level pinout tables or unverified figures. |
 | `docs/` | Team handoff, decision log (`D-XX`), test plan, glossary | Read `docs/HANDOFF.md` first. Log every design choice in `docs/DECISIONS.md`; never renumber entries. No measured numbers here — those go in `research/`. |
 | `code/` | IoT edge hub, ESP32 firmware, bench prototype wiring & comms utilities (`code/README.md`, `code/BENCH-WIRING.md`) | Document CLI/setup clearly; keep Raspberry Pi + ESP32 roles consistent; preserve fail-safe defaults. |
-| `crm/` | Custom MineLoop CRM design & implementation (`crm/README.md`) | Keep design tech-stack-agnostic until the user selects a stack; enforce `Released`-only order dispatch. |
+| `crm/` | Custom MineLoop CRM: `frontend/`, `backend/`, `iot/` (`crm/README.md`, `crm/iot/README.md`) | Keep the three parts separate (D-35); change the hub event contract in `crm/iot/contract/` first; never add a CRM path that commands site hardware (D-27); enforce `Released`-only order dispatch. |
 | `research/` | Research rules, verified stats, lab logs & field proofs (`research/README.md`) | Separate `Verified`, `In Progress`, and `Provisional` entries; assign sequential `PRF-XXX` Proof IDs. |
 | `report/` | Final stakeholder & technical reports (`report/README.md`) | Every quantitative claim, lab result, or economic metric must cite a `Verified` `PRF-XXX` link in `../research/`. |
 

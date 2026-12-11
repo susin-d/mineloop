@@ -131,8 +131,8 @@ flowchart TB
     PI <-->|"USB serial: weight, button, e-stop, heartbeat (planned)"| MEGA
     NODE <-->|"HTTP poll every second over Wi-Fi"| PI
     PI -->|"UART AT commands"| MODEM
-    PI -->|"HTTPS event push (planned)"| CRM
-    CRM -->|"SMS job list, fetched by the hub (planned)"| PI
+    PI -->|"HTTPS event push (hub agent, crm/iot)"| CRM
+    CRM -->|"SMS job list, fetched by the hub agent"| PI
 ```
 
 Wiring and power for each board: [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md). Power rules in short: the Pi has its own supply; the Arduinos take power and data over USB from the Pi; the servo has its own 5 V supply with a common ground; the pump and the GSM modem run from 12 V; the e-stop sits in the pump's 12 V line.
@@ -277,6 +277,7 @@ The hub appends every meaningful change to an **outbox** and pushes it to the CR
 ```json
 {
   "event_id": "uuid",
+  "stream_id": "uuid",
   "seq": 1234,
   "site_id": "SITE",
   "hub_id": "hub-01",
@@ -304,11 +305,17 @@ The hub appends every meaningful change to an **outbox** and pushes it to the CR
 | `batch.ready` | estimated cake solids, drain duration | Batch cake-ready flag |
 | `batch.closed` | final totals per grade, end reason | Batch closed; available to link to block lots |
 | `sms.status` | job ID, sent / failed, modem reply | Updates the SMS job (10.5) |
+| `pump.changed` | run / stop, reason | Pit pump history |
+| `hub.status` | agent version, boards and their link state | Read-only device registry ([D-37](DECISIONS.md)) |
+
+The full field list is the contract file [`crm/iot/contract/hub_events.schema.json`](../crm/iot/contract/hub_events.schema.json); the backend and the hub agent are both tested against it ([D-36](DECISIONS.md)).
 
 **Sync rules**
 
-- The hub sends events in `seq` order, in small batches, over HTTPS to one CRM endpoint (for example `POST /api/ingest/events`), with a per-hub token from the hub's `.env`.
-- The CRM answers with the highest `seq` it has stored. The hub marks those as sent and resends the rest later, waiting longer after each failure.
+- `stream_id` is made once per outbox file, so a new SD card can restart `seq` at 1 without clashing ([D-36](DECISIONS.md)).
+- The hub sends events in `seq` order, in small batches, over HTTPS to `POST /api/v1/edge/events`, with a per-hub key from `crm/iot/config/hub.env`.
+- The CRM answers with the highest `seq` it holds with no gap below it (`acked_seq`) and the missing ranges. The hub marks those as sent and resends the rest later, waiting longer after each failure. If the CRM reports less than before, the hub resends from there.
+- Events whose data do not match the contract are stored as *quarantined* and still counted, so one bad event never blocks the hub.
 - The CRM ignores any `event_id` it has already stored, so a resend never creates duplicates.
 - A gap in `seq` makes the CRM ask for that range again rather than guess.
 
@@ -323,7 +330,7 @@ Unchanged from the CRM spec: `Pressed → Curing → PendingTest → Released / 
 ### 10.5 Messages to people
 
 - **Operator alerts** (faults, cake ready, fill timeout) are decided on the hub and sent by SMS through the modem, so they work with no internet.
-- **Buyer messages** (order confirmed, dispatched, passport link) are created in the CRM. When the CRM can reach WhatsApp it sends them there. For SMS, the CRM adds a job to an **SMS job list** that the hub fetches (for example `GET /api/hub/sms-jobs`), sends through the modem, and reports back with an `sms.status` event.
+- **Buyer messages** (order confirmed, dispatched, passport link) are created in the CRM. When the CRM can reach WhatsApp it sends them there. For SMS, the CRM adds a job to an **SMS job list** that the hub fetches (`GET /api/v1/edge/sms-jobs`, leased for 10 minutes), sends through the modem, and reports back with an `sms.status` event. The hub agent remembers job IDs it has sent, so a job is never sent twice.
 - The CRM can send *messages* to the site, never *commands* to hardware ([D-27](DECISIONS.md)). Pumps and outlets answer only to the hub and the operator on site.
 
 ### 10.6 What the QR passport draws from
@@ -383,11 +390,11 @@ sequenceDiagram
 
 ## 12. Deployment: bench and field
 
-**Bench (now).** One table. The Pi, laptop and NodeMCU share a phone hotspot. The Uno (and later the Mega) plug into the Pi by USB. The dashboard opens on the laptop at the Pi's address. The CRM is not built yet; until it is, the hub's CSV/SQLite files are the record.
+**Bench (now).** One table. The Pi, laptop and NodeMCU share a phone hotspot. The Uno (and later the Mega) plug into the Pi by USB. The dashboard opens on the laptop at the Pi's address. The hub agent ([`crm/iot/`](../crm/iot/README.md)) can push to a CRM on the laptop or in the cloud; the hub's CSV files stay the local record.
 
 **Field (target).** The Pi sits in a sealed enclosure near the pit with the GSM modem and a local Wi-Fi access point; ESP32 nodes sit at each station. The CRM runs where buyers and QA can reach it, and the hub syncs to it whenever the site has internet.
 
-Where the CRM is hosted, and on what software, is open (O-07). Both a hosted server and, for a demo, the Pi itself fit this design, because the hub talks to the CRM only through the event and SMS-job endpoints above.
+The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolves O-07). A laptop copy of the backend also fits for demos, because the hub talks to the CRM only through the event and SMS-job endpoints above.
 
 ---
 
@@ -403,7 +410,9 @@ Where the CRM is hosted, and on what software, is open (O-07). Both a hosted ser
 | Pit node (NodeMCU): pump relay, level probe; hub Run/Stop, level stop, fill timeout | Written; hub side tested in simulation, sketch not yet on hardware | [`code/bench/pit_node/`](../code/bench/pit_node/) |
 | Hub step 2: batch state machine, water accounting, SQLite outbox, alerts | Planned (sections 6–9) | — |
 | Turbidity sensor mode | Planned; needs a sensor (O-03) and calibration (T-02) | — |
-| CRM: schema, release gate, passport, ingest and SMS-job endpoints | Spec only; stack not chosen (O-07) | [`crm/README.md`](../crm/README.md) |
+| CRM backend: schema, release gate, passport, event ingest and SMS-job endpoints | Written and tested (SQLite tests; migrations checked on PostgreSQL 16); not yet deployed | [`crm/backend/`](../crm/backend/) |
+| CRM frontend incl. read-only Site hubs page | Written; type-check, lint and build pass; not yet deployed | [`crm/frontend/`](../crm/frontend/) |
+| CRM IoT part: hub agent, outbox, sync, SMS jobs, device configs | Written; tested end to end with hub step 1 in practice mode; not yet run on the Pi | [`crm/iot/`](../crm/iot/README.md) |
 | ESP32 field nodes and backup controller | Planned (O-02) | — |
 
 **Suggested build order:** hub step 1 on hardware → Station 1 node + weight in the hub → pit node → hub step 2 (state machine + accounting + outbox) → SMS alerts → CRM ingest + release gate + passport → sensor mode.
@@ -417,5 +426,4 @@ Where the CRM is hosted, and on what software, is open (O-07). Both a hosted ser
 | O-02 | Field controllers: ESP32 nodes, or keep the bench split? | Node firmware (section 3) |
 | O-03 | Turbidity sensor model for sensor mode | Section 7, T-02 |
 | O-05 | E-stop spare contact for the sense input | Section 8 |
-| O-07 | CRM software stack and hosting | Section 10, 12 |
 | D-28 | Confirm the Station 1 and pit-node message formats while writing that code | Sections 5.2, 5.3 |
