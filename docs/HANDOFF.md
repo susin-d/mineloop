@@ -22,7 +22,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
 | Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and Raspberry Pi hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega program not written. | [`code/bench/README.md`](../code/bench/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
-| Custom CRM | Built in three parts ([D-35](DECISIONS.md)): **frontend** (Next.js, incl. read-only Site hubs page), **backend** (FastAPI + Postgres, event ingest and SMS jobs, [D-36](DECISIONS.md)) and **IoT** hub agent for the Pi (outbox, sync, SMS jobs, device registry, [D-37](DECISIONS.md)). All tested locally, incl. hub step 1 → agent → backend end to end; nothing deployed or run on the Pi yet. Stack [D-31](DECISIONS.md)–[D-34](DECISIONS.md). | [`crm/README.md`](../crm/README.md), [`crm/iot/README.md`](../crm/iot/README.md) |
+| Custom CRM | Built in three parts ([D-35](DECISIONS.md)): **frontend** (Next.js, incl. read-only Site hubs page), **backend** (FastAPI + Postgres, event ingest and SMS jobs, [D-36](DECISIONS.md)) and **IoT** hub agent for the Pi (outbox, sync, SMS jobs, device registry, [D-37](DECISIONS.md)). All tested locally, incl. hub step 1 → agent → backend end to end; nothing deployed or run on the Pi yet. Stack [D-31](DECISIONS.md)–[D-34](DECISIONS.md). UI refreshed to the team's reference design ([D-38](DECISIONS.md)). | [`crm/README.md`](../crm/README.md), [`crm/iot/README.md`](../crm/iot/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
 | Evidence & proofs | No `Verified` proofs yet; backlog listed | [`research/README.md`](../research/README.md) |
 | Test plan | Draft | [`docs/TEST-PLAN.md`](TEST-PLAN.md) |
@@ -68,7 +68,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 6. **Cast and test the binder trial cubes** for both product lines and log the results as proofs.
 7. **Bring up the CRM IoT link on the bench** ([`crm/iot/README.md`](../crm/iot/README.md#set-it-up-on-the-pi-bench)): run the backend (laptop or hosted, O-08), mint a hub key, fill `crm/iot/config/hub.env`, run `python3 -m hub_agent doctor`, then `once`, then install the service. Keep `MINELOOP_SMS_LIVE=false` until the team agrees to a live SMS test.
 8. **Hub step 2 writes events to the outbox directly** (`water.credited`, `batch.*`, `weight.sample`) with `hub_agent.outbox.Outbox`, then set `MINELOOP_STEP1_ADAPTER=false`. Match Uno `OUTLET` replies by command order (step 1 leaves the first of two same-second entries unconfirmed).
-9. **Review and merge the CRM pull request**; after that the old `feat/crm-production` branch can be deleted (its work is carried over, decisions renumbered D-31–D-34).
+9. **Review and merge the CRM pull requests** (#7, then the UI refresh on top of it, [D-38](DECISIONS.md)); after that the old `feat/crm-production` branch can be deleted (its work is carried over, decisions renumbered D-31–D-34).
 10. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
 
 ---
