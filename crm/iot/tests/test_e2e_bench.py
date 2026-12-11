@@ -103,7 +103,8 @@ def hub(tmp_path: Path):
     hub_dir.mkdir()
     shutil.copy(REPO / "code" / "bench" / "pi_hub" / "mineloop_hub.py", hub_dir)
     port = _free_port()
-    env = {**os.environ, "MINELOOP_GRADE_A_BELOW": "10", "MINELOOP_GRADE_B_UP_TO": "50"}
+    # Synthetic test-only limits (NOT bench values; real limits stay in local config, D-25).
+    env = {**os.environ, "MINELOOP_GRADE_A_BELOW": "1", "MINELOOP_GRADE_B_UP_TO": "2"}
     proc = subprocess.Popen([sys.executable, str(hub_dir / "mineloop_hub.py"), "--port", "none",
                              "--web-port", str(port)], env=env, cwd=hub_dir,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -123,11 +124,11 @@ def test_bench_grading_reaches_the_crm(crm: str, hub, tmp_path: Path) -> None:
     key = _call("POST", f"{crm}/api/v1/sites/{site['id']}/edge-devices",
                 {"device_name": "pi3-bench"}, admin)["raw_api_key"]
 
-    # Operator grades three readings on the hub dashboard (example values for the test).
+    # Operator grades three readings on the hub dashboard (synthetic values).
     batch = "BT-TN01-261211-01"
     # Spaced like real entries: hub step 1 matches each OUTLET reply only against the
     # newest unconfirmed row, so entries within the same instant stay unconfirmed.
-    for ntu in ("4", "30", "x"):
+    for ntu in ("0.5", "1.5", "x"):
         _call("POST", hub_url + "/grade", {"ntu": ntu, "batch": batch})
         time.sleep(0.6)
 

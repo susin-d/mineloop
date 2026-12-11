@@ -78,7 +78,7 @@ def _lifecycle(hub: Hub) -> list[dict[str, Any]]:
         hub.ev("batch.dosed", {"product": "potash alum", "dose": "see test record"}, minutes=5),
         hub.ev("batch.bag_filled", {"sludge_mass_g": None}, minutes=8),
         hub.ev("weight.sample", {"grams": 4000}, minutes=9),
-        hub.ev("water.graded", {"grade": "A", "source": "manual", "ntu": 3.2,
+        hub.ev("water.graded", {"grade": "A", "source": "manual", "ntu": 0.5,
                                 "outlet_confirmed": True}, minutes=10),
         hub.ev("water.credited", {"grade": "A", "litres": 1.25}, minutes=11),
         hub.ev("weight.sample", {"grams": 2750}, minutes=11),

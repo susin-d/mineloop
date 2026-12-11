@@ -6,14 +6,23 @@ on:
       - "crm/**"
       - ".github/workflows/crm-ci.yml"
   push:
-    branches: [main, feat/crm-production]
+    branches: [main]
     paths:
       - "crm/**"
 
 jobs:
   backend:
-    name: FastAPI Backend (Lint + Pytest)
+    name: FastAPI Backend (Lint + Pytest + Postgres migrations)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: mineloop
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: crm/backend
@@ -30,19 +39,35 @@ jobs:
         run: ruff check app tests
       - name: Pytest suite
         run: pytest -v
+      - name: Migrations up, down, up on PostgreSQL 16
+        env:
+          DIRECT_URL: postgresql://postgres:ci@localhost:5432/mineloop
+        run: |
+          alembic upgrade head
+          alembic downgrade 0002_auth_password_hash
+          alembic upgrade head
 
-  pi-sync:
-    name: Raspberry Pi Sync Daemon Tests
+  iot:
+    name: IoT hub agent (Python 3.9 on the Pi floor + end to end with the backend)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Run Pi sync unit tests
+          python-version: "3.9"
+      - name: Unit tests on Python 3.9 (standard library only)
+        working-directory: crm/iot
         run: |
-          pip install pytest
-          PYTHONPATH=crm/integrations/pi_sync pytest crm/integrations/pi_sync/test_pi_sync.py -v
+          pip install pytest ruff
+          ruff check hub_agent tests
+          python -m pytest -q --ignore tests/test_e2e_bench.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: End to end - hub step 1 (practice mode) -> agent -> CRM backend
+        run: |
+          pip install -e "crm/backend[dev]" flask
+          python -m pytest -q crm/iot/tests
 
   frontend:
     name: Next.js Frontend (Typecheck + Lint + Build)
