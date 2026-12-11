@@ -49,7 +49,8 @@ jobs:
 
   iot:
     name: IoT hub agent (Python 3.9 on the Pi floor + end to end with the backend)
-    runs-on: ubuntu-latest
+    # 22.04: newer runner images no longer offer Python 3.9 (Raspberry Pi OS Bullseye's version).
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
