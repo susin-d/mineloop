@@ -6,7 +6,7 @@
 #define HUB_HOST       ""
 #define HUB_PORT       5000
 
-// The hotspot that the Pi and this NodeMCU both join (HUB mode only).
+// The hotspot that the Pi and this NodeMCU both join (HUB mode only - ignored in TEST mode).
 #define WIFI_SSID      "your-hotspot-name"
 #define WIFI_PASSWORD  "your-hotspot-password"
 

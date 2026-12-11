@@ -118,9 +118,15 @@ void setup() {
   delay(200);
   Serial.println();
   Serial.println(hubMode ? "MineLoop pit node - HUB mode" : "MineLoop pit node - TEST mode (type run / stop)");
+  // The ESP8266 remembers Wi-Fi settings (and access points) from earlier sketches.
+  // Do not save anything, and switch Wi-Fi fully off in TEST mode.
+  WiFi.persistent(false);
+  WiFi.softAPdisconnect(true);
   if (hubMode) {
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  } else {
+    WiFi.mode(WIFI_OFF);
   }
 }
 
