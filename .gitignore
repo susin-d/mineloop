@@ -12,3 +12,8 @@ venv/
 # OS / Editor noise
 .DS_Store
 Thumbs.db
+
+# Bench working values and run logs (kept out of the repo: AGENTS.md, D-16)
+grade_limits.json
+grade_limits.h
+grading_log.csv

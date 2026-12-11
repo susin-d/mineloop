@@ -116,6 +116,7 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 ├── code/        # IoT edge & microcontroller code (Raspberry Pi hub, ESP32 nodes, GSM SMS utility)
 │   ├── README.md
 │   ├── BENCH-WIRING.md  # Bench prototype wiring (draft)
+│   ├── bench/        # Bench programs (Pi hub, Uno Station 2, laptop dashboard)
 │   └── send_sms.py   # Python GSM SMS utility (Neoway M590 serial modem)
 ├── components/  # Hardware, sensor, actuator, and process component inventory & roles
 │   └── README.md
@@ -123,6 +124,7 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 │   └── README.md
 ├── docs/        # Team handoff, decision log, test plan, glossary
 │   ├── HANDOFF.md
+│   ├── SYSTEM-DESIGN.md
 │   ├── DECISIONS.md
 │   ├── TEST-PLAN.md
 │   └── GLOSSARY.md
@@ -137,7 +139,7 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 | :--- | :--- | :--- |
 | `code/` | [`code/README.md`](code/README.md) | IoT control architecture (Raspberry Pi + ESP32) and `send_sms.py` GSM SMS CLI usage |
 | `components/` | [`components/README.md`](components/README.md) | Authoritative list of hardware, sensor, actuator, and process components and their roles |
-| `docs/` | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current status, open decisions, next tasks, [decision log](docs/DECISIONS.md), [test plan](docs/TEST-PLAN.md) and [glossary](docs/GLOSSARY.md) |
+| `docs/` | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current status, open decisions, next tasks, [system design](docs/SYSTEM-DESIGN.md), [decision log](docs/DECISIONS.md), [test plan](docs/TEST-PLAN.md) and [glossary](docs/GLOSSARY.md) |
 | `crm/` | [`crm/README.md`](crm/README.md) | Custom MineLoop CRM design, data entities, QR Block Passport, and Quality Release Gate |
 | `report/` | [`report/README.md`](report/README.md) | Final report index, claim-to-proof citation rules (`../research/`), and pre-publish checklist |
 | `research/` | [`research/README.md`](research/README.md) | Research & evidence rules, proof tracks, and Master Proof Index (`PRF-XXX`) |
