@@ -80,8 +80,8 @@ export default function SettingsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#181a18]">Site, Edge & SMS Settings</h1>
-            <p className="text-sm text-[#5a5f59]">
+            <h1 className="text-2xl font-bold text-[#1b1b22]">Site, Edge & SMS Settings</h1>
+            <p className="text-sm text-[#6b6b78]">
               Provision Raspberry Pi hub API keys and manage centralized SMS & WhatsApp routing.
             </p>
           </div>
@@ -90,7 +90,7 @@ export default function SettingsPage() {
               aria-label="Select quarry site"
               value={siteId}
               onChange={(e) => setSiteId(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#dad6cc] bg-white px-3 text-sm font-semibold"
+              className="min-h-[44px] rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm font-semibold"
             >
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -116,8 +116,8 @@ export default function SettingsPage() {
           {/* Raspberry Pi Edge Devices */}
           <section className="ml-card p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <Radio className="h-5 w-5 text-[#1f5c4d]" />
-              <h2 className="text-base font-bold text-[#181a18]">Raspberry Pi Edge Hubs</h2>
+              <Radio className="h-5 w-5 text-[#3b6fc4]" />
+              <h2 className="text-base font-bold text-[#1b1b22]">Raspberry Pi Edge Hubs</h2>
             </div>
 
             <form onSubmit={handleProvisionDevice} className="flex flex-wrap gap-2">
@@ -128,7 +128,7 @@ export default function SettingsPage() {
                 placeholder="e.g. pi3-bench"
                 pattern="[A-Za-z0-9][A-Za-z0-9_\-]{1,79}"
                 title="Letters, digits, - and _. This becomes MINELOOP_HUB_ID in the hub's hub.env."
-                className="min-h-[44px] flex-1 rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                className="min-h-[44px] flex-1 rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
               />
               <button type="submit" disabled={!siteId} className="ml-btn-primary">
                 <KeyRound className="h-4 w-4" />
@@ -141,8 +141,8 @@ export default function SettingsPage() {
                 <p className="font-semibold text-[#8a510c]">
                   Copy this hub key now (shown once only):
                 </p>
-                <p className="font-mono-code break-all font-bold text-[#181a18]">{provisionedKey}</p>
-                <p className="text-[#5a5f59]">
+                <p className="font-mono-code break-all font-bold text-[#1b1b22]">{provisionedKey}</p>
+                <p className="text-[#6b6b78]">
                   On the Pi, put it in <span className="font-mono-code">crm/iot/config/hub.env</span>{" "}
                   as <span className="font-mono-code">MINELOOP_EDGE_DEVICE_KEY</span>, with the
                   hub name above as <span className="font-mono-code">MINELOOP_HUB_ID</span>, then run{" "}
@@ -151,11 +151,11 @@ export default function SettingsPage() {
               </div>
             )}
 
-            <ul className="divide-y divide-[#dad6cc] text-sm">
+            <ul className="divide-y divide-[#ebe8f0] text-sm">
               {devices.map((d) => (
                 <li key={d.id} className="flex items-center justify-between py-2.5">
                   <span className="font-semibold">{d.device_name}</span>
-                  <span className="font-mono-code text-xs text-[#5a5f59]">
+                  <span className="font-mono-code text-xs text-[#6b6b78]">
                     {d.last_seen_at
                       ? `Last contact ${new Date(d.last_seen_at).toLocaleString()}`
                       : "Never connected"}
@@ -168,7 +168,7 @@ export default function SettingsPage() {
 
           {/* Centralized SMS & WhatsApp Routing */}
           <section className="ml-card p-6 space-y-4">
-            <h2 className="text-base font-bold text-[#181a18]">Centralized SMS & WhatsApp Config</h2>
+            <h2 className="text-base font-bold text-[#1b1b22]">Centralized SMS & WhatsApp Config</h2>
             {notif ? (
               <form onSubmit={handleSaveNotifications} className="space-y-4">
                 <div>
@@ -182,7 +182,7 @@ export default function SettingsPage() {
                     value={phonesText}
                     onChange={(e) => setPhonesText(e.target.value)}
                     placeholder="+91XXXXXXXXXX"
-                    className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
                   />
                 </div>
 
@@ -199,7 +199,7 @@ export default function SettingsPage() {
                         whatsapp_mode: e.target.value as NotificationConfig["whatsapp_mode"],
                       })
                     }
-                    className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
                   >
                     <option value="wa_me">Click-to-Chat (wa.me fallback)</option>
                     <option value="cloud_api">Meta WhatsApp Cloud API</option>
@@ -212,7 +212,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={notif.sms_enabled}
                     onChange={(e) => setNotif({ ...notif, sms_enabled: e.target.checked })}
-                    className="h-5 w-5 accent-[#1f5c4d]"
+                    className="h-5 w-5 accent-[#3b6fc4]"
                   />
                   Enable Raspberry Pi GSM SMS Outbox
                 </label>
@@ -222,7 +222,7 @@ export default function SettingsPage() {
                 </button>
               </form>
             ) : (
-              <p className="text-sm text-[#5a5f59]">Select a site to configure notifications.</p>
+              <p className="text-sm text-[#6b6b78]">Select a site to configure notifications.</p>
             )}
           </section>
         </div>

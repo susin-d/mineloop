@@ -71,7 +71,7 @@ export function VoiceInputField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-semibold text-[#181a18]">
+        <label htmlFor={id} className="text-sm font-semibold text-[#1b1b22]">
           {label}
         </label>
         {supported ? (
@@ -81,15 +81,15 @@ export function VoiceInputField({
             aria-pressed={listening}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors ${
               listening
-                ? "border-[#b43b2b] bg-[#fbeae7] text-[#962f21]"
-                : "border-[#dad6cc] bg-white text-[#181a18] hover:bg-[#eeece5]"
+                ? "border-[#c4531e] bg-[#fbeae7] text-[#962f21]"
+                : "border-[#ebe8f0] bg-white text-[#1b1b22] hover:bg-[#f3f1f7]"
             }`}
           >
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             {listening ? "Stop voice" : "Speak note"}
           </button>
         ) : (
-          <span className="text-xs text-[#5a5f59]">Typed entry active (offline-safe)</span>
+          <span className="text-xs text-[#6b6b78]">Typed entry active (offline-safe)</span>
         )}
       </div>
       <textarea
@@ -98,7 +98,7 @@ export function VoiceInputField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder || "Speak or type operator observation..."}
-        className="w-full rounded-lg border border-[#dad6cc] bg-white px-3.5 py-2.5 text-sm text-[#181a18] placeholder:text-[#7c8079]"
+        className="w-full rounded-xl border border-[#ebe8f0] bg-white px-3.5 py-2.5 text-sm text-[#1b1b22] placeholder:text-[#7f7e8b]"
       />
     </div>
   );

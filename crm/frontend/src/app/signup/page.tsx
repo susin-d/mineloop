@@ -56,14 +56,14 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f5f1] text-[#181a18]">
+    <div className="min-h-screen bg-[#f4f2f7] text-[#1b1b22]">
       <PublicNav />
       <main id="main-content" className="ml-wrap py-10 sm:py-14">
         <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           <div className="ml-card p-6 sm:p-8 lg:col-span-7">
             <div className="mb-6 space-y-1.5">
-              <h1 className="text-2xl font-bold text-[#181a18]">Create quarry workspace account</h1>
-              <p className="text-sm text-[#5a5f59]">
+              <h1 className="text-2xl font-bold text-[#1b1b22]">Create quarry workspace account</h1>
+              <p className="text-sm text-[#6b6b78]">
                 Set up your MineLoop CRM login and optional initial quarry site code.
               </p>
             </div>
@@ -90,7 +90,7 @@ export default function SignupPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Priya Nair"
-                  className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3.5 text-sm"
                 />
               </div>
 
@@ -106,7 +106,7 @@ export default function SignupPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@quarry.example"
-                  className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3.5 text-sm"
                 />
               </div>
 
@@ -122,22 +122,22 @@ export default function SignupPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white pl-3.5 pr-12 text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-[#ebe8f0] bg-white pl-3.5 pr-12 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? "Hide password" : "Show password"}
-                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-[#5a5f59] hover:text-[#181a18]"
+                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-[#6b6b78] hover:text-[#1b1b22]"
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-3 text-xs">
-                  <span className={`inline-flex items-center gap-1 ${hasMinLen ? "text-[#1f6b48]" : "text-[#5a5f59]"}`}>
+                  <span className={`inline-flex items-center gap-1 ${hasMinLen ? "text-[#1f6b48]" : "text-[#6b6b78]"}`}>
                     <Check className="h-3.5 w-3.5" /> 10+ characters
                   </span>
-                  <span className={`inline-flex items-center gap-1 ${hasMixed ? "text-[#1f6b48]" : "text-[#5a5f59]"}`}>
+                  <span className={`inline-flex items-center gap-1 ${hasMixed ? "text-[#1f6b48]" : "text-[#6b6b78]"}`}>
                     <Check className="h-3.5 w-3.5" /> Letters and numbers
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export default function SignupPage() {
                     id="su-role"
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
                   >
                     <option value="OrgAdmin">Org Admin</option>
                     <option value="PlantOperator">Plant Operator</option>
@@ -172,7 +172,7 @@ export default function SignupPage() {
                     value={siteCode}
                     onChange={(e) => setSiteCode(e.target.value.toUpperCase())}
                     placeholder="TN01"
-                    className="font-mono-code min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3.5 text-sm uppercase"
+                    className="font-mono-code min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3.5 text-sm uppercase"
                   />
                 </div>
               </div>
@@ -189,7 +189,7 @@ export default function SignupPage() {
                       value={siteName}
                       onChange={(e) => setSiteName(e.target.value)}
                       placeholder="Krishnagiri Washing Plant"
-                      className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3.5 text-sm"
+                      className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3.5 text-sm"
                     />
                   </div>
                   <div>
@@ -202,7 +202,7 @@ export default function SignupPage() {
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
                       placeholder="Krishnagiri"
-                      className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3.5 text-sm"
+                      className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3.5 text-sm"
                     />
                   </div>
                 </div>
@@ -213,20 +213,20 @@ export default function SignupPage() {
               </button>
             </form>
 
-            <p className="mt-5 text-center text-sm text-[#5a5f59]">
+            <p className="mt-5 text-center text-sm text-[#6b6b78]">
               Already registered?{" "}
-              <Link href="/login" className="font-semibold text-[#1f5c4d] hover:underline">
+              <Link href="/login" className="font-semibold text-[#3b6fc4] hover:underline">
                 Sign in
               </Link>
             </p>
           </div>
 
           <aside className="ml-card p-5 space-y-3 lg:col-span-5">
-            <div className="flex items-center gap-2 text-[#1f5c4d]">
+            <div className="flex items-center gap-2 text-[#3b6fc4]">
               <ShieldCheck className="h-5 w-5" />
-              <h2 className="text-sm font-bold text-[#181a18]">Built on Neon PostgreSQL</h2>
+              <h2 className="text-sm font-bold text-[#1b1b22]">Built on Neon PostgreSQL</h2>
             </div>
-            <p className="text-xs leading-relaxed text-[#5a5f59]">
+            <p className="text-xs leading-relaxed text-[#6b6b78]">
               Passwords are salted and hashed with PBKDF2-HMAC-SHA256 (600,000 iterations) in
               FastAPI and stored in Neon PostgreSQL. Entering a site code automatically initializes
               your Cement (-C) and Geopolymer (-G) product lines.
