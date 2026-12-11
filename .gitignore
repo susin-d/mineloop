@@ -17,3 +17,5 @@ Thumbs.db
 grade_limits.json
 grade_limits.h
 grading_log.csv
+pit_log.csv
+pit_config.h

@@ -4,7 +4,7 @@
 
 ---
 
-> **Status:** draft, 2026-12-11. This page ties the whole system together: the process, the controllers, the hub, the CRM and the messages between them. Detailed specs stay in their own files and are linked, not copied. Following the scale policy ([D-16](DECISIONS.md)), it holds **no** sizes, thresholds, doses, mix ratios or costs: those live in dated test records under [`research/`](../research/README.md) or in local configuration ([D-25](DECISIONS.md)).
+> **Status:** draft, 2026-12-11 (pit node added the same day). This page ties the whole system together: the process, the controllers, the hub, the CRM and the messages between them. Detailed specs stay in their own files and are linked, not copied. Following the scale policy ([D-16](DECISIONS.md)), it holds **no** sizes, thresholds, doses, mix ratios or costs: those live in dated test records under [`research/`](../research/README.md) or in local configuration ([D-25](DECISIONS.md)).
 
 ## Contents
 
@@ -129,7 +129,7 @@ flowchart TB
     LAPTOP <-->|"HTTP :5000 on the hotspot"| PI
     PI <-->|"USB serial 9600: grade commands, heartbeat"| UNO
     PI <-->|"USB serial: weight, button, e-stop, heartbeat (planned)"| MEGA
-    NODE <-->|"HTTP poll every second over Wi-Fi (planned)"| PI
+    NODE <-->|"HTTP poll every second over Wi-Fi"| PI
     PI -->|"UART AT commands"| MODEM
     PI -->|"HTTPS event push (planned)"| CRM
     CRM -->|"SMS job list, fetched by the hub (planned)"| PI
@@ -163,7 +163,7 @@ USB serial, one line per message ([D-28](DECISIONS.md), open until the code is w
 | Hub → Mega | `ALARM 1` / `ALARM 0` | Alarm light on or off. |
 | Hub → Mega | `TARE` | Zero the scale (only allowed outside a running batch). |
 
-### 5.3 Hub ↔ Pit node (NodeMCU) — planned
+### 5.3 Hub ↔ Pit node (NodeMCU) — implemented ([D-29](DECISIONS.md))
 
 The node is the client so the hub never needs to find it on the network. Every second it calls `GET /node/pit` on the hub with its level-probe state and current pump state, and gets back `{"pump": "run"}` or `{"pump": "stop"}`. The node switches the pump **off** by itself when the level probe reads full, when the hub answers `stop`, or when it has had no good answer for longer than its watchdog. It never starts the pump on its own.
 
@@ -400,7 +400,7 @@ Where the CRM is hosted, and on what software, is open (O-07). Both a hosted ser
 | Laptop-only dashboard (Web Serial) | Written; tested in practice mode | [`code/bench/laptop/`](../code/bench/laptop/) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Station 1 node (Mega): load cells, button, e-stop sense | Planned (section 5.2) | — |
-| Pit node (NodeMCU): pump relay, level probe | Planned (section 5.3) | — |
+| Pit node (NodeMCU): pump relay, level probe; hub Run/Stop, level stop, fill timeout | Written; hub side tested in simulation, sketch not yet on hardware | [`code/bench/pit_node/`](../code/bench/pit_node/) |
 | Hub step 2: batch state machine, water accounting, SQLite outbox, alerts | Planned (sections 6–9) | — |
 | Turbidity sensor mode | Planned; needs a sensor (O-03) and calibration (T-02) | — |
 | CRM: schema, release gate, passport, ingest and SMS-job endpoints | Spec only; stack not chosen (O-07) | [`crm/README.md`](../crm/README.md) |

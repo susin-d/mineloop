@@ -60,6 +60,8 @@
 | VIN / G | Relay module power |
 | D2 and G | Level-probe screws (probe shorts through the sludge at the level line) |
 
+**Relay drive:** the pit-node sketch switches active-LOW relay modules open-drain (pin LOW = on, pin released = off) so a 5 V module turns fully off from the 3.3 V NodeMCU ([D-29](../docs/DECISIONS.md)).
+
 **Pump power path:** 12 V supply + → **E-stop (normally-closed contact)** → relay COM → relay NO → pump +. Pump − → 12 V supply −. The E-stop cuts pump power directly, independent of any software ([D-15](../docs/DECISIONS.md)).
 
 ---

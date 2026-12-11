@@ -12,7 +12,8 @@ Programs for the bench prototype ([D-12](../../docs/DECISIONS.md)). Station 2 cu
 
 | Path | Runs on | What it does |
 | :--- | :--- | :--- |
-| [`pi_hub/mineloop_hub.py`](pi_hub/mineloop_hub.py) | Raspberry Pi | **Hub step 1.** Web dashboard on port 5000; operator enters turbidity; hub decides the grade and commands the Uno over USB; 1 s heartbeat; logs every entry to `grading_log.csv`. |
+| [`pi_hub/mineloop_hub.py`](pi_hub/mineloop_hub.py) | Raspberry Pi | **Hub.** Web dashboard on port 5000. Station 2: operator enters turbidity, hub decides the grade and commands the Uno over USB with a 1 s heartbeat (`grading_log.csv`). Pit pump: Run/Stop buttons, stop at the level line and on the fill timeout (`pit_log.csv`). |
+| [`pit_node/pit_node.ino`](pit_node/pit_node.ino) | NodeMCU (ESP8266) | **Pit node.** Feed-pump relay and level probe. Stops the pump by itself at the level line, when the hub says stop, or when the hub is silent. TEST mode (Serial Monitor) or HUB mode (polls the Pi). |
 | [`pi_hub/install_autostart.sh`](pi_hub/install_autostart.sh) | Raspberry Pi | Installs a `systemd` service so the hub starts at boot. |
 | [`uno_station2/uno_grader/uno_grader.ino`](uno_station2/uno_grader/uno_grader.ino) | Arduino Uno | Outlet servo driven **by the hub** (protocol below). Grade C at power-up and after 5 s of hub silence. Use with the Pi hub. |
 | [`uno_station2/uno_ntu_serial/uno_ntu_serial.ino`](uno_station2/uno_ntu_serial/uno_ntu_serial.ino) | Arduino Uno | Stand-alone: the Uno decides the grade from a number typed in the Arduino Serial Monitor or sent by the laptop dashboard. No hub watchdog. |
@@ -28,9 +29,45 @@ The NTU limits for Grade A and Grade B are **bench working values** and stay out
 - **Uno stand-alone sketch:** copy `grade_limits.example.h` to `grade_limits.h` in the sketch folder and set both values. The sketch will not compile until they are set. The Uno prints them at start-up (`LIMITS a b`), and the laptop dashboard reads that line.
 - **Laptop dashboard in practice mode:** type the two values in the *A below* / *B up to* boxes.
 
-`grade_limits.json`, `grade_limits.h` and `grading_log.csv` are gitignored.
+`grade_limits.json`, `grade_limits.h`, `pit_config.h`, `grading_log.csv` and `pit_log.csv` are gitignored.
 
 Rule used everywhere: value **below A** → Grade A; value **up to B** → Grade B; above B, `x` (meter over range), blank or anything unreadable → **Grade C**.
+
+## Build the pit node (NodeMCU)
+
+**Parts:** NodeMCU, 5 V relay module, the feed pump and its own power supply, two stainless-steel screws and wire for the level probe, e-stop (normally-closed) in the pump power line, USB cable and charger for the NodeMCU.
+
+**Wiring** (also in [`../BENCH-WIRING.md`](../BENCH-WIRING.md#nodemcu--pit-node)):
+
+| NodeMCU | Goes to |
+| :--- | :--- |
+| D1 | Relay IN |
+| VIN | Relay VCC |
+| G | Relay GND |
+| D2 | Level-probe screw 1 |
+| G | Level-probe screw 2 |
+
+Pump power: supply + → e-stop → relay COM; relay NO → pump +; pump − → supply −. Check the pump's voltage label and use a matching supply. Until the e-stop is fitted, keep the pump supply's plug within reach.
+
+**Level probe:** two stainless screws through the feed-vessel lid, tips at the fill line, about 2 cm apart. Water touching both tips pulls D2 low. If it does not switch reliably, add a pull-up resistor (a few hundred kΩ to 1 MΩ) from D2 to the NodeMCU's 3V pin.
+
+**Relay note:** the sketch switches an active-LOW relay open-drain (pin LOW = on, pin released = off), so 5 V relay modules switch off properly from the 3.3 V NodeMCU. For an active-HIGH module set `RELAY_ACTIVE_LOW 0`.
+
+**Arduino IDE setup:** add the ESP8266 boards (Preferences → Additional boards URL `http://arduino.esp8266.com/stable/package_esp8266com_index.json`, then Boards Manager → *esp8266*). Board: *NodeMCU 1.0 (ESP-12E Module)*. Copy `pit_config.example.h` to `pit_config.h` in the sketch folder.
+
+**Step 1 — TEST mode (no Pi):** leave `HUB_HOST ""`. Upload, open Serial Monitor at **115200** baud with *Newline*.
+1. Status prints every second: `LEVEL ok  PUMP off`.
+2. Type `run` → relay clicks, pump runs, on-board LED lights. Type `stop` → it stops.
+3. Dip both probe tips in sludge water → `LEVEL full -> pump off` within about a second; `run` is now refused.
+4. Leave a run going → it stops by itself after `TEST_RUN_MAX_S`.
+
+**Step 2 — HUB mode:** set `HUB_HOST` to the Pi's address and the hotspot name and password; upload again. On the Pi run `python3 mineloop_hub.py` (add `--no-uno` if Station 2 is not plugged in). On the dashboard the **Pit pump** panel shows *Node: connected*.
+1. **Run pump** → pump runs; it stops by itself at the level line.
+2. **Stop pump** → stops at once.
+3. Fill timeout: block the level from rising → the hub stops the pump after `--pump-max-run` seconds and shows *FILL TIMEOUT*.
+4. Watchdog (T-04): while running, stop the hub (`Ctrl+C`) → the node switches the pump off within the watchdog time and prints `HUB silent -> pump off`.
+
+Every run and stop is logged in `pit_log.csv` on the Pi.
 
 ## Wiring (Station 2)
 
@@ -75,4 +112,4 @@ USB serial, 9600 baud, 8-N-1.
 
 ## Still to write
 
-Mega Station 1 (load cells, button, e-stop sense), NodeMCU pit node (pump relay, level probe) and the hub extensions for them, SMS through [`../send_sms.py`](../send_sms.py), and the CRM event outbox. See [`../../docs/SYSTEM-DESIGN.md`](../../docs/SYSTEM-DESIGN.md).
+Mega Station 1 (load cells, button, e-stop sense) and its hub extension, the batch state machine, SMS through [`../send_sms.py`](../send_sms.py), and the CRM event outbox. See [`../../docs/SYSTEM-DESIGN.md`](../../docs/SYSTEM-DESIGN.md).
