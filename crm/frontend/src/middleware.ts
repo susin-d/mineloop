@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/batches", "/blocks", "/dispatch", "/settings"];
+const PROTECTED_PREFIXES = ["/dashboard", "/batches", "/blocks", "/dispatch", "/hubs", "/settings"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -32,6 +32,7 @@ export const config = {
     "/batches/:path*",
     "/blocks/:path*",
     "/dispatch/:path*",
+    "/hubs/:path*",
     "/settings/:path*",
   ],
 };

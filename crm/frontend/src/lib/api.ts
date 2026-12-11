@@ -4,6 +4,8 @@ import type {
   Buyer,
   BuyerMatch,
   EdgeDevice,
+  HubEvent,
+  HubHealth,
   NotificationConfig,
   Order,
   ProductLine,
@@ -96,6 +98,19 @@ export const crmApi = {
       `/api/v1/sites/${siteId}/edge-devices`,
       { method: "POST", body: JSON.stringify({ device_name: deviceName }) }
     ),
+  // Site hubs: read-only (the CRM never commands site hardware, D-27)
+  listHubHealth: (siteId: string) => apiFetch<HubHealth[]>(`/api/v1/sites/${siteId}/iot/hubs`),
+  listHubEvents: (
+    siteId: string,
+    filter: { type?: string; projection?: string; deviceId?: string; limit?: number } = {}
+  ) => {
+    const q = new URLSearchParams();
+    if (filter.type) q.set("type", filter.type);
+    if (filter.projection) q.set("projection", filter.projection);
+    if (filter.deviceId) q.set("device_id", filter.deviceId);
+    q.set("limit", String(filter.limit ?? 100));
+    return apiFetch<HubEvent[]>(`/api/v1/sites/${siteId}/iot/events?${q.toString()}`);
+  },
   getNotificationConfig: (siteId: string) =>
     apiFetch<NotificationConfig>(`/api/v1/sites/${siteId}/notification-config`),
   updateNotificationConfig: (

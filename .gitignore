@@ -41,3 +41,6 @@ crm/frontend/next-env.d.ts
 *.db-shm
 crm/iot/config/hub.env
 crm/iot/config/site_devices.json
+
+# CRM IoT layer runtime data (outbox archives, exports)
+crm/iot/data/

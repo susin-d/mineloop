@@ -125,7 +125,9 @@ export default function SettingsPage() {
                 type="text"
                 value={newDeviceName}
                 onChange={(e) => setNewDeviceName(e.target.value)}
-                placeholder="e.g. Pi3-Quarry-Main"
+                placeholder="e.g. pi3-bench"
+                pattern="[A-Za-z0-9][A-Za-z0-9_\-]{1,79}"
+                title="Letters, digits, - and _. This becomes MINELOOP_HUB_ID in the hub's hub.env."
                 className="min-h-[44px] flex-1 rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
               />
               <button type="submit" disabled={!siteId} className="ml-btn-primary">
@@ -137,9 +139,15 @@ export default function SettingsPage() {
             {provisionedKey && (
               <div className="rounded-lg border border-[#e7cfa0] bg-[#fbf3e4] p-3.5 text-xs space-y-1">
                 <p className="font-semibold text-[#8a510c]">
-                  Copy this X-Device-Key now (shown once only):
+                  Copy this hub key now (shown once only):
                 </p>
                 <p className="font-mono-code break-all font-bold text-[#181a18]">{provisionedKey}</p>
+                <p className="text-[#5a5f59]">
+                  On the Pi, put it in <span className="font-mono-code">crm/iot/config/hub.env</span>{" "}
+                  as <span className="font-mono-code">MINELOOP_EDGE_DEVICE_KEY</span>, with the
+                  hub name above as <span className="font-mono-code">MINELOOP_HUB_ID</span>, then run{" "}
+                  <span className="font-mono-code">python3 -m hub_agent doctor</span>.
+                </p>
               </div>
             )}
 
@@ -149,8 +157,9 @@ export default function SettingsPage() {
                   <span className="font-semibold">{d.device_name}</span>
                   <span className="font-mono-code text-xs text-[#5a5f59]">
                     {d.last_seen_at
-                      ? `Last sync ${new Date(d.last_seen_at).toLocaleString()}`
-                      : "Never synced"}
+                      ? `Last contact ${new Date(d.last_seen_at).toLocaleString()}`
+                      : "Never connected"}
+                    {d.agent_version ? ` · agent ${d.agent_version}` : ""}
                   </span>
                 </li>
               ))}
@@ -164,7 +173,8 @@ export default function SettingsPage() {
               <form onSubmit={handleSaveNotifications} className="space-y-4">
                 <div>
                   <label htmlFor="alert-phones" className="mb-1.5 block text-sm font-semibold">
-                    Operator Fail-Safe Alert Numbers (comma-separated, E.164)
+                    Operator alert numbers for CRM messages (comma-separated, E.164). Fault alerts
+                    are sent on site by the hub&apos;s own modem.
                   </label>
                   <input
                     id="alert-phones"
