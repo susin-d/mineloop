@@ -78,6 +78,8 @@ Scanning a block's unique QR code resolves a public, read-only passport displayi
 
 ## IoT & Buyer Communications Integration
 
+> The event contract between the hub and the CRM (event envelope, event types, sync and SMS-job rules) is in [System Design §10](../docs/SYSTEM-DESIGN.md#10-crm-integration) ([D-26](../docs/DECISIONS.md), [D-27](../docs/DECISIONS.md)).
+
 1. **Inbound Edge Telemetry (`code/` → `crm/`):**
    - The **Raspberry Pi main hub** ([`code/README.md`](../code/README.md)) logs batch events, load-cell solids tracking, and Grade A/B/C water volumes locally first and synchronizes records into the CRM when connectivity is available—preventing data loss during quarry network outages.
 2. **Outbound Buyer Notifications (`crm/` → Buyers):**
