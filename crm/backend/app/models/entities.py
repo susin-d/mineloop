@@ -94,6 +94,62 @@ class EdgeDevice(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
     )
+    # Read-only registry fields, filled from the hub's own `hub.status` events (D-37).
+    agent_version: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    status_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class EdgeStream(Base):
+    """One outbox stream per hub outbox file (D-36). seq is unique inside a stream."""
+
+    __tablename__ = "edge_streams"
+    __table_args__ = (UniqueConstraint("edge_device_id", "stream_id", name="uq_edge_stream"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    edge_device_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("edge_devices.id", ondelete="CASCADE"), nullable=False
+    )
+    stream_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    acked_seq: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_seq: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    first_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    last_event_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class HubEvent(Base):
+    """Append-only store of every hub event, exactly as received (D-26)."""
+
+    __tablename__ = "hub_events"
+    __table_args__ = (UniqueConstraint("stream_pk", "seq", name="uq_hub_event_stream_seq"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), unique=True, nullable=False)
+    site_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("sites.id", ondelete="RESTRICT"), nullable=False
+    )
+    edge_device_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("edge_devices.id", ondelete="RESTRICT"), nullable=False
+    )
+    stream_pk: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("edge_streams.id", ondelete="RESTRICT"), nullable=False
+    )
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    event_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    clock_synced: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    uptime_s: Mapped[int] = mapped_column(Integer, nullable=False)
+    batch_code: Mapped[str | None] = mapped_column(Text, nullable=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    # 'applied' = projected into CRM records; 'stored' = kept only (unknown type or
+    # store-only type); 'quarantined' = data did not match the contract.
+    projection: Mapped[str] = mapped_column(Text, nullable=False, default="applied")
+    projection_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
 
 
 class ProductLine(Base):
@@ -370,6 +426,7 @@ class SmsOutbox(Base):
     )
     claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     error_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
