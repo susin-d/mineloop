@@ -19,3 +19,28 @@ grade_limits.h
 grading_log.csv
 pit_log.csv
 pit_config.h
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# CRM frontend (Next.js)
+node_modules/
+crm/frontend/.next/
+crm/frontend/out/
+crm/frontend/coverage/
+crm/frontend/next-env.d.ts
+*.tsbuildinfo
+.neon
+
+# CRM IoT layer: hub outbox database and local hub config (never commit)
+*.db
+*.db-wal
+*.db-shm
+crm/iot/config/hub.env
+crm/iot/config/site_devices.json
+
+# CRM IoT layer runtime data (outbox archives, exports)
+crm/iot/data/

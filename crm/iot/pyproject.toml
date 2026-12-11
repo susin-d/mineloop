@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mineloop-hub-agent"
+version = "1.0.0"
+description = "MineLoop site hub agent: event outbox to the CRM, SMS jobs to the GSM modem (crm/iot)"
+requires-python = ">=3.9"
+# Standard library only, so it runs on a stock Raspberry Pi OS image.
+dependencies = []
+
+[project.optional-dependencies]
+sms = ["pyserial>=3.5"]          # only for live SMS (Raspberry Pi OS: sudo apt install python3-serial)
+test = ["pytest>=7"]
+e2e = ["flask>=2", "uvicorn>=0.30"]  # plus: pip install -e ../backend[dev]
+
+[tool.setuptools]
+packages = ["hub_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+# typing.List/Optional are kept on purpose: the agent must run on Python 3.9.
+ignore = ["UP006", "UP007", "UP035", "UP045", "B008"]
