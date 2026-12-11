@@ -55,7 +55,7 @@ Pump power: supply + → e-stop → relay COM; relay NO → pump +; pump − →
 
 **Arduino IDE setup:** add the ESP8266 boards (Preferences → Additional boards URL `http://arduino.esp8266.com/stable/package_esp8266com_index.json`, then Boards Manager → *esp8266*). Board: *NodeMCU 1.0 (ESP-12E Module)*. Copy `pit_config.example.h` to `pit_config.h` in the sketch folder.
 
-**Step 1 — TEST mode (no Pi):** leave `HUB_HOST ""`. Upload, open Serial Monitor at **115200** baud with *Newline*.
+**Step 1 — TEST mode (no Pi):** leave `HUB_HOST ""`. Wi-Fi is switched fully off in this mode; the Wi-Fi name and password in `pit_config.h` are only used in HUB mode. (A network still appearing from the ESP is a leftover from an older sketch; this sketch clears it.) Upload, open Serial Monitor at **115200** baud with *Newline*.
 1. Status prints every second: `LEVEL ok  PUMP off`.
 2. Type `run` → relay clicks, pump runs, on-board LED lights. Type `stop` → it stops.
 3. Dip both probe tips in sludge water → `LEVEL full -> pump off` within about a second; `run` is now refused.
