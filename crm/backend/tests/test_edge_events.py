@@ -288,3 +288,37 @@ async def test_sms_jobs_claim_lease_and_status(
     still = (await db_session.execute(select(SmsOutbox).where(SmsOutbox.id == other_site.id))
              ).scalar_one()
     assert still.status == "Pending"
+
+
+@pytest.mark.asyncio
+async def test_dashboard_summary_uses_hub_data(client: AsyncClient, seeded: SeedData) -> None:
+    hub = Hub(await _provision(client, seeded))
+    now = datetime.now(UTC)
+    hub_events = [
+        hub.ev("batch.started", {"operator": "op1"}),
+        hub.ev("water.credited", {"grade": "A", "litres": 1.5}),
+        hub.ev("water.credited", {"grade": "C", "litres": 0.5}),
+        hub.ev("fault", {"code": "PIT_LINK_LOST", "node": "pit", "response": "pump off"},
+               batch=None),
+    ]
+    for e in hub_events:  # stamp them "now" so they fall inside this week
+        e["time"] = now.isoformat()
+    await _push(client, hub, hub_events)
+
+    r = await client.get(f"/api/v1/sites/{seeded.site_a.id}/dashboard",
+                         headers=as_user(seeded.operator.email))
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert len(d["water_by_day"]) == 7
+    assert d["water_totals"]["A"] == pytest.approx(1.5)
+    assert d["water_totals"]["C"] == pytest.approx(0.5)
+    assert d["water_by_day"][-1]["grade_a_litres"] == pytest.approx(1.5)
+    assert d["hubs_total"] == 1 and d["hubs_online"] == 1
+    assert d["open_fault_events"] == 1
+    assert set(d["lots_by_status"]) == {"Pressed", "Curing", "PendingTest", "Released", "Held",
+                                        "Dispatched"}
+    assert [f["event_type"] for f in d["feed"]][-1] in {"fault", "water.credited", "batch.started"}
+
+    r = await client.get(f"/api/v1/sites/{seeded.site_a.id}/dashboard",
+                         headers=as_user(seeded.site_b_operator.email))
+    assert r.status_code == 403
