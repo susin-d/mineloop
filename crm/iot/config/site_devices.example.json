@@ -1,0 +1,48 @@
+{
+  "_comment": "Device map for one site hub. Copy to site_devices.json (gitignored) and edit. No secrets, phone numbers or working values here: those stay in each program's own local config (D-25). state_key says where hub step 1's GET /state reports the node's link.",
+  "site_id": "SITE",
+  "hub_id": "pi3-bench",
+  "mode": "bench",
+  "nodes": [
+    {
+      "node_id": "pit",
+      "kind": "pit",
+      "board": "NodeMCU ESP8266",
+      "link": "Wi-Fi, polls hub GET /node/pit every 1 s (D-29)",
+      "enabled": true,
+      "firmware": "code/bench/pit_node/pit_node.ino",
+      "local_config": ["code/bench/pit_node/pit_config.h"],
+      "state_key": "pit.link"
+    },
+    {
+      "node_id": "st2",
+      "kind": "station2",
+      "board": "Arduino Uno",
+      "link": "USB serial 9600, A/B/C/H (System Design 5.1)",
+      "enabled": true,
+      "firmware": "code/bench/uno_station2/uno_grader/uno_grader.ino",
+      "local_config": ["code/bench/pi_hub/grade_limits.json"],
+      "state_key": "link"
+    },
+    {
+      "node_id": "st1",
+      "kind": "station1",
+      "board": "Arduino Mega",
+      "link": "USB serial, W/BTN/ESTOP/FAULT/H (planned, D-28)",
+      "enabled": false,
+      "firmware": null,
+      "local_config": [],
+      "state_key": null
+    },
+    {
+      "node_id": "modem",
+      "kind": "modem",
+      "board": "Neoway M590E",
+      "link": "Pi UART, AT commands (code/send_sms.py)",
+      "enabled": true,
+      "firmware": null,
+      "local_config": [],
+      "state_key": null
+    }
+  ]
+}
