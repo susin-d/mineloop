@@ -1,0 +1,22 @@
+# systemd unit for the MineLoop hub agent (crm/iot). Installed by install_agent.sh.
+# Runs beside the hub program; if it stops, the hub and all nodes carry on unchanged.
+[Unit]
+Description=MineLoop hub agent (outbox -> CRM, SMS jobs)
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__REPO__/crm/iot
+ExecStart=/usr/bin/python3 -m hub_agent run
+Restart=always
+RestartSec=10
+# Hardening: the agent only needs its outbox folder, the hub logs (read) and the modem.
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=false
+SupplementaryGroups=dialout
+
+[Install]
+WantedBy=multi-user.target
