@@ -20,7 +20,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Whole-system design (stations, controllers, hub, CRM integration, messages, fail-safes) | Draft, 2026-12-11 | [`docs/SYSTEM-DESIGN.md`](SYSTEM-DESIGN.md) |
 | Decision log | Started (D-01 onward) | [`docs/DECISIONS.md`](DECISIONS.md) |
 | Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
-| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and Raspberry Pi hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). Mega and NodeMCU programs not written. | [`code/bench/README.md`](../code/bench/README.md) |
+| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and Raspberry Pi hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega program not written. | [`code/bench/README.md`](../code/bench/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Custom CRM | Design spec only (tech stack not chosen); hub → CRM event contract drafted ([D-26](DECISIONS.md), [D-27](DECISIONS.md)) | [`crm/README.md`](../crm/README.md), [System Design §10](SYSTEM-DESIGN.md#10-crm-integration) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
@@ -59,13 +59,14 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 ## Next Tasks
 
-1. **Bring up hub step 1 on the real Pi and Uno** ([`code/bench/README.md`](../code/bench/README.md)): set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04).
-2. **Write the Station 1 (Mega) and pit-node (NodeMCU) programs** using the message formats in [System Design §5](SYSTEM-DESIGN.md#5-messages-between-devices); confirm or revise [D-28](DECISIONS.md).
-3. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).
-4. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells; turbidity sensor once one is available) and register each as a `PRF-XXX` entry. Record the jar-test and grading results the team already ran.
-5. **Cast and test the binder trial cubes** for both product lines and log the results as proofs.
-6. **Choose the CRM stack and hosting (O-07)** and start `crm/schema/` with the ingest and SMS-job endpoints from [System Design §10](SYSTEM-DESIGN.md#10-crm-integration).
-7. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
+1. **Build and test the pit node** (TEST mode, then HUB mode) following [`code/bench/README.md`](../code/bench/README.md#build-the-pit-node-nodemcu); record the level-stop and watchdog checks (T-04).
+2. **Bring up hub step 1 on the real Pi and Uno** ([`code/bench/README.md`](../code/bench/README.md)): set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04).
+3. **Write the Station 1 (Mega) program** using the message format in [System Design §5.2](SYSTEM-DESIGN.md#52-hub--station-1-mega--planned); confirm or revise the Mega part of [D-28](DECISIONS.md).
+4. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).
+5. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells; turbidity sensor once one is available) and register each as a `PRF-XXX` entry. Record the jar-test and grading results the team already ran.
+6. **Cast and test the binder trial cubes** for both product lines and log the results as proofs.
+7. **Choose the CRM stack and hosting (O-07)** and start `crm/schema/` with the ingest and SMS-job endpoints from [System Design §10](SYSTEM-DESIGN.md#10-crm-integration).
+8. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
 
 ---
 
