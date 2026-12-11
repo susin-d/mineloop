@@ -16,7 +16,11 @@ Step 1 of the hub: Station 2 water grading.
 Install on the Pi:   sudo apt install -y python3-flask python3-serial
 Run:                 python3 mineloop_hub.py
 Practice (no Uno):   python3 mineloop_hub.py --port none
-Later steps add the Mega (Station 1), the NodeMCU (pit pump) and SMS.
+Pit pump (NodeMCU, code/bench/pit_node): the node polls GET /node/pit every second;
+the dashboard's Run/Stop buttons set what the hub answers. The hub stops the pump
+when the level probe reads full or after --pump-max-run seconds (fill timeout).
+Run without an Uno:  python3 mineloop_hub.py --no-uno
+Later steps add the Mega (Station 1) and SMS.
 """
 import argparse
 import csv
@@ -33,11 +37,15 @@ LIMIT_A = None  # set in main() from load_limits()
 LIMIT_B = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG_FILE = os.path.join(HERE, "grading_log.csv")
+PIT_LOG = os.path.join(HERE, "pit_log.csv")
+NODE_LINK_S = 3          # pit node counts as connected if it called within this many seconds
+PUMP_MAX_RUN_S = 180     # fill timeout; override with --pump-max-run
 CSV_HEAD = ["no", "date", "time", "batch", "entered", "jar", "uno_confirmed", "mode"]
 
 app = Flask(__name__)
 lock = threading.Lock()
 state = {"outlet": "C", "link": False, "msg": "", "rows": []}
+pit = {"cmd": "stop", "level": None, "pump": None, "seen": 0.0, "run_started": None, "msg": "Pump stopped."}
 uno = None
 
 
@@ -100,6 +108,8 @@ def jar_for(entry):
 
 
 def send(cmd):
+    if uno is None:          # --no-uno: Station 2 not connected
+        return
     with lock:
         uno.write(cmd.encode())
 
@@ -178,10 +188,65 @@ def clear():
     return jsonify(ok=True)
 
 
+# ------------------------------------------------------------ pit node (NodeMCU)
+def pit_log(event):
+    new = not os.path.exists(PIT_LOG)
+    with open(PIT_LOG, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["date", "time", "event", "level", "pump"])
+        now = datetime.now()
+        w.writerow([now.strftime("%Y-%m-%d"), now.strftime("%H:%M:%S"), event, pit["level"], pit["pump"]])
+
+
+def pit_stop(reason):
+    if pit["cmd"] == "run":
+        pit_log("stop: " + reason)
+    pit["cmd"] = "stop"
+    pit["run_started"] = None
+    pit["msg"] = "Pump stopped: " + reason
+
+
+@app.get("/node/pit")
+def node_pit():
+    """Called by the NodeMCU every second. Answers whether the pump may run."""
+    pit["level"] = "full" if request.args.get("level") == "full" else "ok"
+    pit["pump"] = "on" if request.args.get("pump") == "on" else "off"
+    pit["seen"] = time.time()
+    if pit["cmd"] == "run":
+        if pit["level"] == "full":
+            pit_stop("level probe reached the line.")
+        elif pit["run_started"] and time.time() - pit["run_started"] > PUMP_MAX_RUN_S:
+            pit_stop(f"FILL TIMEOUT - level not reached in {PUMP_MAX_RUN_S} s. Check for a blockage.")
+    return jsonify(pump=pit["cmd"])
+
+
+@app.post("/pit/run")
+def pit_run():
+    if time.time() - pit["seen"] > NODE_LINK_S:
+        pit["msg"] = "Pit node not connected - pump not started."
+    elif pit["level"] == "full":
+        pit["msg"] = "Level is already full - pump not started."
+    else:
+        pit["cmd"] = "run"
+        pit["run_started"] = time.time()
+        pit["msg"] = "Pump running until the level line."
+        pit_log("run")
+    return jsonify(ok=True, msg=pit["msg"])
+
+
+@app.post("/pit/stop")
+def pit_stop_route():
+    pit_stop("operator pressed Stop.")
+    return jsonify(ok=True)
+
+
 @app.get("/state")
 def get_state():
     return jsonify(outlet=state["outlet"], link=state["link"], msg=state["msg"], rows=state["rows"][-300:],
-                   limit_a=LIMIT_A, limit_b=LIMIT_B)
+                   limit_a=LIMIT_A, limit_b=LIMIT_B,
+                   pit={"link": time.time() - pit["seen"] <= NODE_LINK_S, "level": pit["level"],
+                        "pump": pit["pump"], "cmd": pit["cmd"], "msg": pit["msg"]})
 
 
 @app.get("/log.csv")
@@ -247,6 +312,9 @@ a.btn{display:inline-flex;align-items:center;font-weight:700;border-radius:10px;
 <section class="card"><div class="lbl">Readings this session</div>
 <div class="fig"><svg id="chart" role="img" aria-label="NTU readings over this session with the grade limits"></svg></div>
 <div class="sub">Shaded bands show grades A, B and C. Over-range entries plot at the top.</div></section></div>
+<section class="card" style="margin-top:16px"><div class="lbl">Pit pump (NodeMCU)</div>
+<div class="bar" style="margin:8px 0 0"><span>Node: <span id="pLink" class="bad">…</span></span><span>Level: <b id="pLevel">–</b></span><span>Pump: <b id="pPump">–</b></span>
+<button class="go" id="pRun">Run pump</button><button id="pStop">Stop pump</button></div><div class="hint" id="pMsg"></div></section>
 <section class="card" style="margin-top:16px"><div class="bar" style="margin:0;justify-content:space-between"><div class="lbl">Log (saved on the Pi in grading_log.csv)</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/log.csv">Download CSV</a><button id="clear">Clear screen</button></div></div>
 <div class="logwrap"><table><thead><tr><th>#</th><th>Time</th><th>Batch</th><th class="r">Entered</th><th>Jar</th><th>Uno confirmed</th></tr></thead><tbody id="log"></tbody></table></div></section>
@@ -259,6 +327,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(poll);
 $('f').onsubmit=e=>{e.preventDefault();post('/grade',{ntu:$('ntu').value,batch:$('batch').value});$('ntu').value='';$('ntu').focus()};
 $('safe').onclick=()=>post('/safe',{batch:$('batch').value});
+$('pRun').onclick=()=>post('/pit/run');$('pStop').onclick=()=>post('/pit/stop');
 $('clear').onclick=()=>{if(window.confirm('Clear the screen? (grading_log.csv on the Pi keeps everything)'))post('/clear')};
 const chart=$('chart');
 function draw(){const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;if(LA===null)return;const pL=40,pR=10,pT=10,pB=22,top=Math.round(LB*1.5);
@@ -272,6 +341,8 @@ else s+=`<text x="${W/2}" y="${H/2}" fill="#8fa7af" font-size="13" text-anchor="
 s+=`<text x="${pL}" y="${H-4}" fill="#8fa7af" font-size="11">first</text><text x="${W-pR}" y="${H-4}" fill="#8fa7af" font-size="11" text-anchor="end">latest</text>`;chart.innerHTML=s}
 new ResizeObserver(draw).observe(chart);
 function poll(){return fetch('/state').then(r=>r.json()).then(d=>{rows=d.rows;LA=d.limit_a;LB=d.limit_b;
+const P=d.pit;$('pLink').textContent=P.link?'connected':'not connected';$('pLink').className=P.link?'ok':'bad';
+$('pLevel').textContent=P.level===null?'–':(P.level==='full'?'FULL':'below line');$('pPump').textContent=P.pump===null?'–':(P.pump==='on'?'ON':'off');$('pMsg').textContent=P.msg;
 $('tA').textContent='below '+LA+' NTU';$('tB').textContent=LA+' – '+LB+' NTU';$('tC').textContent='above '+LB+' NTU';
 ['A','B','C'].forEach(k=>{$('j'+k).classList.toggle('on',d.outlet===k);$('c'+k).textContent=rows.filter(r=>r.jar===k).length});
 $('status').textContent=d.link?'connected':'NOT connected – outlet held at C';$('status').className=d.link?'ok':'bad';
@@ -283,15 +354,20 @@ poll();setInterval(poll,1000);
 
 
 def main():
-    global uno
+    global uno, LIMIT_A, LIMIT_B, PUMP_MAX_RUN_S
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default=None, help="Uno serial port (default: auto, e.g. /dev/ttyACM0); 'none' = practice")
     ap.add_argument("--web-port", type=int, default=5000)
+    ap.add_argument("--no-uno", action="store_true", help="run without Station 2 (for example to test the pit node alone)")
+    ap.add_argument("--pump-max-run", type=int, default=PUMP_MAX_RUN_S, help="fill timeout in seconds")
     args = ap.parse_args()
-    global LIMIT_A, LIMIT_B
     LIMIT_A, LIMIT_B = load_limits()
-    print(f"Grade limits loaded: A below {LIMIT_A}, B up to {LIMIT_B} NTU")
-    if args.port and args.port.lower() == "none":
+    PUMP_MAX_RUN_S = args.pump_max_run
+    print(f"Grade limits loaded: A below {LIMIT_A}, B up to {LIMIT_B} NTU. Fill timeout {PUMP_MAX_RUN_S} s.")
+    if args.no_uno:
+        uno = None
+        print("Running without Station 2 (--no-uno).")
+    elif args.port and args.port.lower() == "none":
         uno = FakeUno()
         print("Practice mode: no Uno.")
     else:
@@ -304,8 +380,9 @@ def main():
         uno = serial.Serial(port, 9600, timeout=1)
         print(f"Uno on {port}; waiting 2 s for it to restart...")
         time.sleep(2)
-    threading.Thread(target=reader, daemon=True).start()
-    threading.Thread(target=heartbeat, daemon=True).start()
+    if uno is not None:
+        threading.Thread(target=reader, daemon=True).start()
+        threading.Thread(target=heartbeat, daemon=True).start()
     print(f"Dashboard: http://mineloop.local:{args.web_port}  (or http://<Pi IP>:{args.web_port})")
     app.run(host="0.0.0.0", port=args.web_port, debug=False)
 
