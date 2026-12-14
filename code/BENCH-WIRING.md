@@ -2,6 +2,8 @@
 
 [← Code README](README.md) · [Handoff](../docs/HANDOFF.md) · [Decision Log](../docs/DECISIONS.md)
 
+
+> **Build sheets (2026-12-14):** breadboard sheets with plug lists for every board, the whole bench with its water path, and one combined circuit are in [`diagrams/bench/`](diagrams/bench/README.md). They add the ESP32-C6 pit node, the S/5V/G relay, the HW-201 IR sensor at Station 2, a single load cell and the one-way valve. Drawings only, not yet checked on the parts.
 ---
 
 > **Status: Draft.** This wiring uses boards the team already has ([D-12](../docs/DECISIONS.md)). Items marked **Assumed** must be confirmed on the real parts before power-up. The field target architecture (Raspberry Pi hub + ESP32 nodes) is described in [`README.md`](README.md).
