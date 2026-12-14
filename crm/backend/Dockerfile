@@ -20,7 +20,6 @@ COPY --from=builder /install /usr/local
 COPY app ./app
 COPY alembic.ini ./alembic.ini
 COPY alembic ./alembic
-COPY schema ./schema
 
 USER appuser
 EXPOSE 8000

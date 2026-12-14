@@ -2,12 +2,34 @@
 .env
 .env.*
 !.env.example
+.neon
+code/bench/nodemcu_pit_node/secrets.h
+code/bench/pi_hub/config.json
+code/bench/pi_hub/logs/
 
 # Python caches & virtual environments
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Next.js CRM frontend
+node_modules/
+crm/frontend/.next/
+crm/frontend/out/
+crm/frontend/coverage/
+crm/frontend/next-env.d.ts
+*.tsbuildinfo
+.taste-skill/chrome-*
+
+# Pi sync local queue
+crm/integrations/pi_sync/*.db
+crm/integrations/pi_sync/*.db-wal
+crm/integrations/pi_sync/*.db-shm
 
 # OS / Editor noise
 .DS_Store

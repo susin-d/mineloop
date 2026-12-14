@@ -46,8 +46,7 @@ class SiteOut(ORMModel):
 
 
 class EdgeDeviceCreate(BaseModel):
-    # Becomes the hub's MINELOOP_HUB_ID; every event it sends must carry this name.
-    device_name: str = Field(..., pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$")
+    device_name: str = Field(..., min_length=2, max_length=80)
 
 
 class EdgeDeviceProvisioned(ORMModel):
@@ -64,8 +63,6 @@ class EdgeDeviceOut(ORMModel):
     last_seen_at: datetime | None
     active: bool
     created_at: datetime
-    agent_version: str | None = None
-    status_at: datetime | None = None
 
 
 class NotificationConfigUpdate(BaseModel):
@@ -161,10 +158,27 @@ class BatchOut(ORMModel):
     created_at: datetime
 
 
+class TelemetryPointIn(BaseModel):
+    idempotency_key: str = Field(..., min_length=6, max_length=128)
+    batch_code: str | None = None
+    recorded_at: datetime
+    grade_a_litres: Decimal = Field(default=Decimal(0), ge=Decimal(0))
+    grade_b_litres: Decimal = Field(default=Decimal(0), ge=Decimal(0))
+    grade_c_litres: Decimal = Field(default=Decimal(0), ge=Decimal(0))
+    turbidity_health: TurbidityHealthType = "OK"
+    failsafe_triggered: bool = False
+    fault_codes: list[str] = Field(default_factory=list)
+    raw_snapshot: dict[str, Any] = Field(default_factory=dict)
 
 
+class TelemetrySyncRequest(BaseModel):
+    records: list[TelemetryPointIn] = Field(..., min_length=1, max_length=500)
 
 
+class TelemetrySyncResponse(BaseModel):
+    inserted: int
+    duplicates_skipped: int
+    failsafe_alerts_queued: int
 
 
 class WaterSummaryOut(BaseModel):
@@ -330,8 +344,18 @@ class PresignUploadResponse(BaseModel):
 # --- Edge SMS Outbox ---
 
 
+class SmsOutboxItemOut(ORMModel):
+    id: uuid.UUID
+    recipient_phone: str
+    message_text: str
+    category: str
+    status: str
+    created_at: datetime
 
 
+class SmsOutboxAckIn(BaseModel):
+    status: Literal["Sent", "Failed"]
+    error_detail: str | None = None
 
 
 # --- Public QR Block Passport ---

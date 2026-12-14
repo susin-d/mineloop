@@ -2,16 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Boxes,
-  Droplets,
-  LayoutGrid,
-  LogOut,
-  Radio,
-  Settings,
-  Truck,
-  UserCircle2,
-} from "lucide-react";
+import { Boxes, Droplets, LayoutGrid, LogOut, Settings, Truck, UserCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { crmApi } from "@/lib/api";
 
@@ -20,7 +11,6 @@ const NAV_ITEMS = [
   { href: "/batches", label: "Batches", shortLabel: "Batches", icon: Droplets },
   { href: "/blocks", label: "Blocks & QA", shortLabel: "Blocks", icon: Boxes },
   { href: "/dispatch", label: "Dispatch", shortLabel: "Dispatch", icon: Truck },
-  { href: "/hubs", label: "Site hubs", shortLabel: "Hubs", icon: Radio },
   { href: "/settings", label: "Settings", shortLabel: "Settings", icon: Settings },
 ];
 

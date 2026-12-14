@@ -15,7 +15,7 @@ down_revision = None
 branch_labels = None
 depends_on = None
 
-SCHEMA_FILE = Path(__file__).resolve().parents[2] / "schema" / "001_initial_schema.sql"
+SCHEMA_FILE = Path(__file__).resolve().parents[3] / "schema" / "001_initial_schema.sql"
 
 
 def upgrade() -> None:
