@@ -19,8 +19,8 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Concept & process architecture | Defined | [`README.md`](../README.md) |
 | Whole-system design (stations, controllers, hub, CRM integration, messages, fail-safes) | Draft, 2026-12-11 | [`docs/SYSTEM-DESIGN.md`](SYSTEM-DESIGN.md) |
 | Decision log | Started (D-01 onward) | [`docs/DECISIONS.md`](DECISIONS.md) |
-| Bench prototype wiring | Draft — assumptions to confirm | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md) |
-| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and Raspberry Pi hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega wiring updated for a single 4-wire load cell ([D-30](DECISIONS.md)); Mega program not written. | [`code/bench/README.md`](../code/bench/README.md) |
+| Bench prototype wiring | Draft — assumptions to confirm. Breadboard build sheets, whole-bench drawing and one combined circuit added 2026-12-14 (drawings only, not yet checked on the parts) | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md), [`code/diagrams/bench/`](../code/diagrams/bench/README.md) |
+| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and Raspberry Pi hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega wiring updated for a single 4-wire load cell ([D-30](DECISIONS.md)); Mega program not written. 2026-12-14: ESP32-C6 Super Mini pit node with tactile STOP ([D-38](DECISIONS.md), [D-40](DECISIONS.md)) and Uno IR-threshold demo grader ([D-39](DECISIONS.md)) written, not yet run on hardware. | [`code/bench/README.md`](../code/bench/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Custom CRM | Production architecture & implementation (`Next.js` + `FastAPI` + `Neon`) | [`crm/README.md`](../crm/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
@@ -59,16 +59,20 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 ## Next Tasks
 
-1. **Build and test the pit node** (TEST mode, then HUB mode) following [`code/bench/README.md`](../code/bench/README.md#build-the-pit-node-nodemcu); record the level-stop and watchdog checks (T-04).
-2. **Bring up hub step 1 on the real Pi and Uno** ([`code/bench/README.md`](../code/bench/README.md)): set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04).
-3. **Write the Station 1 (Mega) program** using the message format in [System Design §5.2](SYSTEM-DESIGN.md#52-hub--station-1-mega--planned); confirm or revise the Mega part of [D-28](DECISIONS.md).
-4. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).
-5. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells; turbidity sensor once one is available) and register each as a `PRF-XXX` entry. Record the jar-test and grading results the team already ran.
-6. **Cast and test the binder trial cubes** for both product lines and log the results as proofs.
-7. **Bring up the CRM IoT link on the bench** ([`crm/iot/README.md`](../crm/iot/README.md#set-it-up-on-the-pi-bench)): run the backend (laptop or hosted, O-08), mint a hub key, fill `crm/iot/config/hub.env`, run `python3 -m hub_agent doctor`, then `once`, then install the service. Keep `MINELOOP_SMS_LIVE=false` until the team agrees to a live SMS test.
-8. **Hub step 2 writes events to the outbox directly** (`water.credited`, `batch.*`, `weight.sample`) with `hub_agent.outbox.Outbox`, then set `MINELOOP_STEP1_ADAPTER=false`. Match Uno `OUTLET` replies by command order (step 1 leaves the first of two same-second entries unconfirmed).
-9. **Review and merge the CRM pull request**; after that the old `feat/crm-production` branch can be deleted (its work is carried over, decisions renumbered D-31–D-34).
-10. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
+1. **Bring up the ESP32-C6 pit node** ([`code/bench/README.md`](../code/bench/README.md#esp32-c6-pit-node-alternative-to-the-nodemcu)): relay click test (note whether the relay switches on HIGH or LOW), probe dry/wet, fill stop, STOP button; record as T-04. Add a 3 A+ rocker or mushroom e-stop in the 12 V + wire before the demo ([D-40](DECISIONS.md)).
+2. **Calibrate the HW-201 IR sensor(s)** against lab-nephelometer samples and test `uno_ir_grader.ino` (A/C with one sensor, A/B/C with two); log the samples used as a `PRF-XXX` entry ([D-39](DECISIONS.md)).
+3. **Fit the one-way valve** in the pump-to-feed-jar hose and test with clean water first ([D-41](DECISIONS.md)).
+4. **Fix the decision log:** `DECISIONS.md` on `main` lists D-01–D-25, but other files cite D-26–D-37 (CRM and bench decisions from earlier pull requests). Restore those rows from the earlier branches; new rows start at D-38.
+5. **Build and test the NodeMCU pit node** (if used instead of the ESP32-C6) (TEST mode, then HUB mode) following [`code/bench/README.md`](../code/bench/README.md#build-the-pit-node-nodemcu); record the level-stop and watchdog checks (T-04).
+6. **Bring up hub step 1 on the real Pi and Uno** ([`code/bench/README.md`](../code/bench/README.md)): set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04).
+7. **Write the Station 1 (Mega) program** using the message format in [System Design §5.2](SYSTEM-DESIGN.md#52-hub--station-1-mega--planned); confirm or revise the Mega part of [D-28](DECISIONS.md).
+8. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).
+9. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells; turbidity sensor once one is available) and register each as a `PRF-XXX` entry. Record the jar-test and grading results the team already ran.
+10. **Cast and test the binder trial cubes** for both product lines and log the results as proofs.
+11. **Bring up the CRM IoT link on the bench** ([`crm/iot/README.md`](../crm/iot/README.md#set-it-up-on-the-pi-bench)): run the backend (laptop or hosted, O-08), mint a hub key, fill `crm/iot/config/hub.env`, run `python3 -m hub_agent doctor`, then `once`, then install the service. Keep `MINELOOP_SMS_LIVE=false` until the team agrees to a live SMS test.
+12. **Hub step 2 writes events to the outbox directly** (`water.credited`, `batch.*`, `weight.sample`) with `hub_agent.outbox.Outbox`, then set `MINELOOP_STEP1_ADAPTER=false`. Match Uno `OUTLET` replies by command order (step 1 leaves the first of two same-second entries unconfirmed).
+13. **Review and merge the CRM pull request**; after that the old `feat/crm-production` branch can be deleted (its work is carried over, decisions renumbered D-31–D-34).
+14. **Field visits** to M-sand washing plants (redact identities before committing — see [`research/README.md`](../research/README.md)).
 
 ---
 

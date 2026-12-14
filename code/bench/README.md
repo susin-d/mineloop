@@ -19,8 +19,24 @@ Programs for the bench prototype ([D-12](../../docs/DECISIONS.md)). Station 2 cu
 | [`uno_station2/uno_grader/uno_grader.ino`](uno_station2/uno_grader/uno_grader.ino) | Arduino Uno | Outlet servo driven **by the hub** (protocol below). Grade C at power-up and after 5 s of hub silence. Use with the Pi hub. |
 | [`uno_station2/uno_ntu_serial/uno_ntu_serial.ino`](uno_station2/uno_ntu_serial/uno_ntu_serial.ino) | Arduino Uno | Stand-alone: the Uno decides the grade from a number typed in the Arduino Serial Monitor or sent by the laptop dashboard. No hub watchdog. |
 | [`uno_station2/turbidity_test/turbidity_test.ino`](uno_station2/turbidity_test/turbidity_test.ino) | Arduino Uno | Prints an analog turbidity sensor reading once a second, for calibration (T-02). No servo. |
+| [`pit_node_esp32c6/pit_node_esp32c6.ino`](pit_node_esp32c6/pit_node_esp32c6.ino) | ESP32-C6 Super Mini | **Pit node, ESP32-C6 version** ([D-38](../../docs/DECISIONS.md)). Fills the feed jar: pump relay (S) on GPIO20, level probe on GPIO14, tactile STOP button on GPIO3. Stops at the level line, on STOP, after a 2-minute safety timer, or 3 s after its web page goes quiet. Stand-alone (Serial Monitor or its own web page); not yet linked to the Pi hub. Written 2026-12-14, not yet run on hardware. |
+| [`uno_station2/uno_ir_grader/uno_ir_grader.ino`](uno_station2/uno_ir_grader/uno_ir_grader.ino) | Arduino Uno | **Demo grader with HW-201 IR threshold sensors** ([D-39](../../docs/DECISIONS.md)). Sensor 1 OUT on D2 (A/B boundary), optional sensor 2 on D3 (B/C boundary); servo on D9. Grade C at start-up and whenever a sensor reads no light. Thresholds are set with each sensor's potentiometer against lab nephelometer samples, so no NTU values are stored. Written 2026-12-14, not yet run on hardware. |
 | [`laptop/mineloop_dashboard.html`](laptop/mineloop_dashboard.html) | Laptop (Chrome / Edge) | Dashboard that talks to `uno_ntu_serial.ino` directly over USB using Web Serial. No install. Has a practice mode. |
 | [`laptop/grader_server.py`](laptop/grader_server.py) | Laptop (Python) | Earlier laptop version of the hub for `uno_grader.ino`. Superseded by the Pi hub; kept for laptop-only runs. |
+
+## Diagrams
+
+Breadboard build sheets for every board, the whole bench and one combined circuit are in [`../diagrams/bench/`](../diagrams/bench/README.md).
+
+## ESP32-C6 pit node (alternative to the NodeMCU)
+
+**Arduino IDE:** install *esp32 by Espressif* 3.x; Board *ESP32C6 Dev Module*; **USB CDC On Boot: Enabled** (otherwise the Serial Monitor stays blank). Serial Monitor 115200 baud, *Newline*. Set `USE_WIFI false` for a first test, or type the hotspot name and password on your own computer only.
+
+**Wiring:** GPIO20 → relay S, 5V → relay 5V, GND → relay G; GPIO14 → probe screw 1, GND → probe screw 2; GPIO3 → STOP tactile switch → GND. Pump: 12 V + → relay COM, relay NO → pump +, pump − → 12 V −, NC empty. Avoid GPIO 4, 5, 8, 9, 15 (strapping/LEDs) and 12, 13 (USB).
+
+**Tests:** `r` relay click (pump in water), `?` status (probe dry / wet), `p` start fill, dip the probe or press STOP to stop, `s` stop. If the relay works the wrong way round, set `RELAY_ON` to `LOW`.
+
+**STOP is a program button** ([D-40](../../docs/DECISIONS.md)): if the board hangs it cannot stop the pump, so keep the 12 V plug within reach and add a 3 A+ rocker switch in the 12 V + wire before the demo.
 
 ## Grade limits are kept local
 
