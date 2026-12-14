@@ -78,12 +78,14 @@ Scanning a block's unique QR code resolves a public, read-only passport displayi
 
 ## IoT & Buyer Communications Integration
 
-1. **Inbound Edge Telemetry (`code/` → `crm/`):**
-   - The **Raspberry Pi main hub** ([`code/README.md`](../code/README.md)) logs batch events, load-cell solids tracking, and Grade A/B/C water volumes locally first and synchronizes records into the CRM when connectivity is available—preventing data loss during quarry network outages.
-2. **Outbound Buyer Notifications (`crm/` → Buyers):**
-   - **WhatsApp Notifications:** Sends order confirmation, dispatch slip details, and QR Block Passport links over WhatsApp when internet access is available.
-   - **GSM / SMS Fallback & Updates:** Sends concise order and dispatch alerts over SMS—capable of routing directly through the Raspberry Pi's Neoway M590 GSM modem ([`send_sms.py`](../code/send_sms.py)) when operating offline at remote sites.
-   - **Centralized Notification Config (Planned Migration):** SMS recipient numbers and alert routing—currently configured locally via `.env` (`MINELOOP_SMS_TO`) for standalone `send_sms.py` runs—will migrate into CRM configuration so plant operators and buyer contacts are managed centrally.
+> The hub ↔ CRM link is built in [`iot/`](iot/README.md) to the event contract in [System Design §10](../docs/SYSTEM-DESIGN.md#10-crm-integration) ([D-26](../docs/DECISIONS.md), [D-27](../docs/DECISIONS.md), [D-36](../docs/DECISIONS.md), [D-37](../docs/DECISIONS.md)).
+
+1. **Inbound hub events (`code/` → `crm/iot/` → `crm/backend/`):** the hub agent on the Raspberry Pi keeps every batch, grading, water, pump, fault and status event in an append-only SQLite outbox and pushes it to `POST /api/v1/edge/events` when the site is online. The backend stores each event once, replies with the highest gap-free sequence number it holds, and builds `Batches`, `WaterTelemetry`, SMS job status and the read-only hub registry from the events. Nothing is lost or doubled through internet outages.
+2. **Outbound buyer messages (`crm/` → buyers):**
+   - **WhatsApp** (Cloud API, or a `wa.me` link) when online ([D-34](../docs/DECISIONS.md)).
+   - **SMS** through the site's GSM modem: the backend adds a job; the hub agent fetches it from `GET /api/v1/edge/sms-jobs`, sends it with [`send_sms.py`](../code/send_sms.py) and reports the result as an `sms.status` event. Live sending is off until the team switches it on.
+   - **Fault alerts** are sent on site by the hub itself, so they work with no internet; the CRM does not send its own late copy.
+3. **No commands to hardware ([D-27](../docs/DECISIONS.md)):** the CRM's hub screens are read-only. Pumps and outlets answer only to the hub and the operator on site.
 
 ---
 
@@ -103,7 +105,7 @@ Deferred until enough paired production and test data exist ([D-19](../docs/DECI
 
 ## Directory Layout
 
-| Path | Status | Description |
+| Path | Part | Contents |
 | :--- | :--- | :--- |
 | `neon.ts` | **Active** | Declarative Neon PostgreSQL branch policy (DB only). |
 | `schema/` | **Active** | Canonical PostgreSQL DDL (`001_initial_schema.sql`) with Quality Release Gate and hash-chain triggers. |

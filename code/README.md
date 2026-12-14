@@ -1,6 +1,6 @@
 # MineLoop IoT Code — Edge Hub, Backup Controllers & Communications
 
-[← Root README](../README.md) · [CRM Design](../crm/README.md) · [Final Reports](../report/README.md) · [Research & Proofs](../research/README.md)
+[← Root README](../README.md) · [System Design](../docs/SYSTEM-DESIGN.md) · [CRM Design](../crm/README.md) · [Final Reports](../report/README.md) · [Research & Proofs](../research/README.md)
 
 ---
 
@@ -32,7 +32,7 @@ The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](.
 | Path | Status | Description |
 | :--- | :--- | :--- |
 | [`BENCH-WIRING.md`](BENCH-WIRING.md) | **Draft** | Bench prototype wiring, power and safety behaviour. |
-| `bench/` | *(Planned)* | Bench programs: Pi hub (Python), NodeMCU pit node, Mega Station 1 and Uno Station 2 sketches. |
+| [`bench/`](bench/README.md) | **Partial** | Bench programs: Pi hub step 1, Uno Station 2 (manual grading), laptop dashboard. Mega Station 1 and NodeMCU pit node planned. |
 | [`send_sms.py`](send_sms.py) | **Available** | Standalone Python CLI utility for sending offline GSM-03.38 SMS alerts and buyer notifications via a Neoway M590 serial cellular modem. |
 | `raspberry_pi/` | *(Planned)* | Main edge hub orchestrator, local operator dashboard, telemetry store, and CRM sync client. |
 | `esp32/` | *(Planned)* | Failover controller firmware and distributed IoT station firmware modules. |

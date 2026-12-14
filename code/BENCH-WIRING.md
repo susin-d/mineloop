@@ -60,6 +60,8 @@
 | VIN / G | Relay module power |
 | D2 and G | Level-probe screws (probe shorts through the sludge at the level line) |
 
+**Relay drive:** the pit-node sketch switches active-LOW relay modules open-drain (pin LOW = on, pin released = off) so a 5 V module turns fully off from the 3.3 V NodeMCU ([D-29](../docs/DECISIONS.md)).
+
 **Pump power path:** 12 V supply + → **E-stop (normally-closed contact)** → relay COM → relay NO → pump +. Pump − → 12 V supply −. The E-stop cuts pump power directly, independent of any software ([D-15](../docs/DECISIONS.md)).
 
 ---
@@ -75,7 +77,9 @@
 | D5 | E-stop sense contact (to GND). If the E-stop has no spare contact, jumper D5 to GND and rely on the hard-wired cut. |
 | D8 | Alarm LED through a 1 kΩ resistor |
 
-Load cells connect to the HX711 as a full bridge (E+, E−, A+, A−).
+**Bench uses one 4-wire (full-bridge, bar-type) load cell** ([D-30](../docs/DECISIONS.md)): red → E+, black → E−, green → A+, white → A− on the HX711 (confirm the colours on the cell's label or datasheet; sellers differ). One end of the bar is bolted to the base, the tray plate sits on the other end. If a cell gives a negative reading under load, swap A+ and A−. A field build with several cells joins them into one bridge.
+
+![Mega Station 1 wiring](bench/mega_station1/wiring.png)
 
 ---
 

@@ -20,7 +20,7 @@ Always align new code, diagrams, and documentation with the current system archi
 - **Main Edge Controller:** **Raspberry Pi** (process orchestration, local live dashboard, telemetry logging, CRM sync, and cellular **GSM SMS** alerts & buyer updates).
 - **Backup & Field Controllers:** **ESP32** (redundant failover controller + distributed IoT station nodes for level shutoff, load-cell dewatering & flowless water volume accounting, inline optical turbidity sensing, fail-safe diverter, and E-stop monitoring).
 - **Offline Communications:** Direct cellular **GSM SMS** via Neoway M590 serial modem (`code/send_sms.py`) for remote quarry alerts and offline-capable buyer updates.
-- **CRM & Traceability:** **Custom MineLoop CRM** (`crm/`, currently tech-stack-agnostic) with QR Block Passports, Quality Release Gating (`Pressed → Curing → PendingTest → Released / Held → Dispatched`), and **SMS + WhatsApp** buyer notifications.
+- **CRM & Traceability:** **Custom MineLoop CRM** (`crm/`, three parts: `frontend/` Next.js, `backend/` FastAPI + Postgres, `iot/` hub agent on the Pi — D-31, D-35) with QR Block Passports, Quality Release Gating (`Pressed → Curing → PendingTest → Released / Held → Dispatched`), and **SMS + WhatsApp** buyer notifications.
 - **Bench Prototype:** Raspberry Pi hub + NodeMCU pit node + Arduino Mega (Station 1) + Arduino Uno (Station 2), using parts in hand. Documented as a draft in `code/BENCH-WIRING.md`; ESP32 remains the field target (see `docs/DECISIONS.md`, D-12).
 - **Scale Policy:** Keep documentation **scale-agnostic** until plant/batch sizing is formally finalized and verified.
 
@@ -40,13 +40,21 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 | `README.md` | External pitch & stakeholder overview | Keep concise, scale-agnostic, and free of low-level pinout tables or unverified figures. |
 | `docs/` | Team handoff, decision log (`D-XX`), test plan, glossary | Read `docs/HANDOFF.md` first. Log every design choice in `docs/DECISIONS.md`; never renumber entries. No measured numbers here — those go in `research/`. |
 | `code/` | IoT edge hub, ESP32 firmware, bench prototype wiring & comms utilities (`code/README.md`, `code/BENCH-WIRING.md`) | Document CLI/setup clearly; keep Raspberry Pi + ESP32 roles consistent; preserve fail-safe defaults. |
-| `crm/` | Custom MineLoop CRM design & implementation (`crm/README.md`) | Keep design tech-stack-agnostic until the user selects a stack; enforce `Released`-only order dispatch. |
+| `crm/` | Custom MineLoop CRM: `frontend/`, `backend/`, `iot/` (`crm/README.md`, `crm/iot/README.md`) | Keep the three parts separate (D-35); change the hub event contract in `crm/iot/contract/` first; never add a CRM path that commands site hardware (D-27); enforce `Released`-only order dispatch. |
 | `research/` | Research rules, verified stats, lab logs & field proofs (`research/README.md`) | Separate `Verified`, `In Progress`, and `Provisional` entries; assign sequential `PRF-XXX` Proof IDs. |
 | `report/` | Final stakeholder & technical reports (`report/README.md`) | Every quantitative claim, lab result, or economic metric must cite a `Verified` `PRF-XXX` link in `../research/`. |
 
 ---
 
 ## Key Working Rules
+
+### 0. Source of Truth — GitHub First
+- **This repository is the single source of truth.** `github.com/susin-d/mineloop` (branch `main`) holds the authoritative design, decisions, components, wiring, test plan, code and evidence. Chat transcripts, Claude Docs, drive files and slides are working drafts: when they disagree with this repository, the repository wins.
+- **Update as you go.** Any session (human or AI) that changes a decision, design, component, wiring, test, CRM spec or program must commit that change here in the same session, on a branch with a pull request. A change that exists only in a chat, an attachment or an external doc is not done.
+- **Code lives here.** Every program that runs on the hub or a station board goes under `code/` (bench programs under `code/bench/`) with setup notes in its README.
+- **Start and finish with the repo.** Begin each session by pulling `main` and reading this file and `docs/HANDOFF.md`; end it by updating the status and next tasks in `docs/HANDOFF.md`.
+- **Exceptions are held, not lost.** Material barred by section 3 (privacy) stays in the team's private drive; record in `docs/HANDOFF.md` only that it exists and where, never its content. Move it in once the restriction is lifted (for example, after the patent filing is confirmed or the repository is made private).
+- **External copies point back here.** Drafts that reuse repository content state "Source: github.com/susin-d/mineloop" and are refreshed from the repository, never the other way round.
 
 ### 1. Evidence & Documentation Integrity
 - **Zero fabricated numbers:** Never invent test results, water yields, strength measurements, turbidity cutoffs, or cost figures.
@@ -64,7 +72,7 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 
 ### 4. Decisions & Patent Caution
 - **Decision log:** Record each architecture, process or product decision as a new `D-XX` entry in `docs/DECISIONS.md`; supersede rather than edit old entries.
-- **Patent caution:** A patent application for the core method is being prepared. Until the faculty in-charge confirms filing, do not add new detection algorithms, calibration methods, control logic or test data that explain how the method works to this public repository.
+- **Patent caution:** A patent application for the core method is being prepared. The repository is **private** ([D-23](docs/DECISIONS.md)), so all code, algorithms, calibration methods and test data are committed here. Do **not** make the repository public, fork it publicly, or copy method details to public sites until the faculty in-charge confirms the patent has been filed.
 
 ### 5. Git Hygiene
 - Work on a branch and open a pull request; do not push straight to `main`.
