@@ -4,6 +4,10 @@
 
 ---
 
+## CRM deployment repair (2026-12-15)
+
+Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Before rollout, verify migration `0003_edge_events` on staging, check `GET /readyz` and confirm the Hubs page loads with a site account. Production rollout is pending.
+
 ## Purpose
 
 This page tells a new team member (or an AI agent) where MineLoop stands, what is decided, what is still open, and what to work on next. Read it together with [`AGENTS.md`](../AGENTS.md), which holds the binding repository rules.
