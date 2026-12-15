@@ -60,6 +60,8 @@ class EdgeDeviceOut(ORMModel):
     id: uuid.UUID
     site_id: uuid.UUID
     device_name: str
+    agent_version: str | None = None
+    status_at: datetime | None = None
     last_seen_at: datetime | None
     active: bool
     created_at: datetime

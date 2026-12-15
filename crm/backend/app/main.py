@@ -56,6 +56,7 @@ def create_app() -> FastAPI:
         )
         return response
 
+    @app.get("/", tags=["ops"])
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "service": "mineloop-crm-api"}
