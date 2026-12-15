@@ -45,11 +45,8 @@ export function PublicNav() {
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
-          <Link href="/login" className="ml-btn-secondary">
+          <Link href="/login" className="ml-btn-primary">
             Sign in
-          </Link>
-          <Link href="/signup" className="ml-btn-primary">
-            Start quarry workspace
           </Link>
         </div>
 
@@ -78,11 +75,8 @@ export function PublicNav() {
               </Link>
             ))}
             <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[#ebe8f0] pt-3">
-              <Link href="/login" onClick={() => setOpen(false)} className="ml-btn-secondary w-full">
+              <Link href="/login" onClick={() => setOpen(false)} className="ml-btn-primary w-full">
                 Sign in
-              </Link>
-              <Link href="/signup" onClick={() => setOpen(false)} className="ml-btn-primary w-full">
-                Start quarry workspace
               </Link>
             </div>
           </nav>

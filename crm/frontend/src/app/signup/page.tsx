@@ -209,7 +209,7 @@ export default function SignupPage() {
               )}
 
               <button type="submit" disabled={submitting} className="ml-btn-primary w-full">
-                {submitting ? "Creating workspace..." : "Start quarry workspace"}
+                {submitting ? "Creating workspace..." : "Create account"}
               </button>
             </form>
 

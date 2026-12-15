@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   CheckCircle2,
   Droplets,
   Lock,
@@ -44,11 +43,7 @@ export default function LandingPage() {
                   verify without logging in.
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Link href="/signup" className="ml-btn-primary">
-                    Start quarry workspace
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link href="/login" className="ml-btn-secondary">
+                  <Link href="/login" className="ml-btn-primary">
                     Sign in
                   </Link>
                 </div>
@@ -308,15 +303,10 @@ export default function LandingPage() {
             <div className="max-w-xl space-y-3">
               <h2 className="ml-h2 text-white">Run your quarry on verified batch records</h2>
               <p className="text-sm leading-relaxed text-[#cfcbd8] sm:text-base">
-                Create a quarry workspace, register your cement and geopolymer lines, and connect
-                your Raspberry Pi hub in minutes.
+                Sign in to review production, check lot releases, and manage dispatch.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/signup" className="ml-btn-primary">
-                Start quarry workspace
-                <ArrowRight className="h-4 w-4" />
-              </Link>
               <Link
                 href="/login"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#4a4a56] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2a2a33]"
@@ -334,9 +324,6 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center gap-5">
               <Link href="/login" className="hover:text-white">
                 Sign in
-              </Link>
-              <Link href="/signup" className="hover:text-white">
-                Create workspace
               </Link>
               <span>ops@mineloop.example</span>
             </div>

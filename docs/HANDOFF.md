@@ -4,6 +4,10 @@
 
 ---
 
+## CRM navigation and login (2026-12-15)
+
+The workspace uses a sidebar on tablets and desktops and bottom navigation on phones. Login pairs a brand panel with the sign-in form. Public signup links are removed. Direct registration remains available at /signup. Check role-specific redirects with a test account before deployment.
+
 ## Platform administration (2026-12-15)
 
 The production backend uses CRM_SUPER_ADMIN_ID for a single designated account. Sign in through the web application and open /admin to assign site roles or suspend accounts. Existing-site access requires assignment. Verify signed-in directory access after deployment. Keep account identifiers and credentials out of Git.

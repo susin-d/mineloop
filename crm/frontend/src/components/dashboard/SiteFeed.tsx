@@ -73,7 +73,7 @@ export function SiteFeed({
         </button>
         <div className="min-w-0 flex-1">
           <h2 className="text-[1.05rem] font-medium">Site feed</h2>
-          <p className="truncate text-xs text-[#6b6b78]">
+          <p className="text-xs text-[#6b6b78]">
             {hubsTotal === 0
               ? "No hub connected yet"
               : `${hubsOnline} of ${hubsTotal} hub${hubsTotal === 1 ? "" : "s"} online`}
@@ -157,7 +157,7 @@ export function SiteFeed({
           <input
             value={q}
             onChange={(ev) => setQ(ev.target.value)}
-            placeholder="Filter by batch, grade, fault…"
+            placeholder="Filter site feed…"
             className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9a99a6]"
           />
           {q && (

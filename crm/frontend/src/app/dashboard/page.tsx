@@ -113,9 +113,9 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(300px,0.42fr)_1fr] xl:grid-cols-[minmax(340px,0.38fr)_1fr]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(280px,0.34fr)_minmax(0,1fr)]">
         {/* Left: site feed (hub events), like the reference's assistant panel */}
-        <div className="order-2 lg:order-1">
+        <div className="order-2 xl:order-1">
           <SiteFeed
             feed={data?.feed ?? []}
             hubsOnline={data?.hubs_online ?? 0}
@@ -126,7 +126,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Right: greeting, KPIs, charts */}
-        <div className="order-1 min-w-0 space-y-5 lg:order-2">
+        <div className="order-1 min-w-0 space-y-5 xl:order-2">
           <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
             <div>
               <h1 className="text-[2rem] font-medium leading-tight tracking-tight sm:text-[2.35rem]">
@@ -198,7 +198,7 @@ export default function DashboardPage() {
             </KpiCard>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.5fr_1fr]">
+          <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[1.5fr_1fr]">
             <div className="min-w-0 space-y-5">
               <section className="ml-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
