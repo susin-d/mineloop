@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import ActorContext, get_current_actor
@@ -51,6 +51,7 @@ class AuthUserOut(BaseModel):
     email: str
     full_name: str
     is_org_admin: bool
+    is_super_admin: bool
     memberships: dict[str, str]
 
 
@@ -93,14 +94,16 @@ async def signup(
             detail="An account with this email already exists.",
         )
 
-    user_count = (await db.execute(select(func.count(User.id)))).scalar_one()
-    is_first_user = user_count == 0
+    if payload.site_code and await db.scalar(select(Site.id).where(Site.site_code == payload.site_code)):
+        raise HTTPException(
+            409, "Site already exists. Register without a site and request access."
+        )
 
     user = User(
         email=email_norm,
         full_name=payload.full_name.strip(),
         password_hash=hash_password(payload.password),
-        is_org_admin=is_first_user or payload.role == "OrgAdmin",
+        is_org_admin=False,
     )
     db.add(user)
     await db.flush()
@@ -108,42 +111,33 @@ async def signup(
     memberships: dict[str, str] = {}
     target_site: Site | None = None
     if payload.site_code:
-        target_site = (
-            await db.execute(select(Site).where(Site.site_code == payload.site_code))
-        ).scalar_one_or_none()
-        if target_site is None:
-            target_site = Site(
-                site_code=payload.site_code,
-                name=payload.site_name or f"Quarry {payload.site_code}",
-                district=payload.district or "Unassigned",
-                state=payload.state or "India",
-            )
-            db.add(target_site)
-            await db.flush()
-            db.add(SiteNotificationConfig(site_id=target_site.id))
-            db.add_all(
-                [
-                    ProductLine(
-                        site_id=target_site.id,
-                        code="C",
-                        binder_type="cement",
-                        name="OPC Cement Line",
-                    ),
-                    ProductLine(
-                        site_id=target_site.id,
-                        code="G",
-                        binder_type="geopolymer",
-                        name="Geopolymer Line",
-                    ),
-                ]
-            )
-    else:
-        target_site = (
-            await db.execute(select(Site).where(Site.active.is_(True)).limit(1))
-        ).scalar_one_or_none()
-
+        target_site = Site(
+            site_code=payload.site_code,
+            name=payload.site_name or f"Quarry {payload.site_code}",
+            district=payload.district or "Unassigned",
+            state=payload.state or "India",
+        )
+        db.add(target_site)
+        await db.flush()
+        db.add(SiteNotificationConfig(site_id=target_site.id))
+        db.add_all(
+            [
+                ProductLine(
+                    site_id=target_site.id,
+                    code="C",
+                    binder_type="cement",
+                    name="OPC Cement Line",
+                ),
+                ProductLine(
+                    site_id=target_site.id,
+                    code="G",
+                    binder_type="geopolymer",
+                    name="Geopolymer Line",
+                ),
+            ]
+        )
     if target_site is not None:
-        assigned_role = "OrgAdmin" if user.is_org_admin else payload.role
+        assigned_role = payload.role
         db.add(SiteMembership(site_id=target_site.id, user_id=user.id, role=assigned_role))
         memberships[str(target_site.id)] = assigned_role
 
@@ -156,7 +150,8 @@ async def signup(
             id=user.id,
             email=user.email,
             full_name=user.full_name,
-            is_org_admin=user.is_org_admin,
+            is_org_admin="OrgAdmin" in memberships.values(),
+            is_super_admin=user.id == get_settings().super_admin_id,
             memberships=memberships,
         )
     )
@@ -193,7 +188,8 @@ async def login(
             id=user.id,
             email=user.email,
             full_name=user.full_name,
-            is_org_admin=user.is_org_admin,
+            is_org_admin="OrgAdmin" in memberships.values(),
+            is_super_admin=user.id == get_settings().super_admin_id,
             memberships=memberships,
         )
     )
@@ -213,7 +209,8 @@ async def me(actor: ActorContext = Depends(get_current_actor)) -> AuthResponse:
             id=actor.user.id,
             email=actor.user.email,
             full_name=actor.user.full_name,
-            is_org_admin=actor.user.is_org_admin,
+            is_org_admin="OrgAdmin" in actor.memberships.values(),
+            is_super_admin=actor.is_super_admin,
             memberships={str(k): v for k, v in actor.memberships.items()},
         )
     )

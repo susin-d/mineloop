@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Literal
+from uuid import UUID
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -27,6 +28,7 @@ class Settings(BaseSettings):
 
     # First-party FastAPI Session Auth (PBKDF2-HMAC-SHA256 + signed HttpOnly JWT cookies)
     auth_mode: Literal["session", "dev"] = Field(default="session", alias="CRM_AUTH_MODE")
+    super_admin_id: UUID | None = Field(default=None, alias="CRM_SUPER_ADMIN_ID")
     session_secret: str = Field(
         default="dev-only-change-in-production-min-32-bytes-key",
         alias="CRM_SESSION_SECRET",

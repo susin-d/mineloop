@@ -99,6 +99,7 @@ async def seeded(db_session: AsyncSession) -> SeedData:
 
     db_session.add_all(
         [
+            SiteMembership(site_id=site_a.id, user_id=admin.id, role="OrgAdmin"),
             SiteMembership(site_id=site_a.id, user_id=operator.id, role="PlantOperator"),
             SiteMembership(site_id=site_a.id, user_id=qa.id, role="QALabVerifier"),
             SiteMembership(site_id=site_a.id, user_id=dispatcher.id, role="DispatchManager"),

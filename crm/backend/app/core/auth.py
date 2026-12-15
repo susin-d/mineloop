@@ -24,8 +24,12 @@ class ActorContext:
     user: User
     memberships: dict[uuid.UUID, str]  # site_id -> role
 
+    @property
+    def is_super_admin(self) -> bool:
+        return self.user.id == get_settings().super_admin_id
+
     def role_for_site(self, site_id: uuid.UUID) -> str | None:
-        if self.user.is_org_admin:
+        if self.is_super_admin:
             return "OrgAdmin"
         return self.memberships.get(site_id)
 
@@ -83,6 +87,9 @@ async def get_current_actor(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Authenticated user is not provisioned or is inactive in MineLoop CRM.",
         )
+
+    if user.id == settings.super_admin_id and user_id_claim is None:
+        raise HTTPException(status_code=403, detail="A signed session is required.")
 
     rows = (
         await db.execute(select(SiteMembership).where(SiteMembership.user_id == user.id))

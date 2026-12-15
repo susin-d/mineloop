@@ -45,7 +45,7 @@ async def list_sites(
     actor: ActorContext = Depends(get_current_actor),
     db: AsyncSession = Depends(get_db),
 ) -> list[Site]:
-    if actor.user.is_org_admin:
+    if actor.is_super_admin:
         stmt = select(Site).where(Site.active.is_(True)).order_by(Site.site_code.asc())
     else:
         site_ids = list(actor.memberships.keys())
@@ -65,8 +65,8 @@ async def create_site(
     actor: ActorContext = Depends(get_current_actor),
     db: AsyncSession = Depends(get_db),
 ) -> Site:
-    if not actor.user.is_org_admin:
-        raise HTTPException(status_code=403, detail="Only OrgAdmin can create quarry sites.")
+    if not actor.is_super_admin:
+        raise HTTPException(status_code=403, detail="Only the platform administrator can create quarry sites.")
     existing = (
         await db.execute(select(Site).where(Site.site_code == payload.site_code))
     ).scalar_one_or_none()
@@ -82,6 +82,10 @@ async def create_site(
     db.add(site)
     await db.flush()
     db.add(SiteNotificationConfig(site_id=site.id))
+    db.add_all([
+        ProductLine(site_id=site.id, code="C", binder_type="cement", name="OPC Cement Line"),
+        ProductLine(site_id=site.id, code="G", binder_type="geopolymer", name="Geopolymer Line"),
+    ])
     await db.commit()
     await db.refresh(site)
     return site
