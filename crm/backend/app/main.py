@@ -6,9 +6,10 @@ import time
 import uuid
 
 import structlog
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.router import api_router
@@ -56,13 +57,17 @@ def create_app() -> FastAPI:
         )
         return response
 
+    @app.get("/", tags=["ops"])
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "service": "mineloop-crm-api"}
 
     @app.get("/readyz", tags=["ops"])
     async def readyz(db: AsyncSession = Depends(get_db)) -> dict[str, str]:
-        await db.execute(text("SELECT 1"))
+        try:
+            await db.execute(text("SELECT 1"))
+        except (SQLAlchemyError, OSError) as exc:
+            raise HTTPException(status_code=503, detail="Database unavailable") from exc
         return {"status": "ready"}
 
     app.include_router(api_router)

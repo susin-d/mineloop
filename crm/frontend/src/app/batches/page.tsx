@@ -61,8 +61,8 @@ export default function BatchesPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#181a18]">Dewatering Batches</h1>
-            <p className="text-sm text-[#5a5f59]">
+            <h1 className="text-2xl font-bold text-[#1b1b22]">Dewatering Batches</h1>
+            <p className="text-sm text-[#6b6b78]">
               Voice-first and photo-backed pit-sludge batch intake linked to Raspberry Pi water
               telemetry.
             </p>
@@ -72,7 +72,7 @@ export default function BatchesPage() {
               aria-label="Select quarry site"
               value={siteId}
               onChange={(e) => setSiteId(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#dad6cc] bg-white px-3 text-sm font-semibold"
+              className="min-h-[44px] rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm font-semibold"
             >
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -91,11 +91,11 @@ export default function BatchesPage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           <form onSubmit={handleCreateBatch} className="ml-card space-y-4 p-6 lg:col-span-2">
-            <h2 className="text-base font-bold text-[#181a18]">Start New Batch</h2>
+            <h2 className="text-base font-bold text-[#1b1b22]">Start New Batch</h2>
             <div>
               <label
                 htmlFor="dewatering-status"
-                className="mb-1.5 block text-sm font-semibold text-[#181a18]"
+                className="mb-1.5 block text-sm font-semibold text-[#1b1b22]"
               >
                 Dewatering Status
               </label>
@@ -103,7 +103,7 @@ export default function BatchesPage() {
                 id="dewatering-status"
                 value={statusVal}
                 onChange={(e) => setStatusVal(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
               >
                 <option value="Intake">Intake</option>
                 <option value="Dewatering">Dewatering</option>
@@ -133,23 +133,23 @@ export default function BatchesPage() {
           </form>
 
           <section className="ml-card p-6 lg:col-span-3">
-            <h2 className="mb-4 text-base font-bold text-[#181a18]">Recent Quarry Batches</h2>
+            <h2 className="mb-4 text-base font-bold text-[#1b1b22]">Recent Quarry Batches</h2>
             {batches.length === 0 ? (
-              <p className="text-sm text-[#5a5f59]">No batches recorded for this site yet.</p>
+              <p className="text-sm text-[#6b6b78]">No batches recorded for this site yet.</p>
             ) : (
-              <ul className="divide-y divide-[#dad6cc]">
+              <ul className="divide-y divide-[#ebe8f0]">
                 {batches.map((b) => (
                   <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                     <div>
-                      <p className="font-mono-code text-sm font-bold text-[#181a18]">
+                      <p className="font-mono-code text-sm font-bold text-[#1b1b22]">
                         {b.batch_code}
                       </p>
-                      <p className="text-xs text-[#5a5f59]">
+                      <p className="text-xs text-[#6b6b78]">
                         {new Date(b.intake_at).toLocaleString()}
                         {b.notes ? ` · ${b.notes}` : ""}
                       </p>
                     </div>
-                    <span className="rounded-md border border-[#dad6cc] bg-[#eeece5] px-2.5 py-1 text-xs font-semibold">
+                    <span className="rounded-md border border-[#ebe8f0] bg-[#f3f1f7] px-2.5 py-1 text-xs font-semibold">
                       {b.dewatering_status}
                     </span>
                   </li>

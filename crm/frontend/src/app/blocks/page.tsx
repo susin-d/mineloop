@@ -79,8 +79,8 @@ export default function BlocksAndQAPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#181a18]">Blocks & Quality Release Gate</h1>
-            <p className="text-sm text-[#5a5f59]">
+            <h1 className="text-2xl font-bold text-[#1b1b22]">Blocks & Quality Release Gate</h1>
+            <p className="text-sm text-[#6b6b78]">
               Lots transition strictly through Pressed → Curing → Pending Test → Released / Held.
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function BlocksAndQAPage() {
               aria-label="Select quarry site"
               value={siteId}
               onChange={(e) => setSiteId(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#dad6cc] bg-white px-3 text-sm font-semibold"
+              className="min-h-[44px] rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm font-semibold"
             >
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -109,7 +109,7 @@ export default function BlocksAndQAPage() {
         {/* Mobile Card View (< 768px) — zero horizontal scrolling on 320px/390px screens */}
         <div className="space-y-3 md:hidden">
           {blocks.length === 0 ? (
-            <div className="ml-card p-5 text-center text-sm text-[#5a5f59]">
+            <div className="ml-card p-5 text-center text-sm text-[#6b6b78]">
               No block lots found for this site.
             </div>
           ) : (
@@ -117,16 +117,16 @@ export default function BlocksAndQAPage() {
               <article key={lot.id} className="ml-card space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono-code text-sm font-bold text-[#181a18]">
+                    <p className="font-mono-code text-sm font-bold text-[#1b1b22]">
                       {lot.lot_code}
                     </p>
-                    <p className="text-xs text-[#5a5f59]">
+                    <p className="text-xs text-[#6b6b78]">
                       {lot.quantity} blocks · {lot.product_class || "Unclassified"}
                     </p>
                   </div>
                   <ReleaseGateBadge status={lot.status} />
                 </div>
-                <div className="flex flex-wrap gap-2 border-t border-[#dad6cc] pt-3">
+                <div className="flex flex-wrap gap-2 border-t border-[#ebe8f0] pt-3">
                   {lot.status === "Pressed" && (
                     <button
                       type="button"
@@ -171,7 +171,7 @@ export default function BlocksAndQAPage() {
         <div className="ml-card hidden overflow-x-auto md:block">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#dad6cc] bg-[#eeece5]/60 text-xs uppercase tracking-wider text-[#5a5f59]">
+              <tr className="border-b border-[#ebe8f0] bg-[#f3f1f7]/60 text-xs uppercase tracking-wider text-[#6b6b78]">
                 <th className="px-4 py-3 font-semibold">Lot Code</th>
                 <th className="px-4 py-3 font-semibold">Qty</th>
                 <th className="px-4 py-3 font-semibold">Class</th>
@@ -179,10 +179,10 @@ export default function BlocksAndQAPage() {
                 <th className="px-4 py-3 font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#dad6cc]">
+            <tbody className="divide-y divide-[#ebe8f0]">
               {blocks.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-[#5a5f59]">
+                  <td colSpan={5} className="px-4 py-6 text-center text-[#6b6b78]">
                     No block lots found for this site.
                   </td>
                 </tr>
@@ -226,7 +226,7 @@ export default function BlocksAndQAPage() {
                         )}
                         <Link
                           href={`/passport/${lot.qr_token}`}
-                          className="inline-flex min-h-[44px] items-center gap-1 px-2 text-xs font-semibold text-[#1f5c4d] hover:underline"
+                          className="inline-flex min-h-[44px] items-center gap-1 px-2 text-xs font-semibold text-[#3b6fc4] hover:underline"
                         >
                           Passport
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -241,9 +241,9 @@ export default function BlocksAndQAPage() {
         </div>
 
         {selectedLot && (
-          <form onSubmit={handleRecordQA} className="ml-card space-y-4 border-[#1f5c4d] p-6">
+          <form onSubmit={handleRecordQA} className="ml-card space-y-4 border-[#3b6fc4] p-6">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-[#181a18]">
+              <h2 className="text-lg font-bold text-[#1b1b22]">
                 QA Release Gate — <span className="font-mono-code">{selectedLot.lot_code}</span>
               </h2>
               <button
@@ -273,7 +273,7 @@ export default function BlocksAndQAPage() {
                     type="button"
                     onClick={() => setOutcome("Fail")}
                     className={`ml-btn-secondary flex-1 ${
-                      outcome === "Fail" ? "border-[#b43b2b] bg-[#fbeae7] text-[#962f21]" : ""
+                      outcome === "Fail" ? "border-[#c4531e] bg-[#fbeae7] text-[#962f21]" : ""
                     }`}
                   >
                     <ShieldX className="h-4 w-4" />
@@ -291,7 +291,7 @@ export default function BlocksAndQAPage() {
                     id="qa-class"
                     value={productClass}
                     onChange={(e) => setProductClass(e.target.value as ProductClass)}
-                    className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
                   >
                     <option value="Landscaping">Landscaping Block</option>
                     <option value="Masonry_IS2185">Masonry Block (IS 2185-1)</option>
@@ -311,7 +311,7 @@ export default function BlocksAndQAPage() {
                   value={mpa}
                   onChange={(e) => setMpa(e.target.value)}
                   placeholder="Measured MPa"
-                  className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
                 />
               </div>
             </div>
@@ -326,7 +326,7 @@ export default function BlocksAndQAPage() {
                 value={proofRef}
                 onChange={(e) => setProofRef(e.target.value)}
                 placeholder="PRF-XXX"
-                className="min-h-[44px] w-full max-w-sm rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                className="min-h-[44px] w-full max-w-sm rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
               />
             </div>
 

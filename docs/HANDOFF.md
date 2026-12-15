@@ -4,6 +4,10 @@
 
 ---
 
+## CRM deployment repair (2026-12-15)
+
+Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Integrated the PR #8 redesign and its site dashboard API. Production uses API_INTERNAL_URL for same-origin API requests. Database credentials are scoped to production. Verify /readyz, migration 0003_edge_events and authenticated dashboard access after rollout.
+
 ## Purpose
 
 This page tells a new team member (or an AI agent) where MineLoop stands, what is decided, what is still open, and what to work on next. Read it together with [`AGENTS.md`](../AGENTS.md), which holds the binding repository rules.

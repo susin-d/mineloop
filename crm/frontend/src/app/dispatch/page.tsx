@@ -87,8 +87,8 @@ export default function DispatchPage() {
       <div className="space-y-6">
         <div className="no-print flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#181a18]">Released-Only Dispatch</h1>
-            <p className="text-sm text-[#5a5f59]">
+            <h1 className="text-2xl font-bold text-[#1b1b22]">Released-Only Dispatch</h1>
+            <p className="text-sm text-[#6b6b78]">
               Only compression-certified Released lots appear below. Held or untested lots are
               blocked at both API and PostgreSQL layers.
             </p>
@@ -98,7 +98,7 @@ export default function DispatchPage() {
               aria-label="Select quarry site"
               value={siteId}
               onChange={(e) => setSiteId(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#dad6cc] bg-white px-3 text-sm font-semibold"
+              className="min-h-[44px] rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm font-semibold"
             >
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -117,11 +117,11 @@ export default function DispatchPage() {
 
         <form onSubmit={handleDispatch} className="no-print grid grid-cols-1 gap-6 lg:grid-cols-5">
           <section className="ml-card p-6 lg:col-span-3 space-y-4">
-            <h2 className="text-base font-bold text-[#181a18]">
+            <h2 className="text-base font-bold text-[#1b1b22]">
               1. Select Released Lots ({releasedLots.length} available)
             </h2>
             {releasedLots.length === 0 ? (
-              <p className="text-sm text-[#5a5f59]">
+              <p className="text-sm text-[#6b6b78]">
                 No Released lots ready for dispatch in this site.
               </p>
             ) : (
@@ -132,7 +132,7 @@ export default function DispatchPage() {
                     <li
                       key={lot.id}
                       className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3.5 ${
-                        checked ? "border-[#1f5c4d] bg-[#e5f4ec]/40" : "border-[#dad6cc] bg-white"
+                        checked ? "border-[#3b6fc4] bg-[#e5f4ec]/40" : "border-[#ebe8f0] bg-white"
                       }`}
                     >
                       <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
@@ -140,11 +140,11 @@ export default function DispatchPage() {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleLot(lot.id)}
-                          className="h-5 w-5 accent-[#1f5c4d]"
+                          className="h-5 w-5 accent-[#3b6fc4]"
                         />
                         <div>
                           <p className="font-mono-code text-sm font-bold">{lot.lot_code}</p>
-                          <p className="text-xs text-[#5a5f59]">
+                          <p className="text-xs text-[#6b6b78]">
                             {lot.product_class} · {lot.quantity} blocks
                           </p>
                         </div>
@@ -168,13 +168,13 @@ export default function DispatchPage() {
           </section>
 
           <section className="ml-card p-6 lg:col-span-2 space-y-4">
-            <h2 className="text-base font-bold text-[#181a18]">2. Assign Buyer & Dispatch</h2>
+            <h2 className="text-base font-bold text-[#1b1b22]">2. Assign Buyer & Dispatch</h2>
 
             {matches.length > 0 && (
-              <div className="rounded-lg border border-[#b4dce0] bg-[#e7f3f5] p-3.5 text-xs space-y-1.5">
-                <p className="font-semibold text-[#0b565e]">Top Buyer Matches</p>
+              <div className="rounded-lg border border-[#bcd6f5] bg-[#e8f1fc] p-3.5 text-xs space-y-1.5">
+                <p className="font-semibold text-[#1a4f94]">Top Buyer Matches</p>
                 {matches.slice(0, 3).map((m) => (
-                  <p key={m.buyer.id} className="text-[#181a18]">
+                  <p key={m.buyer.id} className="text-[#1b1b22]">
                     <strong>{m.buyer.organization_name}</strong> ({m.match_score} pts) —{" "}
                     {m.reasons.join(", ")}
                   </p>
@@ -190,7 +190,7 @@ export default function DispatchPage() {
                 id="buyer-select"
                 value={buyerId}
                 onChange={(e) => setBuyerId(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border border-[#dad6cc] bg-white px-3 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
               >
                 <option value="">Choose buyer...</option>
                 {buyers.map((b) => (
@@ -216,7 +216,7 @@ export default function DispatchPage() {
           <section className="ml-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-mono-code text-xs font-semibold uppercase text-[#1f5c4d]">
+                <p className="font-mono-code text-xs font-semibold uppercase text-[#3b6fc4]">
                   Dispatch Slip Ready
                 </p>
                 <h2 className="font-mono-code text-xl font-bold">
@@ -245,26 +245,26 @@ export default function DispatchPage() {
                 </button>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-6 border-t border-[#dad6cc] pt-4">
+            <div className="flex flex-wrap items-center gap-6 border-t border-[#ebe8f0] pt-4">
               <QRCodeSVG
                 value={`${typeof window !== "undefined" ? window.location.origin : ""}/dispatch`}
                 size={96}
               />
               <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
                 <div>
-                  <dt className="text-xs text-[#5a5f59]">Order Code</dt>
+                  <dt className="text-xs text-[#6b6b78]">Order Code</dt>
                   <dd className="font-mono-code font-semibold">{latestOrder.order_code}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#5a5f59]">Buyer Delivery Code</dt>
+                  <dt className="text-xs text-[#6b6b78]">Buyer Delivery Code</dt>
                   <dd className="font-mono-code text-lg font-bold">{latestOrder.delivery_code}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#5a5f59]">WhatsApp Status</dt>
+                  <dt className="text-xs text-[#6b6b78]">WhatsApp Status</dt>
                   <dd className="font-semibold">{latestOrder.whatsapp_status}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#5a5f59]">Pi GSM SMS Outbox</dt>
+                  <dt className="text-xs text-[#6b6b78]">Pi GSM SMS Outbox</dt>
                   <dd className="font-semibold">{latestOrder.sms_status}</dd>
                 </div>
               </dl>
@@ -273,16 +273,16 @@ export default function DispatchPage() {
         )}
 
         <section className="no-print ml-card p-6">
-          <h2 className="mb-3 text-base font-bold text-[#181a18]">Recent Dispatch Orders</h2>
+          <h2 className="mb-3 text-base font-bold text-[#1b1b22]">Recent Dispatch Orders</h2>
           {orders.length === 0 ? (
-            <p className="text-sm text-[#5a5f59]">No dispatch orders recorded yet.</p>
+            <p className="text-sm text-[#6b6b78]">No dispatch orders recorded yet.</p>
           ) : (
-            <ul className="divide-y divide-[#dad6cc] text-sm">
+            <ul className="divide-y divide-[#ebe8f0] text-sm">
               {orders.map((o) => (
                 <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div>
                     <span className="font-mono-code font-semibold">{o.order_code}</span>
-                    <span className="ml-2 text-xs text-[#5a5f59]">
+                    <span className="ml-2 text-xs text-[#6b6b78]">
                       Slip {o.dispatch_slip_code} · Code {o.delivery_code}
                     </span>
                   </div>

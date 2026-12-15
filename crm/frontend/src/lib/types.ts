@@ -132,6 +132,67 @@ export interface EdgeDevice {
   last_seen_at: string | null;
   active: boolean;
   created_at: string;
+  agent_version?: string | null;
+  status_at?: string | null;
+}
+
+// --- Site hubs (read-only IoT views, crm/iot contract; D-27, D-37) ---
+
+export type NodeLink = "ok" | "lost" | "unknown" | "disabled";
+
+export interface HubNode {
+  node_id: string;
+  kind: "pit" | "station1" | "station2" | "modem" | "backup";
+  board?: string | null;
+  link: NodeLink;
+  firmware?: string | null;
+}
+
+export interface HubStream {
+  stream_id: string;
+  acked_seq: number;
+  max_seq: number;
+  first_seen_at: string;
+  last_event_at: string | null;
+}
+
+export interface HubHealth {
+  id: string;
+  device_name: string;
+  active: boolean;
+  online: boolean;
+  last_seen_at: string | null;
+  agent_version: string | null;
+  status_at: string | null;
+  status: {
+    mode?: string;
+    outbox_pending?: number;
+    sms_live?: boolean;
+    hub_version?: string | null;
+    temperature_c?: number | null;
+    disk_free_mb?: number | null;
+    memory_available_mb?: number | null;
+    undervoltage?: boolean | null;
+    maintenance?: boolean | null;
+    nodes?: HubNode[];
+  };
+  streams: HubStream[];
+  pending_gaps: number;
+  quarantined_events: number;
+  open_faults: string[];
+}
+
+export interface HubEvent {
+  event_id: string;
+  seq: number;
+  event_type: string;
+  event_time: string;
+  clock_synced: boolean;
+  batch_code: string | null;
+  data: Record<string, unknown>;
+  projection: "applied" | "stored" | "quarantined";
+  projection_error: string | null;
+  received_at: string;
 }
 
 export interface NotificationConfig {
@@ -173,4 +234,37 @@ export interface PublicPassport {
   chain_errors: string[];
   stage_records: StageRecord[];
   delivery_code: string | null;
+}
+
+// --- Dashboard summary (GET /sites/{id}/dashboard) ---
+
+export interface WaterDay {
+  date: string;
+  weekday: string;
+  grade_a_litres: number;
+  grade_b_litres: number;
+  grade_c_litres: number;
+}
+
+export interface DashboardSummary {
+  days: number;
+  water_by_day: WaterDay[];
+  water_totals: { A: number; B: number; C: number };
+  batches_in_period: number;
+  lots_by_status: Record<BlockStatus, number>;
+  tests_in_period: { Pass: number; Fail: number };
+  tests_all_time: { Pass: number; Fail: number };
+  orders_in_period: number;
+  pending_tests: { id: string; lot_code: string; quantity: number; since: string }[];
+  hubs_total: number;
+  hubs_online: number;
+  open_fault_events: number;
+  feed: {
+    seq: number;
+    event_type: string;
+    event_time: string;
+    batch_code: string | null;
+    data: Record<string, unknown>;
+    projection: string;
+  }[];
 }

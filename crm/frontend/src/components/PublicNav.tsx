@@ -23,13 +23,13 @@ export function PublicNav() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#dad6cc] bg-[#f6f5f1]/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#ebe8f0] bg-[#f4f2f7]/95 backdrop-blur">
       <div className="ml-wrap flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex min-h-[44px] items-center gap-2.5 shrink-0">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#1f5c4d] font-mono-code text-sm font-bold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#3b6fc4] font-mono-code text-sm font-bold text-white">
             ML
           </span>
-          <span className="text-base font-bold tracking-tight text-[#181a18]">MineLoop</span>
+          <span className="text-base font-bold tracking-tight text-[#1b1b22]">MineLoop</span>
         </Link>
 
         <nav aria-label="Product sections" className="hidden items-center gap-1 md:flex">
@@ -37,7 +37,7 @@ export function PublicNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm font-semibold text-[#3f443e] transition-colors hover:bg-[#eeece5] hover:text-[#181a18]"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm font-semibold text-[#3b3b46] transition-colors hover:bg-[#f3f1f7] hover:text-[#1b1b22]"
             >
               {item.label}
             </Link>
@@ -58,26 +58,26 @@ export function PublicNav() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#dad6cc] bg-white text-[#181a18] md:hidden"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#ebe8f0] bg-white text-[#1b1b22] md:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-[#dad6cc] bg-[#f6f5f1] px-4 py-4 md:hidden">
+        <div className="border-t border-[#ebe8f0] bg-[#f4f2f7] px-4 py-4 md:hidden">
           <nav aria-label="Mobile menu" className="flex flex-col gap-2">
             {PUBLIC_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-base font-semibold text-[#181a18] hover:bg-[#eeece5]"
+                className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-base font-semibold text-[#1b1b22] hover:bg-[#f3f1f7]"
               >
                 {item.label}
               </Link>
             ))}
-            <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[#dad6cc] pt-3">
+            <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[#ebe8f0] pt-3">
               <Link href="/login" onClick={() => setOpen(false)} className="ml-btn-secondary w-full">
                 Sign in
               </Link>

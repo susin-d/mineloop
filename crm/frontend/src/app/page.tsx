@@ -23,7 +23,7 @@ const GATE_STAGES = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#f6f5f1] text-[#181a18]">
+    <div className="min-h-screen bg-[#f4f2f7] text-[#1b1b22]">
       <PublicNav />
 
       <main id="main-content">
@@ -32,13 +32,13 @@ export default function LandingPage() {
           <div className="ml-wrap">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="ml-enter space-y-6 lg:col-span-6">
-                <p className="font-mono-code text-xs font-semibold uppercase tracking-widest text-[#1f5c4d]">
+                <p className="font-mono-code text-xs font-semibold uppercase tracking-widest text-[#3b6fc4]">
                   6 gated stages · 3 water grades · offline GSM fallback
                 </p>
-                <h1 className="ml-h1 text-[#181a18]">
+                <h1 className="ml-h1 text-[#1b1b22]">
                   Traceability CRM for M-sand washing plants
                 </h1>
-                <p className="max-w-xl text-base leading-relaxed text-[#4f544e] sm:text-lg">
+                <p className="max-w-xl text-base leading-relaxed text-[#4f4f5b] sm:text-lg">
                   Track settling-pit sludge from dewatering to compression-tested blocks. Enforce a
                   database-level Quality Release Gate and issue public QR Block Passports buyers
                   verify without logging in.
@@ -56,14 +56,14 @@ export default function LandingPage() {
 
               {/* Live HTML app-frame showing the actual MineLoop CRM release gate UI */}
               <div className="ml-enter lg:col-span-6">
-                <div className="overflow-hidden rounded-xl border border-[#cfc9bc] bg-white shadow-sm">
-                  <div className="flex items-center justify-between border-b border-[#dad6cc] bg-[#eeece5] px-4 py-2.5">
+                <div className="overflow-hidden rounded-xl border border-[#d9d5e2] bg-white shadow-sm">
+                  <div className="flex items-center justify-between border-b border-[#ebe8f0] bg-[#f3f1f7] px-4 py-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#b43b2b]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#b36b14]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#c4531e]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#00806a]" />
                       <span className="h-2.5 w-2.5 rounded-full bg-[#1f6b48]" />
                     </div>
-                    <span className="font-mono-code text-xs font-medium text-[#5a5f59]">
+                    <span className="font-mono-code text-xs font-medium text-[#6b6b78]">
                       mineloop-crm / blocks / release-gate
                     </span>
                     <span className="rounded bg-[#e5f4ec] px-2 py-0.5 font-mono-code text-[11px] font-semibold text-[#175438]">
@@ -73,27 +73,27 @@ export default function LandingPage() {
 
                   <div className="space-y-4 p-4 sm:p-5">
                     <div className="grid grid-cols-3 gap-2.5 text-left">
-                      <div className="rounded-lg border border-[#dad6cc] bg-[#f6f5f1] p-3">
-                        <p className="text-[11px] font-semibold text-[#0e6f78]">Grade A Water</p>
+                      <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-3">
+                        <p className="text-[11px] font-semibold text-[#1d63b8]">Grade A Water</p>
                         <p className="font-mono-code mt-1 text-base font-bold">Plant Wash</p>
                       </div>
-                      <div className="rounded-lg border border-[#dad6cc] bg-[#f6f5f1] p-3">
-                        <p className="text-[11px] font-semibold text-[#b36b14]">Grade B Water</p>
+                      <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-3">
+                        <p className="text-[11px] font-semibold text-[#00806a]">Grade B Water</p>
                         <p className="font-mono-code mt-1 text-base font-bold">Block Curing</p>
                       </div>
-                      <div className="rounded-lg border border-[#dad6cc] bg-[#f6f5f1] p-3">
-                        <p className="text-[11px] font-semibold text-[#b43b2b]">Grade C Fail-Safe</p>
+                      <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-3">
+                        <p className="text-[11px] font-semibold text-[#c4531e]">Grade C Fail-Safe</p>
                         <p className="font-mono-code mt-1 text-base font-bold">Recirculate</p>
                       </div>
                     </div>
 
-                    <div className="divide-y divide-[#dad6cc] rounded-lg border border-[#dad6cc]">
+                    <div className="divide-y divide-[#ebe8f0] rounded-lg border border-[#ebe8f0]">
                       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3">
                         <div>
-                          <p className="font-mono-code text-xs font-bold text-[#181a18]">
+                          <p className="font-mono-code text-xs font-bold text-[#1b1b22]">
                             ML-SITE-YYMMDD-01-G
                           </p>
-                          <p className="text-xs text-[#5a5f59]">
+                          <p className="text-xs text-[#6b6b78]">
                             Geopolymer · Paver (IS 15658) · Lab Pass
                           </p>
                         </div>
@@ -101,10 +101,10 @@ export default function LandingPage() {
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3">
                         <div>
-                          <p className="font-mono-code text-xs font-bold text-[#181a18]">
+                          <p className="font-mono-code text-xs font-bold text-[#1b1b22]">
                             ML-SITE-YYMMDD-02-C
                           </p>
-                          <p className="text-xs text-[#5a5f59]">
+                          <p className="text-xs text-[#6b6b78]">
                             OPC Cement · Shade curing with Grade B water
                           </p>
                         </div>
@@ -112,7 +112,7 @@ export default function LandingPage() {
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 bg-[#fbeae7]/40 px-3.5 py-3">
                         <div>
-                          <p className="font-mono-code text-xs font-bold text-[#181a18]">
+                          <p className="font-mono-code text-xs font-bold text-[#1b1b22]">
                             ML-SITE-YYMMDD-03-C
                           </p>
                           <p className="text-xs text-[#962f21]">
@@ -132,12 +132,12 @@ export default function LandingPage() {
         {/* Screen 2: Quality Release Gate */}
         <section
           id="release-gate"
-          className="border-t border-[#dad6cc] bg-white py-16 sm:py-24"
+          className="border-t border-[#ebe8f0] bg-white py-16 sm:py-24"
         >
           <div className="ml-wrap space-y-10">
             <div className="max-w-2xl space-y-3">
-              <h2 className="ml-h2 text-[#181a18]">Quality Release Gate blocks untested lots</h2>
-              <p className="text-base leading-relaxed text-[#5a5f59]">
+              <h2 className="ml-h2 text-[#1b1b22]">Quality Release Gate blocks untested lots</h2>
+              <p className="text-base leading-relaxed text-[#6b6b78]">
                 PostgreSQL triggers enforce every state transition. A lot cannot reach dispatch
                 without a recorded compression-strength Pass, and Held lots cannot be silently
                 re-edited into Released.
@@ -148,12 +148,12 @@ export default function LandingPage() {
               {GATE_STAGES.map((item, idx) => (
                 <div key={item.stage} className="ml-card p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-code text-xs font-bold text-[#5a5f59]">
+                    <span className="font-mono-code text-xs font-bold text-[#6b6b78]">
                       0{idx + 1}
                     </span>
                     <ReleaseGateBadge status={item.stage} />
                   </div>
-                  <p className="text-sm leading-relaxed text-[#3f443e]">{item.note}</p>
+                  <p className="text-sm leading-relaxed text-[#3b3b46]">{item.note}</p>
                 </div>
               ))}
             </div>
@@ -161,43 +161,43 @@ export default function LandingPage() {
         </section>
 
         {/* Screen 3: QR Block Passport */}
-        <section id="passport" className="border-t border-[#dad6cc] bg-[#f6f5f1] py-16 sm:py-24">
+        <section id="passport" className="border-t border-[#ebe8f0] bg-[#f4f2f7] py-16 sm:py-24">
           <div className="ml-wrap grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-6">
-              <h2 className="ml-h2 text-[#181a18]">
+              <h2 className="ml-h2 text-[#1b1b22]">
                 QR Block Passports buyers verify without login
               </h2>
-              <p className="text-base leading-relaxed text-[#5a5f59]">
+              <p className="text-base leading-relaxed text-[#6b6b78]">
                 Every dispatch slip carries a unique QR code resolving to a read-only provenance
                 page. Buyers inspect parent-batch water recovery, lab strength certification,
                 provisional CO₂ estimates, and the full SHA-256 stage hash chain.
               </p>
-              <ul className="space-y-2.5 pt-2 text-sm text-[#181a18]">
+              <ul className="space-y-2.5 pt-2 text-sm text-[#1b1b22]">
                 <li className="flex items-center gap-2.5">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-[#1f6b48]" />
                   Append-only StageRecords detect any retroactive tampering
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Droplets className="h-4 w-4 shrink-0 text-[#0e6f78]" />
+                  <Droplets className="h-4 w-4 shrink-0 text-[#1d63b8]" />
                   Shows Grade A, B, and C water recovery for the parent sludge batch
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <QrCode className="h-4 w-4 shrink-0 text-[#b36b14]" />
+                  <QrCode className="h-4 w-4 shrink-0 text-[#00806a]" />
                   Server-rendered for fast mobile scans on quarry cellular networks
                 </li>
               </ul>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="mx-auto max-w-md rounded-2xl border border-[#cfc9bc] bg-white p-5 sm:p-6">
-                <div className="flex items-center justify-between border-b border-[#dad6cc] pb-3">
-                  <span className="font-mono-code text-xs font-bold text-[#1f5c4d]">
+              <div className="mx-auto max-w-md rounded-2xl border border-[#d9d5e2] bg-white p-5 sm:p-6">
+                <div className="flex items-center justify-between border-b border-[#ebe8f0] pb-3">
+                  <span className="font-mono-code text-xs font-bold text-[#3b6fc4]">
                     MINELOOP QR PASSPORT
                   </span>
                   <ReleaseGateBadge status="Dispatched" />
                 </div>
                 <div className="mt-4 space-y-3">
-                  <p className="font-mono-code text-lg font-bold text-[#181a18]">
+                  <p className="font-mono-code text-lg font-bold text-[#1b1b22]">
                     ML-TN01-261208-01-G
                   </p>
                   <div className="flex items-center gap-2 rounded-lg border border-[#a8d8bf] bg-[#e5f4ec] px-3 py-2 text-xs font-semibold text-[#175438]">
@@ -205,16 +205,16 @@ export default function LandingPage() {
                     SHA-256 Stage Chain Verified (5 records)
                   </div>
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-lg bg-[#f6f5f1] p-3">
-                      <p className="text-[#5a5f59]">Product Line</p>
+                    <div className="rounded-lg bg-[#f4f2f7] p-3">
+                      <p className="text-[#6b6b78]">Product Line</p>
                       <p className="mt-0.5 font-semibold">Geopolymer (-G)</p>
                     </div>
-                    <div className="rounded-lg bg-[#f6f5f1] p-3">
-                      <p className="text-[#5a5f59]">Certified Class</p>
+                    <div className="rounded-lg bg-[#f4f2f7] p-3">
+                      <p className="text-[#6b6b78]">Certified Class</p>
                       <p className="mt-0.5 font-semibold">Paver (IS 15658)</p>
                     </div>
                   </div>
-                  <p className="font-mono-code truncate text-[11px] text-[#5a5f59]">
+                  <p className="font-mono-code truncate text-[11px] text-[#6b6b78]">
                     hash: 9f4c82d1a0b3e7f4...c81e04b2
                   </p>
                 </div>
@@ -224,13 +224,13 @@ export default function LandingPage() {
         </section>
 
         {/* Screen 4: Offline Quarry Edge */}
-        <section id="edge" className="border-t border-[#dad6cc] bg-white py-16 sm:py-24">
+        <section id="edge" className="border-t border-[#ebe8f0] bg-white py-16 sm:py-24">
           <div className="ml-wrap space-y-10">
             <div className="max-w-2xl space-y-3">
-              <h2 className="ml-h2 text-[#181a18]">
+              <h2 className="ml-h2 text-[#1b1b22]">
                 Raspberry Pi sync built for quarry outages
               </h2>
-              <p className="text-base leading-relaxed text-[#5a5f59]">
+              <p className="text-base leading-relaxed text-[#6b6b78]">
                 Remote M-sand plants lose internet without warning. The Raspberry Pi hub buffers
                 telemetry in a local SQLite WAL queue, syncs idempotently when connectivity returns,
                 and sends buyer dispatch alerts over a Neoway M590 GSM modem.
@@ -240,13 +240,13 @@ export default function LandingPage() {
             {/* 3-Lane Hardware-to-Cloud Diagram Card */}
             <div className="ml-card p-6 sm:p-8">
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-3">
-                <div className="rounded-lg border border-[#dad6cc] bg-[#f6f5f1] p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-[#1f5c4d]">
+                <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#3b6fc4]">
                     <Radio className="h-5 w-5" />
                     <span className="font-mono-code text-xs font-bold uppercase">Quarry Edge</span>
                   </div>
                   <p className="text-base font-bold">Raspberry Pi + Local SQLite</p>
-                  <p className="text-xs leading-relaxed text-[#5a5f59]">
+                  <p className="text-xs leading-relaxed text-[#6b6b78]">
                     Logs load-cell water volumes and turbidity health locally first. Fail-safe locks
                     diverter to Grade C on any sensor fault.
                   </p>
@@ -263,7 +263,7 @@ export default function LandingPage() {
                       y1="14"
                       x2="210"
                       y2="14"
-                      stroke="#1f5c4d"
+                      stroke="#3b6fc4"
                       strokeWidth="2.5"
                       className="ml-flow-line"
                     />
@@ -272,25 +272,25 @@ export default function LandingPage() {
                       y1="28"
                       x2="10"
                       y2="28"
-                      stroke="#b36b14"
+                      stroke="#00806a"
                       strokeWidth="2.5"
                       className="ml-flow-line"
                     />
                   </svg>
-                  <p className="font-mono-code text-xs text-[#5a5f59]">
+                  <p className="font-mono-code text-xs text-[#6b6b78]">
                     Idempotent Telemetry Sync ↑ · GSM SMS Outbox ↓
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#dad6cc] bg-[#f6f5f1] p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-[#181a18]">
+                <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#1b1b22]">
                     <Lock className="h-5 w-5" />
                     <span className="font-mono-code text-xs font-bold uppercase">
                       Cloud CRM + Alerts
                     </span>
                   </div>
                   <p className="text-base font-bold">FastAPI + Neon Postgres</p>
-                  <p className="text-xs leading-relaxed text-[#5a5f59]">
+                  <p className="text-xs leading-relaxed text-[#6b6b78]">
                     Multi-site RBAC, HttpOnly session security, WhatsApp Cloud API or wa.me links,
                     and GSM 03.38 SMS queued back to the Pi modem.
                   </p>
@@ -302,12 +302,12 @@ export default function LandingPage() {
       </main>
 
       {/* Combined Closing CTA & Footer */}
-      <footer className="border-t border-[#dad6cc] bg-[#181a18] py-16 text-[#f6f5f1]">
+      <footer className="border-t border-[#ebe8f0] bg-[#1b1b22] py-16 text-[#f4f2f7]">
         <div className="ml-wrap space-y-12">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-xl space-y-3">
               <h2 className="ml-h2 text-white">Run your quarry on verified batch records</h2>
-              <p className="text-sm leading-relaxed text-[#c6c3ba] sm:text-base">
+              <p className="text-sm leading-relaxed text-[#cfcbd8] sm:text-base">
                 Create a quarry workspace, register your cement and geopolymer lines, and connect
                 your Raspberry Pi hub in minutes.
               </p>
@@ -319,14 +319,14 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/login"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#4a4f4a] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2a2e2a]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#4a4a56] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2a2a33]"
               >
                 Sign in
               </Link>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-4 border-t border-[#2e322e] pt-6 text-xs text-[#a5a299] sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 border-t border-[#2e2e38] pt-6 text-xs text-[#a9a7b4] sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
               <ShieldX className="h-4 w-4 text-[#1f6b48]" />
               <span>MineLoop CRM · Closed-Loop M-Sand Sludge Recycling</span>

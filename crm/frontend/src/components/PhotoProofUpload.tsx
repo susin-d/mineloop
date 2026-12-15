@@ -55,7 +55,7 @@ export function PhotoProofUpload({
 
   return (
     <div className="space-y-1.5">
-      <span className="block text-sm font-semibold text-[#181a18]">{label}</span>
+      <span className="block text-sm font-semibold text-[#1b1b22]">{label}</span>
       <label className="ml-btn-secondary w-full cursor-pointer justify-start">
         {status === "uploading" ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -80,9 +80,9 @@ export function PhotoProofUpload({
         />
       </label>
       {objectKey && (
-        <p className="font-mono-code truncate text-xs text-[#5a5f59]">{objectKey}</p>
+        <p className="font-mono-code truncate text-xs text-[#6b6b78]">{objectKey}</p>
       )}
-      {errorMsg && <p className="text-xs font-medium text-[#b43b2b]">{errorMsg}</p>}
+      {errorMsg && <p className="text-xs font-medium text-[#c4531e]">{errorMsg}</p>}
     </div>
   );
 }
