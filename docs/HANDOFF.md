@@ -6,7 +6,7 @@
 
 ## CRM deployment repair (2026-12-15)
 
-Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Before rollout, verify migration `0003_edge_events` on staging, check `GET /readyz` and confirm the Hubs page loads with a site account. Production rollout is pending.
+Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Vercel preview lacked a PostgreSQL URL. Configure DATABASE_URL and a private CRM_SESSION_SECRET before enabling sign-in. Before rollout, verify migration `0003_edge_events` on staging, check `GET /readyz` and confirm the Hubs page loads with a site account. Production rollout is pending.
 
 ## Purpose
 
