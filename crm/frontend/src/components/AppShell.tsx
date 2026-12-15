@@ -112,14 +112,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen pb-24 md:pb-6 md:pt-5">
       <div className="ml-wrap">
-        <div className="md:ml-frame md:px-6 md:pb-6">
-          <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
-            <Link href="/dashboard" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
+        <div className="md:ml-frame md:flex md:gap-5 md:pr-5 print:block">
+          <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:top-5 md:mx-0 md:h-[calc(100dvh-2.5rem)] md:min-h-[400px] md:w-20 md:shrink-0 md:flex-col md:justify-start md:border-r md:border-[#ebe8f0] md:bg-transparent md:py-5 md:backdrop-blur-none lg:w-48 lg:px-4">
+            <Link href="/dashboard" aria-label="MineLoop" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
               <MineLoopMark />
-              <span className="text-[1.45rem] font-medium tracking-tight">MineLoop</span>
+              <span className="md:max-lg:hidden text-xl font-medium tracking-tight">MineLoop</span>
             </Link>
 
-            <nav aria-label="Workspace navigation" className="ml-nav-pill hidden md:flex">
+            <nav aria-label="Workspace navigation" className="hidden w-full flex-1 flex-col gap-1 overflow-y-auto pt-4 md:flex">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
@@ -133,13 +133,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="ml-nav-item"
                   >
                     <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={1.75} />
-                    {active && <span className="hidden lg:inline">{item.label}</span>}
+                    <span className="hidden lg:inline">{item.label}</span>
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 md:max-lg:flex-col">
               <Link
                 href="/hubs"
                 className="ml-icon-btn relative"
@@ -158,7 +158,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/settings"
                 aria-current={isActive("/settings") ? "page" : undefined}
-                className="ml-icon-btn max-sm:!hidden"
+                className="ml-icon-btn max-sm:!hidden md:max-lg:!hidden"
                 aria-label="Settings"
                 title="Settings"
               >
@@ -178,7 +178,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 top-[52px] z-40 w-60 rounded-2xl border border-[#ebe8f0] bg-white p-2 shadow-xl"
+                    className="absolute right-0 top-[52px] md:bottom-[52px] md:left-0 md:right-auto md:top-auto lg:-left-28 z-40 w-60 rounded-2xl border border-[#ebe8f0] bg-white p-2 shadow-xl"
                   >
                     <div className="px-3 py-2">
                       <p className="truncate text-sm font-medium">{userName ?? "Signed out"}</p>
@@ -209,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main id="main-content" className="pt-3 md:pt-5">
+          <main id="main-content" className="min-w-0 flex-1 pt-3 md:py-6">
             {children}
           </main>
         </div>
