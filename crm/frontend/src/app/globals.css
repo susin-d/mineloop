@@ -1,21 +1,45 @@
 @import "tailwindcss";
 
+/* MineLoop CRM design tokens (2026-12 refresh): soft pastel ground, white rounded
+   cards, pill controls. Chart colours are validated (crm/frontend/README notes):
+   grades A/B/C and lot stages each pass the CVD and normal-vision checks. */
 :root {
-  --font-sans: "IBM Plex Sans";
-  --font-mono: "IBM Plex Mono";
-  --ml-ground: #f6f5f1;
+  --ml-ground: #f4f2f7;
   --ml-surface: #ffffff;
-  --ml-surface-alt: #eeece5;
-  --ml-ink: #181a18;
-  --ml-muted: #5a5f59;
-  --ml-border: #dad6cc;
-  --ml-accent: #1f5c4d;
-  --ml-accent-hover: #17473b;
-  --ml-grade-a: #0e6f78;
-  --ml-grade-b: #b36b14;
-  --ml-grade-c: #b43b2b;
-  --ml-released: #1f6b48;
-  --ml-nav-h: 64px;
+  --ml-surface-alt: #f3f1f7;
+  --ml-ink: #1b1b22;
+  --ml-muted: #6b6b78;
+  --ml-faint: #9a99a6;
+  --ml-border: #ebe8f0;
+  --ml-border-strong: #d9d5e2;
+  --ml-accent: #1b1b22;
+  --ml-accent-hover: #34343f;
+  --ml-highlight: #4d8fe0;
+  --ml-highlight-soft: #dcebfb;
+  --ml-lavender: #e9ddfb;
+
+  /* Water grades (validated: blue / aqua / orange) */
+  --ml-grade-a: #257de0;
+  --ml-grade-b: #00a888;
+  --ml-grade-c: #f47230;
+
+  /* Lot stages, in pipeline order (validated as a ring) */
+  --ml-stage-pressed: #6a4ce2;
+  --ml-stage-curing: #ee7fac;
+  --ml-stage-pending: #f2a600;
+  --ml-stage-released: #257de0;
+  --ml-stage-dispatched: #00a888;
+
+  /* Status (reserved; always with icon + label) */
+  --ml-good: #1f7a4d;
+  --ml-critical: #c23a2b;
+
+  --ml-released: #1f7a4d;
+  --ml-radius: 22px;
+  --ml-shadow: 0 1px 2px rgba(27, 27, 34, 0.04), 0 8px 24px rgba(40, 30, 80, 0.05);
+  --ml-nav-h: 72px;
+  --font-sans: "Poppins";
+  --font-mono: "IBM Plex Mono";
 }
 
 * {
@@ -30,62 +54,93 @@ html,
 body {
   background-color: var(--ml-ground);
   color: var(--ml-ink);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 0% 0%, #f7eef6 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, #eef0fb 0%, transparent 55%),
+    radial-gradient(900px 700px at 50% 100%, #f3eefa 0%, transparent 60%),
+    var(--ml-ground);
+  background-attachment: fixed;
 }
 
 .font-mono-code {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 .ml-wrap {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1440px;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 3vw, 2rem);
+  padding-inline: clamp(0.75rem, 2.4vw, 2rem);
 }
 
 .ml-h1 {
   font-size: clamp(1.875rem, 3.6vw + 0.75rem, 3.5rem);
   line-height: 1.08;
   letter-spacing: -0.025em;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ml-h2 {
   font-size: clamp(1.5rem, 2.2vw + 0.65rem, 2.35rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* Quarry-grade accessible focus ring and micro-interactions */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--ml-accent);
+  outline: 2px solid var(--ml-highlight);
   outline-offset: 2px;
+}
+
+/* App frame: the large rounded glass panel that holds the workspace */
+@utility ml-frame {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 32px;
+  box-shadow: 0 30px 80px rgba(60, 40, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .ml-card {
   background: var(--ml-surface);
   border: 1px solid var(--ml-border);
-  border-radius: 10px;
+  border-radius: var(--ml-radius);
+  box-shadow: var(--ml-shadow);
+}
+
+.ml-card-soft {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: var(--ml-radius);
+  box-shadow: var(--ml-shadow);
 }
 
 .ml-card-interactive {
   background: var(--ml-surface);
   border: 1px solid var(--ml-border);
-  border-radius: 10px;
-  transition: transform 160ms ease, border-color 160ms ease;
+  border-radius: var(--ml-radius);
+  box-shadow: var(--ml-shadow);
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .ml-card-interactive:hover {
   transform: translateY(-2px);
-  border-color: #b7b1a3;
+  box-shadow: 0 2px 4px rgba(27, 27, 34, 0.05), 0 14px 32px rgba(40, 30, 80, 0.08);
 }
 
 .ml-btn-primary {
@@ -94,11 +149,11 @@ textarea:focus-visible {
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0 1.125rem;
-  border-radius: 8px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
   background-color: var(--ml-accent);
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.9375rem;
   white-space: nowrap;
   transition: background-color 150ms ease, transform 120ms ease;
@@ -109,11 +164,14 @@ textarea:focus-visible {
   background-color: var(--ml-accent-hover);
 }
 
-.ml-btn-primary:active {
+.ml-btn-primary:active,
+.ml-btn-secondary:active,
+.ml-icon-btn:active {
   transform: translateY(1px);
 }
 
-.ml-btn-primary:disabled {
+.ml-btn-primary:disabled,
+.ml-btn-secondary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -124,12 +182,13 @@ textarea:focus-visible {
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0 1rem;
-  border-radius: 8px;
+  padding: 0 1.125rem;
+  border-radius: 999px;
   background-color: var(--ml-surface);
   color: var(--ml-ink);
   border: 1px solid var(--ml-border);
-  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(27, 27, 34, 0.04);
+  font-weight: 500;
   font-size: 0.9375rem;
   white-space: nowrap;
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
@@ -138,14 +197,106 @@ textarea:focus-visible {
 
 .ml-btn-secondary:hover {
   background-color: var(--ml-surface-alt);
-  border-color: #b7b1a3;
+  border-color: var(--ml-border-strong);
 }
 
-.ml-btn-secondary:active {
-  transform: translateY(1px);
+/* Round icon buttons (top bar, panel headers) */
+.ml-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  color: var(--ml-ink);
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+  cursor: pointer;
 }
 
-/* Subtle hero entrance and edge-pulse animation */
+.ml-icon-btn:hover {
+  background: var(--ml-surface-alt);
+}
+
+/* Centre navigation pill */
+.ml-nav-pill {
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(236, 233, 242, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 2px rgba(27, 27, 34, 0.04);
+}
+
+.ml-nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 13px;
+  border-radius: 999px;
+  color: #3b3b46;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.ml-nav-item:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ml-nav-item[aria-current="page"] {
+  background: #ffffff;
+  color: var(--ml-ink);
+  box-shadow: 0 2px 8px rgba(40, 30, 80, 0.1);
+}
+
+/* Inputs share one look */
+.ml-input {
+  min-height: 44px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--ml-border);
+  background: #ffffff;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* Diagonal texture for "remaining" / "not yet" fills (secondary encoding) */
+.ml-hatch {
+  background-color: #f4f3f7;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(27, 27, 34, 0.09) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Gradient orb used as the hub's avatar in the site feed */
+.ml-orb {
+  background:
+    radial-gradient(circle at 30% 30%, #ffffff 0%, transparent 45%),
+    conic-gradient(from 200deg, #c9b3f5, #9ec9f2, #f5c6dd, #c9b3f5);
+  box-shadow: 0 4px 14px rgba(120, 90, 200, 0.25);
+}
+
+.ml-bubble-me {
+  background: linear-gradient(100deg, #efe4fd 0%, #e2ecfb 100%);
+}
+
+.ml-glow-bottom {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(238, 222, 250, 0.55) 55%,
+    rgba(214, 226, 250, 0.75) 100%
+  );
+}
+
 @keyframes ml-enter {
   from {
     opacity: 0;
@@ -180,6 +331,7 @@ textarea:focus-visible {
   .ml-card-interactive,
   .ml-btn-primary,
   .ml-btn-secondary,
+  .ml-icon-btn,
   .ml-enter,
   .ml-flow-line {
     transition: none;

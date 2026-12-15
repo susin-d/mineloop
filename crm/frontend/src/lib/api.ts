@@ -3,6 +3,7 @@ import type {
   BlockLot,
   Buyer,
   BuyerMatch,
+  DashboardSummary,
   EdgeDevice,
   HubEvent,
   HubHealth,
@@ -15,7 +16,8 @@ import type {
 } from "./types";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  (process.env.NEXT_PUBLIC_API_PROXY === "1" ? "" : "http://localhost:8000");
 
 function authHeaders(): HeadersInit {
   if (typeof window === "undefined") return {};
@@ -98,6 +100,13 @@ export const crmApi = {
       `/api/v1/sites/${siteId}/edge-devices`,
       { method: "POST", body: JSON.stringify({ device_name: deviceName }) }
     ),
+  getDashboard: (siteId: string, days = 7) => {
+    const tz = -new Date().getTimezoneOffset();
+    return apiFetch<DashboardSummary>(
+      `/api/v1/sites/${siteId}/dashboard?days=${days}&tz_offset_min=${tz}`
+    );
+  },
+
   // Site hubs: read-only (the CRM never commands site hardware, D-27)
   listHubHealth: (siteId: string) => apiFetch<HubHealth[]>(`/api/v1/sites/${siteId}/iot/hubs`),
   listHubEvents: (

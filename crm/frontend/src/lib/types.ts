@@ -235,3 +235,36 @@ export interface PublicPassport {
   stage_records: StageRecord[];
   delivery_code: string | null;
 }
+
+// --- Dashboard summary (GET /sites/{id}/dashboard) ---
+
+export interface WaterDay {
+  date: string;
+  weekday: string;
+  grade_a_litres: number;
+  grade_b_litres: number;
+  grade_c_litres: number;
+}
+
+export interface DashboardSummary {
+  days: number;
+  water_by_day: WaterDay[];
+  water_totals: { A: number; B: number; C: number };
+  batches_in_period: number;
+  lots_by_status: Record<BlockStatus, number>;
+  tests_in_period: { Pass: number; Fail: number };
+  tests_all_time: { Pass: number; Fail: number };
+  orders_in_period: number;
+  pending_tests: { id: string; lot_code: string; quantity: number; since: string }[];
+  hubs_total: number;
+  hubs_online: number;
+  open_fault_events: number;
+  feed: {
+    seq: number;
+    event_type: string;
+    event_time: string;
+    batch_code: string | null;
+    data: Record<string, unknown>;
+    projection: string;
+  }[];
+}

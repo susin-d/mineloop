@@ -18,6 +18,11 @@ const csp = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_API_PROXY: process.env.API_INTERNAL_URL ? "1" : "0" },
+  async rewrites() {
+    const backend = process.env.API_INTERNAL_URL?.replace(/\/$/, "");
+    return backend ? [{ source: "/api/v1/:path*", destination: `${backend}/api/v1/:path*` }] : [];
+  },
   async headers() {
     return [
       {

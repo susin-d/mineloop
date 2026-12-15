@@ -8,13 +8,14 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Radio, RefreshCw, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { crmApi } from "@/lib/api";
+import { describeEvent } from "@/lib/events";
 import type { HubEvent, HubHealth, NodeLink, Site } from "@/lib/types";
 
 const LINK_STYLE: Record<NodeLink, string> = {
   ok: "border-[#a8d8bf] bg-[#e5f4ec] text-[#175438]",
   lost: "border-[#e6b6ae] bg-[#fbeae7] text-[#962f21]",
-  unknown: "border-[#dad6cc] bg-[#f6f5f1] text-[#5a5f59]",
-  disabled: "border-[#dad6cc] bg-white text-[#8a8f88]",
+  unknown: "border-[#ebe8f0] bg-[#f4f2f7] text-[#6b6b78]",
+  disabled: "border-[#ebe8f0] bg-white text-[#8e8d9a]",
 };
 
 const NODE_LABEL: Record<string, string> = {
@@ -34,30 +35,6 @@ const FILTERS = [
 
 function when(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : "never";
-}
-
-function summary(e: HubEvent): string {
-  const d = e.data;
-  switch (e.event_type) {
-    case "water.graded":
-      return `Grade ${d.grade} · ${d.source}${d.ntu != null ? ` · ${d.ntu} NTU` : ""}${
-        d.outlet_confirmed ? "" : " · outlet not confirmed"
-      }`;
-    case "water.credited":
-      return `Grade ${d.grade} · ${d.litres} L`;
-    case "fault":
-      return `${d.code} on ${d.node} → ${d.response}`;
-    case "fault.cleared":
-      return `${d.code} cleared by ${d.operator}`;
-    case "pump.changed":
-      return `Pump ${d.state} (${d.reason})`;
-    case "sms.status":
-      return `SMS job ${String(d.job_id).slice(0, 8)}… ${d.status}`;
-    case "hub.status":
-      return `Status report · agent ${d.agent_version}`;
-    default:
-      return Object.keys(d).length ? JSON.stringify(d).slice(0, 90) : "";
-  }
 }
 
 export default function HubsPage() {
@@ -110,8 +87,8 @@ export default function HubsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#181a18]">Site hubs</h1>
-            <p className="text-sm text-[#5a5f59]">
+            <h1 className="text-2xl font-bold text-[#1b1b22]">Site hubs</h1>
+            <p className="text-sm text-[#6b6b78]">
               What each site hub and its station nodes last reported. Updates every 30 s.
             </p>
           </div>
@@ -121,7 +98,7 @@ export default function HubsPage() {
                 aria-label="Select quarry site"
                 value={siteId}
                 onChange={(e) => setSiteId(e.target.value)}
-                className="min-h-[44px] rounded-lg border border-[#dad6cc] bg-white px-3 text-sm font-semibold"
+                className="min-h-[44px] rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm font-semibold"
               >
                 {sites.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -137,8 +114,8 @@ export default function HubsPage() {
           </div>
         </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-[#dad6cc] bg-white px-4 py-3 text-sm text-[#3d413c]">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1f5c4d]" />
+        <div className="flex items-start gap-2 rounded-lg border border-[#ebe8f0] bg-white px-4 py-3 text-sm text-[#3b3b46]">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#3b6fc4]" />
           <p>
             Read-only. Pumps and water outlets answer only to the hub and the operator on site; the
             CRM cannot start, stop or switch anything. Hub keys are issued in Settings.
@@ -152,7 +129,7 @@ export default function HubsPage() {
         )}
 
         {hubs.length === 0 && !error && (
-          <div className="ml-card p-6 text-sm text-[#5a5f59]">
+          <div className="ml-card p-6 text-sm text-[#6b6b78]">
             No hub has reported yet. Issue a key in Settings, put it in the hub&apos;s{" "}
             <span className="font-mono-code">crm/iot/config/hub.env</span> and run{" "}
             <span className="font-mono-code">python3 -m hub_agent doctor</span> on the Pi.
@@ -168,10 +145,10 @@ export default function HubsPage() {
               <section key={h.id} className="ml-card space-y-4 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Radio className="h-5 w-5 text-[#1f5c4d]" />
+                    <Radio className="h-5 w-5 text-[#3b6fc4]" />
                     <h2 className="text-base font-bold">{h.device_name}</h2>
                     {h.status.mode && (
-                      <span className="rounded border border-[#dad6cc] px-1.5 py-0.5 text-xs uppercase text-[#5a5f59]">
+                      <span className="rounded border border-[#ebe8f0] px-1.5 py-0.5 text-xs uppercase text-[#6b6b78]">
                         {h.status.mode}
                       </span>
                     )}
@@ -211,29 +188,34 @@ export default function HubsPage() {
                       </div>
                       <div className="font-mono-code text-xs opacity-80">
                         {n.board ?? n.node_id}
-                        {n.firmware ? ` · ${n.firmware}` : ""}
+                        {n.firmware ? ` · ${n.firmware.slice(0, 12)}` : ""}
                       </div>
                     </li>
                   ))}
                   {nodes.length === 0 && (
-                    <li className="text-sm text-[#5a5f59]">No status report received yet.</li>
+                    <li className="text-sm text-[#6b6b78]">No status report received yet.</li>
                   )}
                 </ul>
 
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[#3d413c] sm:grid-cols-4">
-                  <dt className="text-[#5a5f59]">Agent</dt>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[#3b3b46] sm:grid-cols-4">
+                  <dt>Hub build</dt><dd>{h.status.hub_version?.slice(0, 12) ?? "Unknown"}</dd>
+                  <dt>Maintenance</dt><dd>{h.status.maintenance == null ? "Unknown" : h.status.maintenance ? "Locked" : "Clear"}</dd>
+                  <dt>Supply</dt><dd>{h.status.undervoltage == null ? "Unknown" : h.status.undervoltage ? "Low voltage" : "Normal"}</dd>
+                  <dt>CPU temperature</dt><dd>{h.status.temperature_c == null ? "—" : h.status.temperature_c.toFixed(1) + " °C"}</dd>
+                  <dt>Free disk / available RAM</dt><dd>{h.status.disk_free_mb ?? "—"} / {h.status.memory_available_mb ?? "—"} MiB</dd>
+                  <dt className="text-[#6b6b78]">Agent</dt>
                   <dd className="font-mono-code">{h.agent_version ?? "—"}</dd>
-                  <dt className="text-[#5a5f59]">Status report</dt>
+                  <dt className="text-[#6b6b78]">Status report</dt>
                   <dd>{when(h.status_at)}</dd>
-                  <dt className="text-[#5a5f59]">Events received</dt>
+                  <dt className="text-[#6b6b78]">Events received</dt>
                   <dd className="font-mono-code">
                     {stream ? `${stream.acked_seq}${behind ? ` (+${behind} after a gap)` : ""}` : "0"}
                   </dd>
-                  <dt className="text-[#5a5f59]">Waiting on hub</dt>
+                  <dt className="text-[#6b6b78]">Waiting on hub</dt>
                   <dd className="font-mono-code">{h.status.outbox_pending ?? "—"}</dd>
-                  <dt className="text-[#5a5f59]">Quarantined</dt>
+                  <dt className="text-[#6b6b78]">Quarantined</dt>
                   <dd className="font-mono-code">{h.quarantined_events}</dd>
-                  <dt className="text-[#5a5f59]">SMS</dt>
+                  <dt className="text-[#6b6b78]">SMS</dt>
                   <dd>{h.status.sms_live ? "live" : "dry run"}</dd>
                 </dl>
               </section>
@@ -254,8 +236,8 @@ export default function HubsPage() {
                   onClick={() => setFilter(f.key)}
                   className={`min-h-[36px] rounded-md border px-3 text-xs font-semibold ${
                     filter === f.key
-                      ? "border-[#1f5c4d] bg-[#1f5c4d] text-white"
-                      : "border-[#dad6cc] bg-white text-[#3d413c]"
+                      ? "border-[#3b6fc4] bg-[#3b6fc4] text-white"
+                      : "border-[#ebe8f0] bg-white text-[#3b3b46]"
                   }`}
                 >
                   {f.label}
@@ -265,7 +247,7 @@ export default function HubsPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="text-xs text-[#5a5f59]">
+              <thead className="text-xs text-[#6b6b78]">
                 <tr>
                   <th className="py-2 pr-3 font-semibold">Seq</th>
                   <th className="py-2 pr-3 font-semibold">Hub time</th>
@@ -274,7 +256,7 @@ export default function HubsPage() {
                   <th className="py-2 pr-3 font-semibold">Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ece9e1]">
+              <tbody className="divide-y divide-[#efedf3]">
                 {events.map((e) => (
                   <tr key={e.event_id} className={e.projection === "quarantined" ? "bg-[#fbf3e4]" : ""}>
                     <td className="py-2 pr-3 font-mono-code text-xs">{e.seq}</td>
@@ -292,14 +274,14 @@ export default function HubsPage() {
                       {e.projection === "quarantined" ? (
                         <span className="text-[#8a510c]">Not used: {e.projection_error}</span>
                       ) : (
-                        summary(e)
+                        describeEvent(e)
                       )}
                     </td>
                   </tr>
                 ))}
                 {events.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-sm text-[#5a5f59]">
+                    <td colSpan={5} className="py-4 text-center text-sm text-[#6b6b78]">
                       No events for this filter.
                     </td>
                   </tr>

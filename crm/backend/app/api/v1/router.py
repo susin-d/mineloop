@@ -5,6 +5,7 @@ from app.api.v1 import (
     batches,
     blocks,
     buyers_orders,
+    dashboard,
     edge,
     hub_events,
     public,
@@ -19,6 +20,7 @@ api_router.include_router(batches.router)
 api_router.include_router(blocks.router)
 api_router.include_router(buyers_orders.router)
 api_router.include_router(edge.router)
+api_router.include_router(dashboard.router)
 api_router.include_router(site_iot.router)
 api_router.include_router(public.router)
 api_router.include_router(hub_events.router)
