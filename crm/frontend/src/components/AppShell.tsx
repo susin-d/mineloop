@@ -54,6 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [userName, setUserName] = useState<string | null>(null);
+  const [superAdmin, setSuperAdmin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [openFaults, setOpenFaults] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .then((res) => {
         setUserName(res.user.full_name);
         setIsAdmin(res.user.is_org_admin);
+        setSuperAdmin(res.user.is_super_admin);
       })
       .catch(() => setUserName(null));
     // Bell badge: faults reported by site hubs and not yet cleared (read-only, D-27).
@@ -180,7 +182,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   >
                     <div className="px-3 py-2">
                       <p className="truncate text-sm font-medium">{userName ?? "Signed out"}</p>
-                      {isAdmin && <p className="text-xs text-[#6b6b78]">Organisation admin</p>}
+                      {superAdmin ? (
+                        <Link href="/admin" role="menuitem" className="block py-2 text-sm font-semibold text-[#3b6fc4]">
+                          Super admin · Users &amp; sites
+                        </Link>
+                      ) : isAdmin && <p className="text-xs text-[#6b6b78]">Site admin</p>}
                     </div>
                     <Link
                       href="/settings"

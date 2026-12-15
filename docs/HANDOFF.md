@@ -4,6 +4,10 @@
 
 ---
 
+## Platform administration (2026-12-15)
+
+The production backend uses CRM_SUPER_ADMIN_ID for a single designated account. Sign in through the web application and open /admin to assign site roles or suspend accounts. Existing-site access requires assignment. Verify signed-in directory access after deployment. Keep account identifiers and credentials out of Git.
+
 ## CRM deployment repair (2026-12-15)
 
 Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Integrated the PR #8 redesign and its site dashboard API. Production uses API_INTERNAL_URL for same-origin API requests. Database credentials are scoped to production. Verify /readyz, migration 0003_edge_events and authenticated dashboard access after rollout.

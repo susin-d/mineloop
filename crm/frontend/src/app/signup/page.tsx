@@ -146,7 +146,7 @@ export default function SignupPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="su-role" className="mb-1.5 block text-sm font-semibold">
-                    Role
+                    Role at new site
                   </label>
                   <select
                     id="su-role"
@@ -154,7 +154,7 @@ export default function SignupPage() {
                     onChange={(e) => setRole(e.target.value)}
                     className="min-h-[44px] w-full rounded-xl border border-[#ebe8f0] bg-white px-3 text-sm"
                   >
-                    <option value="OrgAdmin">Org Admin</option>
+                    <option value="OrgAdmin">Site Admin</option>
                     <option value="PlantOperator">Plant Operator</option>
                     <option value="QALabVerifier">QA / Lab Verifier</option>
                     <option value="DispatchManager">Dispatch Manager</option>
@@ -163,7 +163,7 @@ export default function SignupPage() {
 
                 <div>
                   <label htmlFor="su-site-code" className="mb-1.5 block text-sm font-semibold">
-                    Site code (optional)
+                    New site code (optional)
                   </label>
                   <input
                     id="su-site-code"
@@ -224,12 +224,11 @@ export default function SignupPage() {
           <aside className="ml-card p-5 space-y-3 lg:col-span-5">
             <div className="flex items-center gap-2 text-[#3b6fc4]">
               <ShieldCheck className="h-5 w-5" />
-              <h2 className="text-sm font-bold text-[#1b1b22]">Built on Neon PostgreSQL</h2>
+              <h2 className="text-sm font-bold text-[#1b1b22]">Joining an existing site?</h2>
             </div>
             <p className="text-xs leading-relaxed text-[#6b6b78]">
-              Passwords are salted and hashed with PBKDF2-HMAC-SHA256 (600,000 iterations) in
-              FastAPI and stored in Neon PostgreSQL. Entering a site code automatically initializes
-              your Cement (-C) and Geopolymer (-G) product lines.
+              Leave the site code blank and ask the super admin to assign you to your site.
+              Enter a new code only when creating a site. The role you select applies only there.
             </p>
           </aside>
         </div>
