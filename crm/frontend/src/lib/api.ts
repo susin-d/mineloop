@@ -47,6 +47,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
     throw new Error(errBody.detail || `Request failed (${resp.status})`);
   }
+  if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
 }
 
@@ -55,10 +56,20 @@ export interface AuthUser {
   email: string;
   full_name: string;
   is_org_admin: boolean;
+  is_super_admin: boolean;
   memberships: Record<string, string>;
 }
 
+export type ManagedUser = Omit<AuthUser, "is_org_admin"> & { active: boolean };
+
 export const crmApi = {
+  users: () => apiFetch<ManagedUser[]>("/api/v1/admin/users"),
+  changeAccess: (id: string, change: { active: boolean } | { role: string | null }, site?: string) =>
+    apiFetch<void>(`/api/v1/admin/users/${id}${site ? "?site_id=" + site : ""}`, {
+      method: "PATCH", headers: { "X-Admin-Action": "access" }, body: JSON.stringify(change),
+    }),
+  createSite: (data: Pick<Site, "site_code" | "name" | "district" | "state">) =>
+    apiFetch<Site>("/api/v1/sites", { method: "POST", body: JSON.stringify(data) }),
   // First-party Auth (HttpOnly session cookies)
   signup: (payload: {
     full_name: string;
