@@ -111,6 +111,19 @@
         "mode": {"enum": ["bench", "field"]},
         "outbox_pending": {"type": "integer", "minimum": 0},
         "sms_live": {"type": "boolean"},
+        "practice": {"type": "boolean"},
+        "components": {
+          "type": "array", "maxItems": 64,
+          "items": {
+            "type": "object", "required": ["name", "status", "detail", "at"],
+            "properties": {
+              "name": {"type": "string", "maxLength": 48},
+              "status": {"enum": ["Healthy", "Warning", "Offline", "Fault", "Unknown"]},
+              "detail": {"type": "string", "maxLength": 160},
+              "at": {"type": ["number", "null"]}
+            }
+          }
+        },
         "nodes": {
           "type": "array",
           "items": {

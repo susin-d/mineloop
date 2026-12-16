@@ -113,5 +113,6 @@ def test_hub_status_event_matches_contract(outbox: Outbox, cfg) -> None:
     outbox.append_many([ev])  # raises if it breaks the contract
     nodes = {n["node_id"]: n for n in ev.data["nodes"]}
     assert nodes["st2"]["link"] == "ok" and nodes["pit"]["link"] == "lost"
-    assert nodes["st1"]["link"] == "disabled"
+    assert nodes["st1"]["link"] == "unknown"
+    assert status.node_links(devices, {"mega": {"link": True}})["st1"] == "ok"
     assert nodes["pit"]["firmware"].startswith("src:")

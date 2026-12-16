@@ -140,6 +140,8 @@ export default function HubsPage() {
           {hubs.map((h) => {
             const stream = h.streams[0];
             const nodes = h.status.nodes ?? [];
+            const age = h.status_at ? Math.floor((Date.now() - Date.parse(h.status_at)) / 1000) : NaN;
+            const stale = !!error || !h.online || !Number.isFinite(age) || age < 0 || age > 360;
             const behind = stream ? stream.max_seq - stream.acked_seq : 0;
             return (
               <section key={h.id} className="ml-card space-y-4 p-6">
@@ -176,6 +178,22 @@ export default function HubsPage() {
                   </div>
                 )}
 
+                <div className={stale ? "font-bold text-red-800" : "font-semibold"}>
+                  {h.status.practice && "PRACTICE · Simulated · "}
+                  {stale ? "Stale · last known values" : "Latest snapshot"} · {age >= 0 ? age + "s ago" : "time unknown"}
+                </div>
+                <div className="grid gap-2 md:grid-cols-2">
+                  {h.status.components?.map(c => (
+                    <div key={c.name} className="rounded-lg border p-3 text-sm">
+                      <strong>{c.name}</strong> · <span className={stale ? "text-gray-600" :
+                        ["Fault", "Offline"].includes(c.status) ? "text-red-800" : c.status === "Healthy" ? "text-green-800" : "text-amber-800"}>
+                        {stale ? "Last reported " : ""}{c.status}</span>
+                      <p>{c.detail}</p>
+                      <small>{c.at ? new Date(c.at * 1000).toLocaleString() : "No sample"}</small>
+                    </div>
+                  ))}
+                  {!h.status.components?.length && <p>Component diagnostics unavailable</p>}
+                </div>
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {nodes.map((n) => (
                     <li

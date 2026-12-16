@@ -99,7 +99,16 @@ class NodeStatus(_Data):
     firmware: str | None = None
 
 
+class ComponentHealth(_Data):
+    name: str = Field(max_length=48)
+    status: Literal["Healthy", "Warning", "Offline", "Fault", "Unknown"]
+    detail: str = Field(max_length=160)
+    at: float | None = Field(allow_inf_nan=False)
+
+
 class HubStatus(_Data):
+    practice: bool = False
+    components: list[ComponentHealth] = Field(default_factory=list, max_length=64)
     agent_version: str
     hub_version: str | None = None
     mode: Literal["bench", "field"] | None = None

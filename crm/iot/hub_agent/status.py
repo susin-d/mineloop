@@ -41,6 +41,8 @@ def node_links(devices: SiteDevices, hub_state: Optional[Dict[str, Any]]) -> Dic
             links[n.node_id] = "disabled"
         elif hub_state is None:
             links[n.node_id] = "unknown"
+        elif n.kind == "station1" and "mega" in hub_state:
+            links[n.node_id] = "ok" if hub_state["mega"]["link"] else "lost"
         elif n.state_key == "link":
             links[n.node_id] = "ok" if hub_state.get("link") else "lost"
         elif n.state_key == "pit.link":
@@ -92,6 +94,8 @@ def hub_status_event(cfg: AgentConfig, devices: SiteDevices, outbox: Outbox,
         }
         if n.board:
             node["board"] = n.board[:40]
+        if n.kind == "pit" and (hub_state or {}).get("pit", {}).get("board"):
+            node["board"] = hub_state["pit"]["board"][:40]
         nodes.append(node)
     data = {
         "agent_version": __version__,
@@ -101,4 +105,6 @@ def hub_status_event(cfg: AgentConfig, devices: SiteDevices, outbox: Outbox,
         "sms_live": cfg.sms_live,
         "nodes": nodes,
     }
+    if hub_state and "components" in hub_state:
+        data.update(components=hub_state["components"], practice=hub_state.get("practice", False))
     return NewEvent("hub.status", data)

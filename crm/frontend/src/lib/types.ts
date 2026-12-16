@@ -166,6 +166,8 @@ export interface HubHealth {
   status_at: string | null;
   status: {
     mode?: string;
+    practice?: boolean;
+    components?: { name: string; status: string; detail: string; at: number | null }[];
     outbox_pending?: number;
     sms_live?: boolean;
     hub_version?: string | null;
