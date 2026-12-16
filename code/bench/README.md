@@ -6,15 +6,16 @@
 
 Programs for the bench prototype ([D-12](../../docs/DECISIONS.md)). Station 2 currently runs in **manual grading mode** ([D-24](../../docs/DECISIONS.md)): the operator reads a laboratory nephelometer and enters the turbidity; the controller routes the water. Keep the on-screen label **"MANUAL GRADING – operator reads the lab nephelometer"** visible in any demo or video.
 
-> **Status:** written 2026-12-09, tested in practice mode (no hardware) only. Not yet verified on the real Uno. Log the bring-up result as a test record (T-03, T-04 in the [Test Plan](../../docs/TEST-PLAN.md)).
+> **Status** — The laptop Control Center supports a simulated pit, Mega and Uno. Physical commissioning is pending.
 
 ## Layout
 
 | Path | Runs on | What it does |
 | :--- | :--- | :--- |
+| [Mega firmware](mega_station1/mega_station1.ino) | Station 1 | Raw HX711 readings, stop and reset inputs over USB at 115200 baud. No calibrated weights. |
 | [`hub/mineloop_hub.py`](hub/mineloop_hub.py) | Laptop | **Hub.** Web dashboard on port 5000. Station 2: operator enters turbidity, hub decides the grade and commands the Uno over USB with a 1 s heartbeat (`grading_log.csv`). Pit pump: Run/Stop buttons, stop at the level line and on the fill timeout (`pit_log.csv`). |
 | [`pit_node/pit_node.ino`](pit_node/pit_node.ino) | NodeMCU (ESP8266) | **Pit node.** Feed-pump relay and level probe. Stops the pump by itself at the level line, when the hub says stop, or when the hub is silent. TEST mode (Serial Monitor) or HUB mode (polls the hub). |
-| [`hub/start_hub.bat`](hub/start_hub.bat) | Laptop (Windows) | Double-click to install what the hub needs and start it. |
+| [`hub/start_hub.bat`](hub/start_hub.bat) | Laptop (Windows) | Double-click for practice only. |
 | [`hub/install_autostart.sh`](hub/install_autostart.sh) | Laptop (Linux only) | Installs a `systemd` service so the hub starts at boot. |
 | [`../../crm/iot/`](../../crm/iot/README.md) | Laptop | **CRM link (hub agent).** Runs beside the hub as its own program: reads `grading_log.csv`, `pit_log.csv` and `/state`, keeps every event in an offline outbox and sends it to the CRM when online. Read-only towards the hub; never moves an outlet or pump. |
 | [`uno_station2/uno_grader/uno_grader.ino`](uno_station2/uno_grader/uno_grader.ino) | Arduino Uno | Outlet servo driven **by the hub** (protocol below). Grade C at power-up and after 5 s of hub silence. Use with the laptop hub. |
@@ -79,13 +80,9 @@ Pump power: supply + → e-stop → relay COM; relay NO → pump +; pump − →
 3. Dip both probe tips in sludge water → `LEVEL full -> pump off` within about a second; `run` is now refused.
 4. Leave a run going → it stops by itself after `TEST_RUN_MAX_S`.
 
-**Step 2 — HUB mode:** set `HUB_HOST` to the laptop's address on the hotspot (the hub prints it at start) and the hotspot name and password; upload again. Run the hub on the laptop (add `--no-uno` if Station 2 is not plugged in). On the dashboard the **Pit pump** panel shows *Node: connected*.
-1. **Run pump** → pump runs; it stops by itself at the level line.
-2. **Stop pump** → stops at once.
-3. Fill timeout: block the level from rising → the hub stops the pump after `--pump-max-run` seconds and shows *FILL TIMEOUT*.
-4. Watchdog (T-04): while running, stop the hub (`Ctrl+C`) → the node switches the pump off within the watchdog time and prints `HUB silent -> pump off`.
+**Hub mode** requires the [shared library](MineLoopPit/MineLoopPit.h). Build either pit sketch with Arduino CLI option `--library code/bench/MineLoopPit` from the repository root. Copy the NodeMCU example as an untracked `pit_config.h` in the selected sketch folder. Configure the private laptop address, network and matching random PIT_KEY (at least 32 hex characters). The pit uses signed POST on port 5001. The standalone demos do not validate this path.
 
-Every run and stop is logged in `pit_log.csv` on the laptop.
+[Historical pit diagram](pit_node/wiring.png) is a draft. Verify actual hardware against the current wiring plan before commissioning.
 
 ## Wiring (Station 2)
 
@@ -105,31 +102,32 @@ USB serial, 9600 baud, 8-N-1.
 | Hub → Uno | `H` | Heartbeat, sent every 1 s. |
 | Uno → Hub | `READY` | Uno started; outlet at C. |
 | Uno → Hub | `OUTLET X` | Outlet is now at grade X (confirmation). |
-| Uno → Hub | `LINK OK` | First message or heartbeat received after start or after a fault. |
+| Uno → Hub | `LINK <sequence> <grade>` | Heartbeat reply with advancing sequence and reported grade. |
 | Uno → Hub | `FAULT LINK_LOST` | No message for 5 s; outlet forced to C, on-board LED lit. |
 
 ## Set up the laptop hub
 
-Windows steps ([D-53](../../docs/DECISIONS.md)). On Linux or macOS use `python3` in place of `py`.
+### Practice
 
-1. **Python:** install Python 3.9 or newer from python.org (keep the *py launcher* option ticked).
-2. **Uno:** upload `uno_grader.ino` with the Arduino IDE, then close the Serial Monitor (only one program can use the port). Leave the Uno plugged into the laptop.
-3. **Start:** double-click `code/bench/hub/start_hub.bat`. The first run installs Flask and pyserial, creates `grade_limits.json` and opens it: set the two limits, save, and start it again. If you already had a `grade_limits.json` in the old `pi_hub` folder, copy it and any `.csv` logs across.
-4. **Dashboard:** open `http://localhost:5000`. "Uno link: connected" means ready. Practice without the Uno: `start_hub.bat --port none`.
-5. **Several USB boards:** the hub finds a genuine Uno next to the Mega and the GSM adapter. If it says *More than one USB board could be the Uno* (common with clone boards), start it with the Uno's port, for example `start_hub.bat --port COM5`. Port names are in Device Manager → Ports.
-6. **Phone and pit node:** put the laptop on the same 2.4 GHz hotspot and use the address the hub prints. When Windows asks, allow Python through the firewall for that network; otherwise the pit node cannot reach the hub.
-7. **Keep it awake:** plug in the charger and turn off sleep. After a sleep or an unplugged Uno, restart the hub.
-8. **Start at sign-in (optional):** put a shortcut to `start_hub.bat` in the folder that opens with `Win+R` → `shell:startup`. On Linux run `bash install_autostart.sh`.
+Double-click `hub/start_hub.bat` on Windows or run from the repository root with Python 3 and Flask installed.
 
-**Quick test:** enter one value below the A limit, one between the limits, one above the B limit, then `x`. The outlet should go A, B, C, C.
+```sh
+python code/bench/hub/mineloop_hub.py --port none
+```
 
-**Fail-safe test (T-04):** stop the hub (`Ctrl+C`). Within 5 s the Uno moves the outlet to C and lights its LED. (Pulling the Uno's USB cable from the laptop only powers the Uno off, so it does not show the watchdog.)
+Choose a temporary password of at least 12 characters. Open [the local console](http://127.0.0.1:5000), sign in and check the PRACTICE banner. Synthetic limits and simulated station readings stay under `hub/practice/` or in memory. Practice uses loopback only and opens no serial ports. Leave the production agent stopped. Use Ctrl+C to exit.
+
+For automated checks with the backend and IoT test dependencies installed, run `python -m pytest code/bench/hub crm/iot/tests` and run `python -m pytest` inside `crm/backend`. The end-to-end test uses a temporary local CRM and dry-run messaging.
+
+### Hardware prerequisites
+
+Keep equipment isolated pending qualified verification of the independent cutoff, stop circuit and interlocks. Firmware reports cannot prove flow, position or physical isolation. Bench mode needs pyserial, local grade limits, distinct Uno and Mega ports (`--port` and `--mega`), MINELOOP_OPERATOR_PASSWORD and PIT_KEY. Set HUB_LAN to a private IPv4 interface with prefix and HUB_CERT and HUB_TLS_KEY to TLS files for authenticated LAN access. Linux autostart reads /etc/mineloop/control.env. Keep all credentials outside Git. Leave CUTOFF_VERIFIED unset until physical verification. Startup is locked and requires local reset. CRM access remains read-only for equipment.
 
 ## Run without the hub
 
 - **Arduino IDE only:** upload `uno_ntu_serial.ino` (with `grade_limits.h`), open Serial Monitor at 9600 baud with *Newline*, type the reading and press Enter.
 - **Laptop dashboard:** keep `uno_ntu_serial.ino` on the Uno, close the Serial Monitor, open `laptop/mineloop_dashboard.html` in Chrome or Edge and click **Connect Uno**.
 
-## Still to write
+## Remaining work
 
-Mega Station 1 (load cells, button, e-stop sense) and its hub extension, the batch state machine, SMS through [`../send_sms.py`](../send_sms.py), and the CRM event outbox. See [`../../docs/SYSTEM-DESIGN.md`](../../docs/SYSTEM-DESIGN.md).
+Physical commissioning, calibration, automatic batch sequencing, volume accounting and live alert verification remain open. The separate [CRM agent](../../crm/iot/README.md) queues log events and component health.
