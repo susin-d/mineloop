@@ -131,3 +131,18 @@ Keep equipment isolated pending qualified verification of the independent cutoff
 ## Remaining work
 
 Physical commissioning, calibration, automatic batch sequencing, volume accounting and live alert verification remain open. The separate [CRM agent](../../crm/iot/README.md) queues log events and component health.
+
+## Station pages and firmware checks
+
+Start the hub in [practice](#practice). Keep the hub folder intact, including the pages and ui directories. Open the Overview and select Pit for relay requests, Station 1 for Mega counts and reset, or Station 2 for manual grading. Signals filters recent hub transmissions and station reports. Pause freezes only the display. The Mega receives an automatic heartbeat and has no software actuator command. Simulated stop and level inputs are available only in practice. Clear simulated fault inputs before requesting manual reset.
+
+Install Arduino CLI on PATH or use the per-user Windows Arduino IDE installation. Install Arduino AVR Boards, Servo, the Espressif ESP32 core and the ESP8266 core. After editing a local sketch, open Firmware in laptop practice and select Compile & verify. Alternatively, run these commands from the repository root with Flask and pytest available.
+
+```sh
+python -m pytest code/bench/hub -q
+python code/bench/hub/firmware.py all
+```
+
+Replace all with mega, uno, c6 or nodemcu to check one board. Run a single compiler workflow at a time. Review compiler errors in the terminal. The ignored hub/practice/builds directory contains local ZIPs with the sketch, check binary and SHA-256 manifest. The dashboard checks the package against current source and flags edits. Checksums detect changes but do not authenticate releases.
+
+Pit builds use pit_config.example.h. Never install check binaries on operating equipment. Review the intended board, site settings and rollback baseline separately, then rebuild with private site configuration for supervised installation. Verify interlocks and board feedback before enabling equipment. The dashboard cannot upload firmware.

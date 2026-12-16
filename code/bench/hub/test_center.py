@@ -233,3 +233,72 @@ def test_practice_isolated_from_live_settings(tmp_path, monkeypatch):
         assert state["pit"]["cmd"] == "stop"
     finally:
         hub.center.db.close()
+
+
+@pytest.mark.parametrize("slug", list(hub.pages))
+def test_pages(c, slug):
+    client = hub.app.test_client()
+    page = client.get("/" + slug)
+    assert page.status_code == 200
+    assert b"/ui/app.js" in page.data and b'aria-current="page"' in page.data
+    assert client.get("/ui/app.js").status_code == 200
+
+
+def test_signal_controls(c):
+    client = hub.app.test_client()
+    headers = {"X-Control": "local"}
+
+    def change(name, value):
+        return client.post("/simulate", json={"name": name, "value": value}, headers=headers)
+
+    assert change("raw", 123).status_code == 200
+    assert c.raw == 123
+    assert change("raw", 2**24).status_code == 409
+    assert change("raw", None).status_code == 200
+    assert change("full", True).status_code == 200
+    assert client.post("/pit/run", json={}, headers=headers).status_code == 409
+    assert change("full", False).status_code == 200
+    assert client.post("/pit/run", json={}, headers=headers).status_code == 200
+    assert change("estop", True).status_code == 200
+    assert c.fault and not c.run and c.target == "C"
+    assert change("estop", False).status_code == 200
+    assert c.fault
+    assert client.post("/reset", json={}, headers=headers).status_code == 200
+    assert not c.fault
+    signals = client.get("/api/signals").json
+    assert {(x[1], x[2]) for x in signals} == {
+        (name, direction) for name in ("Pit", "Mega", "Uno") for direction in ("TX", "RX")
+    }
+    c.practice = False
+    assert client.post("/login", json={"password": hub.password.decode()}, headers=headers).status_code == 200
+    assert change("full", True).status_code == 409
+    assert client.post("/api/builds", json={"target": "mega"}, headers=headers).status_code == 403
+    assert client.get("/api/package/mega").status_code == 403
+
+
+def test_firmware_checks(c, tmp_path, monkeypatch):
+    import firmware
+    import zipfile
+
+    service = firmware.Builds(tmp_path)
+    monkeypatch.setattr(hub, "builds", service)
+    client = hub.app.test_client()
+    assert client.post("/api/builds", json={"target": "../"}, headers={"X-Control": "local"}).status_code == 400
+    assert client.get("/api/package/mega").status_code == 409
+
+    def compile_stub(cmd, **kwargs):
+        assert cmd[1] == "compile" and "upload" not in cmd
+        out = firmware.Path(cmd[cmd.index("--output-dir") + 1])
+        out.mkdir()
+        (out / "mega_station1.ino.hex").write_bytes(b"fixture")
+        return firmware.subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(firmware.subprocess, "run", compile_stub)
+    firmware.compile_target("mega", tmp_path)
+    assert client.get("/api/builds").json["mega"]["status"] == "Passed"
+    with client.get("/api/package/mega") as result:
+        assert result.status_code == 200
+        result.get_data()
+    with zipfile.ZipFile(tmp_path / "mega.zip", "w") as archive:
+        archive.writestr("manifest.json", "{}")
+    assert client.get("/api/package/mega").status_code == 409

@@ -1,0 +1,15 @@
+{% extends "station.html" %}
+{% block controls %}<p>Enter the lab reading to request a grade. The board report does not verify physical valve position.</p>
+<div class="row"><button data-act="safe">Return to C</button><button data-act="unreadable">Unreadable sample</button></div>
+<form id="grade" class="row">
+            <label
+              >Manual NTU<input
+                id="ntu"
+                type="number"
+                step="any"
+                min="0"
+                required
+            /></label>
+            <label>Batch (optional)<input id="batch" maxlength="40" /></label>
+            <button class="go" id="route">Request grade</button>
+          </form>{% endblock %}

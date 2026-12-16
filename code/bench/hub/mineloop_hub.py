@@ -19,12 +19,17 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from control import Center
+from firmware import Builds, TARGETS
+from flask import render_template
 from flask import Flask, abort, jsonify, request, send_file, session
 from health import inspect
 from werkzeug.serving import make_server
 
 ROOT = Path(__file__).resolve().parent
-app = Flask(__name__, static_folder=None)
+app = Flask(__name__, static_folder="ui", template_folder="pages")
+builds = Builds(ROOT / "practice/builds")
+pages = {"": "Overview", "pit": "Pit", "mega": "Station 1", "uno": "Station 2",
+         "signals": "Signals", "firmware": "Firmware", "health": "Health", "activity": "Activity"}
 app.config.update(
     SECRET_KEY=secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
@@ -70,7 +75,7 @@ def protect():
             abort(403)
         if not isinstance(request.get_json(silent=True), dict):
             abort(400)
-    if request.path in ("/", "/login") or (loop and request.path == "/state"):
+    if request.endpoint in ("page", "static", "login") or (loop and request.path in ("/state", "/api/signals")):
         return
     if loop and center.practice and request.path != "/logout":
         return
@@ -84,15 +89,47 @@ def headers(response):
         {
             "Cache-Control": "no-store",
             "X-Frame-Options": "DENY",
-            "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
         }
     )
     return response
 
 
-@app.get("/")
-def page():
-    return send_file(ROOT / "dashboard.html")
+@app.get("/", defaults={"slug": ""})
+@app.get("/<slug>")
+def page(slug):
+    if slug not in pages:
+        abort(404)
+    return render_template("shell.html", slug=slug, pages=pages, targets=TARGETS)
+
+
+@app.get("/api/signals")
+def signals():
+    with lock:
+        return jsonify(list(center.signals))
+
+
+@app.route("/api/builds", methods=["GET", "POST"])
+def firmware():
+    if not local() or not center.practice:
+        abort(403)
+    if request.method == "POST":
+        name = request.json.get("target")
+        if not isinstance(name, str) or name not in TARGETS:
+            abort(400)
+        if not builds.start(name):
+            return jsonify(msg="Another compile is in progress"), 409
+        return jsonify(ok=True), 202
+    return jsonify({name: builds.status(name) for name in TARGETS})
+
+
+@app.get("/api/package/<target>")
+def package(target):
+    if not local() or not center.practice or target not in TARGETS:
+        abort(403)
+    if builds.status(target)["status"] != "Passed":
+        abort(409)
+    return send_file(builds.output / (target + ".zip"), as_attachment=True)
 
 
 @app.post("/login")
@@ -147,6 +184,9 @@ def snapshot():
             limit_b=c.limits[1],
             samples=list(c.samples),
             events=list(c.events),
+            frames=c.seq.copy(),
+            reported=c.at.copy(),
+            inputs=c.inputs if c.practice else None,
             mega={"link": c.fresh("Mega"), "raw": c.raw, "estop": c.estop},
             pit={
                 "board": c.board,
@@ -163,6 +203,7 @@ def snapshot():
 def command(action):
     if action not in {
         "grade",
+        "simulate",
         "safe",
         "pit/run",
         "pit/stop",
@@ -234,7 +275,9 @@ def poll():
             abort(400)
         board, boot, *fields = data.decode().split(",")
         center.pit(board, boot, *map(int, fields))
-        return sign(data + (b",run" if center.run and not center.fault else b",stop"))
+        reply = "run" if center.run and not center.fault else "stop"
+        center.signal("Pit", "TX", reply)
+        return sign(data + b"," + reply.encode())
 
 
 def serial_worker(name, port):
@@ -262,6 +305,7 @@ def serial_worker(name, port):
                             usb.write(
                                 (previous + "H" if name == "Uno" else "H").encode()
                             )
+                            center.signal(name, "TX", previous + "H" if name == "Uno" else "H")
                             next_send = now + 1
         except Exception:  # noqa: BLE001 - drop link and retry even for driver-specific errors
             with lock:

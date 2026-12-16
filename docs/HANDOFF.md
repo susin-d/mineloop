@@ -4,6 +4,10 @@
 
 ---
 
+## Station pages and firmware review (2026-12-16)
+
+D-56 adds station pages, practice inputs and signal monitoring. [Firmware checks](../code/bench/README.md#station-pages-and-firmware-checks) cover the Mega, Uno and both pit variants. Local compile checks passed with example pit settings. Next, review the site configuration, supervise installation separately and verify actual board responses and interlocks before operation. No hardware was exercised.
+
 ## Local dashboard access (2026-12-16)
 
 D-55 opens practice directly with simulated controls. Local bench viewing opens read-only. Operator sign-in still protects bench commands, exports and LAN viewing. Next, verify operator unlock and session expiry on the supervised bench before commissioning.

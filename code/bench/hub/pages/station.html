@@ -1,0 +1,8 @@
+<section>
+<h2>{{ {"pit":"Feed pump","mega":"Dewatering · Mega 2560","uno":"Outlet grading · Uno"}[slug] }}</h2>
+<div class="metrics" id="{{slug}}Value"></div><p id="{{slug}}Detail"></p>
+<p class="muted" id="frame"></p>
+<div data-control>{% block controls %}{% endblock %}</div>
+<div class="links"><a href="/signals?station={{slug}}">View signals ↗</a></div>
+</section>
+{% block simulation %}{% endblock %}
