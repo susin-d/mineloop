@@ -15,18 +15,18 @@ function make(tag, text, cls = "") {
   return n;
 }
 
-function access(view, control, practice) {
+function access(view, control, disconnected) {
   active = view;
   el("panel").hidden = !view;
-  el("login").hidden = control;
-  el("logout").hidden = !control || practice;
+  el("login").hidden = control || disconnected;
+  el("logout").hidden = !control || disconnected;
   document.querySelector("nav").hidden = !view;
   document
     .querySelectorAll("[data-control],[data-act=stop]")
     .forEach((n) => (n.hidden = !control));
   document
-    .querySelectorAll("[data-practice]")
-    .forEach((n) => (n.hidden = !practice));
+    .querySelectorAll("[data-disconnected]")
+    .forEach((n) => (n.hidden = !disconnected));
   if (!view) state = null;
 }
 function parts() {
@@ -100,45 +100,51 @@ function render(s) {
   if (
     !state ||
     state.canControl !== s.canControl ||
-    state.practice !== s.practice
+    state.disconnected !== s.disconnected
   )
-    access(true, s.canControl, s.practice);
+    access(true, s.canControl, s.disconnected);
   state = s;
   last = Date.now();
   document.body.classList.remove("stale");
   put("notice", "");
-  put("mode", s.practice ? "PRACTICE · SIMULATED" : "BENCH · LOCAL");
+  put("mode", s.disconnected ? "DISCONNECTED" : "BENCH · LOCAL");
   const count = (k) => s.components.filter((x) => x.status === k).length;
   const bad = s.fault || count("Fault") || count("Offline"),
     warn = count("Warning") || count("Unknown");
   el("summary").className = bad ? "bad" : warn ? "warn" : "";
   put(
     "title",
-    s.fault
-      ? "Safety lock active"
-      : bad
-        ? "Fault or offline component"
-        : warn
-          ? "Checks need attention"
-          : "All checks passed",
+    s.disconnected
+      ? "No stations connected"
+      : s.fault
+        ? "Safety lock active"
+        : bad
+          ? "Fault or offline component"
+          : warn
+            ? "Checks need attention"
+            : "All checks passed",
   );
   put(
     "operation",
-    "Pump request " +
-      s.pit.cmd +
-      " · Relay " +
-      (s.pit.pump ?? "unknown") +
-      " · Grade request " +
-      s.target +
-      " · Uno report " +
-      (s.outlet ?? "unknown"),
+    s.disconnected
+      ? "Station readings require a connected hardware hub."
+      : "Pump request " +
+          s.pit.cmd +
+          " · Relay " +
+          (s.pit.pump ?? "unknown") +
+          " · Grade request " +
+          s.target +
+          " · Uno report " +
+          (s.outlet ?? "unknown"),
   );
   put(
     "issues",
-    s.components
-      .filter((c) => ["Fault", "Offline"].includes(c.status))
-      .map((c) => c.name + " · " + c.status)
-      .join(" / "),
+    s.disconnected
+      ? ""
+      : s.components
+          .filter((c) => ["Fault", "Offline"].includes(c.status))
+          .map((c) => c.name + " · " + c.status)
+          .join(" / "),
   );
   put(
     "alarm",
@@ -146,7 +152,7 @@ function render(s) {
       s.fault,
       s.ack ? "Acknowledged" : "",
       s.resetPending ? "Press Mega D4 now" : "",
-      !s.commissioned ? "Commissioning required" : "",
+      !s.disconnected && !s.commissioned ? "Commissioning required" : "",
     ]
       .filter(Boolean)
       .join(" · "),
@@ -161,9 +167,7 @@ function render(s) {
         .join(" / "),
   );
 
-  document
-    .querySelectorAll("[data-act],[data-input],#counts button")
-    .forEach((b) => (b.disabled = false));
+  document.querySelectorAll("[data-act]").forEach((b) => (b.disabled = false));
   stations(s, el, clock);
   if (el("parts")) parts();
   if (el("graphs"))
@@ -205,6 +209,7 @@ function render(s) {
         ),
       ),
   );
+  if (!s.events.length) put("events", "No activity this session");
   if (!s.rows.length) put("readings", "No readings this session");
   el("csv").hidden = !s.rows.length;
 }

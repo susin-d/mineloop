@@ -2,7 +2,7 @@
 <p>Compile the current local sketches and download a review package with source, check binary and SHA-256 manifest. Pit checks use the example configuration.</p>
 <small>Check builds only. Configure, rebuild and install separately under supervision. Installed versions are unknown.</small>
 <p id="buildNote"></p></section>
-<div class="tiles" data-practice>{% for key, target in targets.items() %}
+<div class="tiles" data-disconnected>{% for key, target in targets.items() %}
 <article><h2>{{target[0]}}</h2><small>{{target[2]}}</small>
 <div class="metrics" id="{{key}}Status">Checking…</div>
 <p id="{{key}}Info"></p><button class="go" data-build="{{key}}" disabled>Compile &amp; verify</button>

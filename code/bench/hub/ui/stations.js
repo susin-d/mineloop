@@ -43,7 +43,9 @@ export function stations(s, el, clock) {
     el(id + "Value").textContent = online ? value : "Offline";
     el(id + "Detail").textContent = online
       ? detail
-      : "Waiting for fresh telemetry";
+      : s.disconnected
+        ? "Hardware disconnected"
+        : "Waiting for fresh telemetry";
     if (el("frame"))
       el("frame").textContent = s.reported[name]
         ? "Last report " +
@@ -54,21 +56,6 @@ export function stations(s, el, clock) {
   }
 }
 export function bindInputs(el, act) {
-  document
-    .querySelectorAll("[data-input]")
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          act("simulate", {
-            name: b.dataset.input,
-            value: JSON.parse(b.value),
-          })),
-    );
-  if (el("counts"))
-    el("counts").onsubmit = (e) => {
-      e.preventDefault();
-      act("simulate", { name: "raw", value: el("raw").valueAsNumber });
-    };
   if (el("grade"))
     el("grade").onsubmit = (e) => {
       e.preventDefault();

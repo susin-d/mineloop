@@ -10,8 +10,9 @@ from pathlib import Path
 
 
 class Center:
-    def __init__(self, root, practice, limits, timeout=120, commissioned=False):
+    def __init__(self, root, practice, limits, timeout=120, commissioned=False, *, disconnected=False):
         self.root = Path(root)
+        self.disconnected = disconnected
         self.practice = practice
         self.limits = limits
         self.timeout = timeout
@@ -34,7 +35,7 @@ class Center:
         self.inputs = {"full": False, "estop": False, "raw": None}
         self.events = deque(maxlen=60)
         self.previous = {}
-        self.db = sqlite3.connect(self.root / "history.sqlite", check_same_thread=False)
+        self.db = sqlite3.connect(":memory:" if disconnected else self.root / "history.sqlite", check_same_thread=False)
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS history(at REAL, mode TEXT, action TEXT, detail TEXT)"
         )
@@ -45,6 +46,9 @@ class Center:
                 (self.mode,),
             )
         )
+        if disconnected:
+            self.fault = ""
+            return
         self.record("Startup", self.fault or "Simulation")
         if practice:
             self.simulate()
@@ -126,6 +130,8 @@ class Center:
         return ""
 
     def guard(self):
+        if self.disconnected:
+            return
         reason = self.check()
         if reason:
             self.trip(reason)
@@ -229,6 +235,8 @@ class Center:
         self.record("Reset", "Local operator · idle")
 
     def command(self, action, body):
+        if self.disconnected:
+            raise ValueError("Hardware disconnected")
         self.guard()
         if action == "simulate" and self.practice:
             name, value = body.get("name"), body.get("value")

@@ -196,7 +196,7 @@ def test_level_full(c):
         c.command("pit/run", {})
 
 
-def test_practice_isolated_from_live_settings(tmp_path, monkeypatch):
+def test_disconnected_isolated_from_live_settings(tmp_path, monkeypatch):
     import sys
     import threading
 
@@ -228,15 +228,24 @@ def test_practice_isolated_from_live_settings(tmp_path, monkeypatch):
         assert not hub.password
         assert servers == ["127.0.0.1"]
         state = hub.app.test_client().get("/state").get_json()
-        assert state["practice"] and state["link"]
-        assert state["mega"]["link"] and state["pit"]["link"]
-        assert state["pit"]["cmd"] == "stop"
+        assert state["disconnected"] and not state["practice"]
+        assert not any((state["link"], state["mega"]["link"], state["pit"]["link"]))
+        assert state["pit"]["cmd"] is state["mega"]["raw"] is state["outlet"] is None
+        assert state["target"] is state["limit_a"] is state["limit_b"] is None
+        assert not state["canControl"] and not state["events"] and not state["rows"]
+        assert not state["frames"] and not state["reported"]
+        client = hub.app.test_client()
+        assert client.get("/api/signals").json == []
+        assert client.get("/api/builds").status_code == 200
+        for action in ("simulate", "pit/run", "grade", "reset"):
+            assert client.post("/" + action, json={}, headers={"X-Control":"local"}).status_code == 403
     finally:
         hub.center.db.close()
 
 
 @pytest.mark.parametrize("slug", list(hub.pages))
 def test_pages(c, slug):
+    c.practice = False
     client = hub.app.test_client()
     page = client.get("/" + slug)
     assert page.status_code == 200

@@ -45,9 +45,9 @@ export function tools(el, api, make, clock) {
         el("stream").textContent = "No matching signals in the recent buffer.";
     }
     if (!buttons.length) return;
-    if (!s.practice) {
+    if (!s.disconnected) {
       el("buildNote").textContent =
-        "Open practice mode on the laptop to compile.";
+        "Use the disconnected laptop console to compile.";
       return;
     }
     const jobs = await api("api/builds");

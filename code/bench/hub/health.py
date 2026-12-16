@@ -39,11 +39,14 @@ def inspect(c, sample=False):
 
     def add(name, status="Unknown", detail="No feedback sensor", source=None):
         at = c.at.get(source) if source else now if status != "Unknown" else None
-        if source and not c.fresh(source) and status != "Unknown":
-            status = "Offline"
+        if source and not c.fresh(source):
+            status, detail = "Offline", "No current frames"
         parts.append({"name": name, "status": status, "detail": detail[:160], "at": at})
 
-    add("Safety interlock", "Fault" if c.fault else "Healthy", c.fault or "Ready")
+    if c.disconnected:
+        add("Safety interlock", detail="Hardware disconnected")
+    else:
+        add("Safety interlock", "Fault" if c.fault else "Healthy", c.fault or "Ready")
     add(
         "laptop",
         "Unknown" if c.practice else "Healthy",
@@ -91,7 +94,7 @@ def inspect(c, sample=False):
         "Pit",
     )
     add(
-        "Feed pump", detail="No flow feedback · request " + ("run" if c.run else "stop")
+        "Feed pump", detail="No flow feedback" if c.disconnected else "No flow feedback · request " + ("run" if c.run else "stop")
     )
     add("Check valve")
     add(
@@ -185,6 +188,8 @@ def inspect(c, sample=False):
     if sample:
         point = dict(at=now, raw=c.raw if c.fresh("Mega") else None, **c.metrics)
         c.samples.append(point)
+        if c.disconnected:
+            return parts
         for part in parts:
             key = part["name"]
             if c.previous.get(key) != part["status"]:

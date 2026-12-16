@@ -4,6 +4,10 @@
 
 ---
 
+## Disconnected dashboard (2026-12-16)
+
+D-57 supersedes the practice launch instructions below. Double-clicking the launcher or using `--port none` opens the [disconnected console](../code/bench/README.md#disconnected-dashboard). Station pages wait for real hardware reports. Firmware checks remain available. Automated simulation runs separately without dashboard pages. Next, verify real reports during supervised commissioning.
+
 ## Station pages and firmware review (2026-12-16)
 
 D-56 adds station pages, practice inputs and signal monitoring. [Firmware checks](../code/bench/README.md#station-pages-and-firmware-checks) cover the Mega, Uno and both pit variants. Local compile checks passed with example pit settings. Next, review the site configuration, supervise installation separately and verify actual board responses and interlocks before operation. No hardware was exercised.

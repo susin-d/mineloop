@@ -77,6 +77,10 @@ def protect():
             abort(400)
     if request.endpoint in ("page", "static", "login") or (loop and request.path in ("/state", "/api/signals")):
         return
+    if center.disconnected:
+        if loop and request.endpoint in ("firmware", "package"):
+            return
+        abort(403)
     if loop and center.practice and request.path != "/logout":
         return
     if not session.get("operator") or session["operator"] not in sessions:
@@ -98,6 +102,8 @@ def headers(response):
 @app.get("/", defaults={"slug": ""})
 @app.get("/<slug>")
 def page(slug):
+    if center.practice:
+        abort(404)
     if slug not in pages:
         abort(404)
     return render_template("shell.html", slug=slug, pages=pages, targets=TARGETS)
@@ -111,7 +117,7 @@ def signals():
 
 @app.route("/api/builds", methods=["GET", "POST"])
 def firmware():
-    if not local() or not center.practice:
+    if not local() or not (center.disconnected or center.practice):
         abort(403)
     if request.method == "POST":
         name = request.json.get("target")
@@ -125,7 +131,7 @@ def firmware():
 
 @app.get("/api/package/<target>")
 def package(target):
-    if not local() or not center.practice or target not in TARGETS:
+    if not local() or not (center.disconnected or center.practice) or target not in TARGETS:
         abort(403)
     if builds.status(target)["status"] != "Passed":
         abort(409)
@@ -169,14 +175,15 @@ def snapshot():
         return jsonify(
             at=time.time(),
             practice=c.practice,
+            disconnected=c.disconnected,
             canControl=(local() and c.practice) or session.get("operator") in sessions,
             components=inspect(c),
             fault=c.fault,
             ack=c.ack,
             resetPending=time.monotonic() < c.reset_until,
             commissioned=c.commissioned,
-            outlet=c.outlet,
-            target=c.target,
+            outlet=c.outlet if c.fresh("Uno") else None,
+            target=None if c.disconnected else c.target,
             link=c.fresh("Uno"),
             msg=c.fault,
             rows=list(c.rows),
@@ -187,13 +194,13 @@ def snapshot():
             frames=c.seq.copy(),
             reported=c.at.copy(),
             inputs=c.inputs if c.practice else None,
-            mega={"link": c.fresh("Mega"), "raw": c.raw, "estop": c.estop},
+            mega={"link": c.fresh("Mega"), "raw": c.raw if c.fresh("Mega") else None, "estop": c.estop if c.fresh("Mega") else None},
             pit={
                 "board": c.board,
                 "link": c.fresh("Pit"),
-                "level": c.level,
-                "pump": c.pump,
-                "cmd": "run" if c.run else "stop",
+                "level": c.level if c.fresh("Pit") else None,
+                "pump": c.pump if c.fresh("Pit") else None,
+                "cmd": None if c.disconnected else "run" if c.run else "stop",
                 "msg": c.fault,
             },
         )
@@ -390,12 +397,22 @@ def main():
     parser.add_argument("--no-uno", action="store_true")
     parser.add_argument("--web-port", type=int, default=5000)
     parser.add_argument("--pump-max-run", type=int, default=120)
+    parser.add_argument("--test-simulator", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    practice = args.port == "none"
+    practice = args.test_simulator
+    if practice and args.port != "none":
+        parser.error("Test simulator requires --port none")
+    if args.port == "none" and not practice:
+        password = key = b""
+        lan = None
+        center = Center(ROOT, False, (None, None), disconnected=True)
+        server = make_server("127.0.0.1", args.web_port, app, threaded=True)
+        threading.Thread(target=watch, daemon=True).start()
+        print(f"Disconnected console http://127.0.0.1:{args.web_port}", flush=True)
+        server.serve_forever()
+        return
     password = os.getenv("MINELOOP_OPERATOR_PASSWORD", "").encode()
     key = os.getenv("PIT_KEY", "").encode()
-    if practice:
-        password = b""
     if (not practice and len(password) < 12) or args.pump_max_run <= 0:
         parser.error(
             "Set MINELOOP_OPERATOR_PASSWORD (12+ characters) and a positive timeout"

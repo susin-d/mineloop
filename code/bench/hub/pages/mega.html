@@ -1,9 +1,3 @@
 {% extends "station.html" %}
 {% block controls %}<p>The hub sends an automatic heartbeat. To reset on hardware, request a reset here and press D4 at the station when prompted.</p>
 <div class="row"><button data-act="diagnose">Check diagnostics</button><button id="reset" data-act="reset">Request reset</button></div>{% endblock %}
-{% block simulation %}<section data-practice><h2>Simulate sensor inputs</h2>
-<div class="row"><button data-input="estop" value="true">Trip stop input</button>
-<button data-input="estop" value="false">Clear input</button></div>
-<form id="counts" class="row"><label>HX711 counts<input id="raw" type="number" required min="-8388608" max="8388607"></label><button class="go">Apply counts</button>
-<button type="button" data-input="raw" value="null">Resume waveform</button></form>
-<small>Clearing a fault input still requires a manual reset.</small></section>{% endblock %}
