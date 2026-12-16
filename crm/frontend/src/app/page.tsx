@@ -223,10 +223,10 @@ export default function LandingPage() {
           <div className="ml-wrap space-y-10">
             <div className="max-w-2xl space-y-3">
               <h2 className="ml-h2 text-[#1b1b22]">
-                Raspberry Pi sync built for quarry outages
+                Site hub sync built for quarry outages
               </h2>
               <p className="text-base leading-relaxed text-[#6b6b78]">
-                Remote M-sand plants lose internet without warning. The Raspberry Pi hub buffers
+                Remote M-sand plants lose internet without warning. The site hub buffers
                 telemetry in a local SQLite WAL queue, syncs idempotently when connectivity returns,
                 and sends buyer dispatch alerts over a Neoway M590 GSM modem.
               </p>
@@ -240,7 +240,7 @@ export default function LandingPage() {
                     <Radio className="h-5 w-5" />
                     <span className="font-mono-code text-xs font-bold uppercase">Quarry Edge</span>
                   </div>
-                  <p className="text-base font-bold">Raspberry Pi + Local SQLite</p>
+                  <p className="text-base font-bold">Site Hub + Local SQLite</p>
                   <p className="text-xs leading-relaxed text-[#6b6b78]">
                     Logs load-cell water volumes and turbidity health locally first. Fail-safe locks
                     diverter to Grade C on any sensor fault.
@@ -287,7 +287,7 @@ export default function LandingPage() {
                   <p className="text-base font-bold">FastAPI + Neon Postgres</p>
                   <p className="text-xs leading-relaxed text-[#6b6b78]">
                     Multi-site RBAC, HttpOnly session security, WhatsApp Cloud API or wa.me links,
-                    and GSM 03.38 SMS queued back to the Pi modem.
+                    and GSM 03.38 SMS queued back to the hub modem.
                   </p>
                 </div>
               </div>

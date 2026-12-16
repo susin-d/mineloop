@@ -7,7 +7,7 @@
 //   Pump power: supply + -> e-stop (normally closed) -> relay COM; relay NO -> pump +; pump - -> supply -
 //
 // Two modes, chosen in pit_config.h (copy pit_config.example.h; it is gitignored):
-//   HUB mode  (HUB_HOST set): every second the node asks the Pi hub GET /node/pit
+//   HUB mode  (HUB_HOST set): every second the node asks the hub GET /node/pit
 //             and runs the pump only while the hub says "run". No good answer for
 //             NODE_WATCHDOG_MS -> pump off (D-15, D-28).
 //   TEST mode (HUB_HOST ""):  type "run" or "stop" in the Serial Monitor (115200 baud).

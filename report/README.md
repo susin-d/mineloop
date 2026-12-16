@@ -37,7 +37,7 @@ To keep every final report auditable and free of unsupported claims:
 2. **Only Cite `Verified` Proofs as Fact**
    - Entries marked `Provisional`, `In Progress`, or `Pending` in [`research/README.md`](../research/README.md) must either be omitted from final reports or explicitly labeled as unverified working targets.
 3. **Preserve Architecture Consistency**
-   - Ensure system descriptions stay aligned with the root overview ([`README.md`](../README.md)): scale-agnostic until finalized, **Raspberry Pi** main hub + **ESP32** backup & distributed IoT nodes, **GSM SMS** offline alerts, and the **Custom MineLoop CRM** (`crm/`).
+   - Ensure system descriptions stay aligned with the root overview ([`README.md`](../README.md)): scale-agnostic until finalized, **site hub** (a laptop today) + **ESP32** backup & distributed IoT nodes, **GSM SMS** offline alerts, and the **Custom MineLoop CRM** (`crm/`).
 
 ---
 

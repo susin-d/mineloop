@@ -3,7 +3,7 @@
 The same JSON file is checked by the CRM backend's tests, so both sides follow one
 contract. This is a small validator for the subset of JSON Schema the contract uses
 (type, enum, pattern, minimum, minLength, maxLength, required, properties, items),
-so the Pi needs no extra package.
+so the hub needs no extra package.
 """
 
 from __future__ import annotations

@@ -264,7 +264,7 @@ export default function DispatchPage() {
                   <dd className="font-semibold">{latestOrder.whatsapp_status}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#6b6b78]">Pi GSM SMS Outbox</dt>
+                  <dt className="text-xs text-[#6b6b78]">Hub GSM SMS Outbox</dt>
                   <dd className="font-semibold">{latestOrder.sms_status}</dd>
                 </div>
               </dl>

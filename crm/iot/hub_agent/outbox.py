@@ -1,4 +1,4 @@
-"""The hub's append-only event outbox (D-26), in one SQLite file on the Pi's SD card.
+"""The hub's append-only event outbox (D-26), in one SQLite file on the hub laptop's disk.
 
 - Events are appended with a gap-free `seq` inside one `stream_id`; they are never
   edited or deleted. `sent` only records what the CRM has confirmed.

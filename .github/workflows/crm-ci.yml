@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "crm/**"
+      - "code/bench/hub/**"
       - ".github/workflows/crm-ci.yml"
   push:
     branches: [main, feat/crm-production]
     paths:
       - "crm/**"
+      - "code/bench/hub/**"
 
 jobs:
   backend:
@@ -31,18 +33,38 @@ jobs:
       - name: Pytest suite
         run: pytest -v
 
-  pi-sync:
-    name: Raspberry Pi Sync Daemon Tests
+  hub-sync:
+    name: Hub Sync Daemon Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Pi sync unit tests
+      - name: Run hub sync unit tests
         run: |
           pip install pytest
-          PYTHONPATH=crm/integrations/pi_sync pytest crm/integrations/pi_sync/test_pi_sync.py -v
+          PYTHONPATH=crm/integrations/hub_sync pytest crm/integrations/hub_sync/test_hub_sync.py -v
+
+  laptop-hub:
+    name: Laptop Hub + Agent Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install flask pyserial ruff -e "crm/backend[dev]"
+      - name: Ruff lint
+        run: ruff check --config crm/iot/pyproject.toml crm/iot
+      - name: Hub and agent tests (practice mode, no hardware, no SMS)
+        run: python -m pytest crm/iot/tests -v
 
   frontend:
     name: Next.js Frontend (Typecheck + Lint + Build)

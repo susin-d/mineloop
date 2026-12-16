@@ -16,14 +16,14 @@ MineLoop uses a **dual-tier edge control architecture** built for dusty, connect
 
 | Tier | Platform | Responsibilities |
 | :--- | :--- | :--- |
-| **Main Edge Hub** | **Raspberry Pi** | Process orchestration, local live dashboard hosting, persistent telemetry logging, synchronization with the [Custom MineLoop CRM](../crm/README.md), and cellular **GSM SMS** alerts & buyer updates. |
+| **Site Hub** | **Laptop** ([D-53](../docs/DECISIONS.md)) | Process orchestration, local live dashboard hosting, persistent telemetry logging, synchronization with the [Custom MineLoop CRM](../crm/README.md), and cellular **GSM SMS** alerts & buyer updates. |
 | **Backup & Distributed IoT Nodes** | **ESP32** | Redundant failover supervision alongside distributed field sensing and actuation—covering screened intake level shutoff, continuous load-cell dewatering tracking, flowless weight-based water volume accounting, inline optical turbidity grading, fail-safe-to-Grade-C diverter control, and hardware E-stop monitoring. |
 
 ---
 
 ## Bench Prototype
 
-The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](../docs/DECISIONS.md)): a **Raspberry Pi 3 hub**, a **NodeMCU** pit node, an **Arduino Mega** for Station 1 (dewatering) and an **Arduino Uno** for Station 2 (grading), plus the Neoway M590E modem. Wiring, power and safety behaviour are in [`BENCH-WIRING.md`](BENCH-WIRING.md) (draft).
+The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](../docs/DECISIONS.md)): a **laptop hub** ([D-53](../docs/DECISIONS.md)), a **NodeMCU** or **ESP32-C6** pit node, an **Arduino Mega** for Station 1 (dewatering) and an **Arduino Uno** for Station 2 (grading), plus the Neoway M590E modem. Wiring, power and safety behaviour are in [`BENCH-WIRING.md`](BENCH-WIRING.md) (draft).
 
 ---
 
@@ -32,9 +32,8 @@ The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](.
 | Path | Status | Description |
 | :--- | :--- | :--- |
 | [`BENCH-WIRING.md`](BENCH-WIRING.md) | **Draft** | Bench prototype wiring, power and safety behaviour. |
-| [`bench/`](bench/README.md) | **Partial** | Bench programs: Pi hub step 1, Uno Station 2 (manual grading), laptop dashboard. Mega Station 1 and NodeMCU pit node planned. |
+| [`bench/`](bench/README.md) | **Partial** | Bench programs: laptop hub step 1, Uno Station 2, pit node. Mega Station 1 planned. |
 | [`send_sms.py`](send_sms.py) | **Available** | Standalone Python CLI utility for sending offline GSM-03.38 SMS alerts and buyer notifications via a Neoway M590 serial cellular modem. |
-| `raspberry_pi/` | *(Planned)* | Main edge hub orchestrator, local operator dashboard, telemetry store, and CRM sync client. |
 | `esp32/` | *(Planned)* | Failover controller firmware and distributed IoT station firmware modules. |
 | `shared/` | *(Planned)* | Common telemetry payload schemas, alert event definitions, and serial/network protocol specs. |
 
@@ -42,7 +41,7 @@ The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](.
 
 ## GSM SMS Utility (`send_sms.py`)
 
-[`send_sms.py`](send_sms.py) interfaces directly with a **Neoway M590** GSM modem over a serial connection (`8-N-1`) using standard AT commands. It enables connectivity-independent quarry operator alerts (sensor faults, fail-safe trips, batch dewatering ready) and buyer dispatch updates from the Raspberry Pi host.
+[`send_sms.py`](send_sms.py) interfaces directly with a **Neoway M590** GSM modem over a serial connection (`8-N-1`) using standard AT commands. It enables connectivity-independent quarry operator alerts (sensor faults, fail-safe trips, batch dewatering ready) and buyer dispatch updates from the hub laptop.
 
 ### What It Does
 1. Opens the serial port and verifies basic modem responsiveness (`AT`).
@@ -53,7 +52,7 @@ The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](.
 ### Prerequisites
 - Python 3
 - [`pyserial`](https://pypi.org/project/pyserial/) (`pip install pyserial`)
-- Neoway M590 GSM modem connected via USB-to-serial adapter (or Raspberry Pi UART) with an active SMS-capable SIM card
+- Neoway M590 GSM modem connected via a USB-to-serial adapter with an active SMS-capable SIM card
 
 ### Configuration (`.env` → Future CRM Config)
 Copy [`../.env.example`](../.env.example) to `.env` in the repository root and set your local values (`.env` is gitignored):
@@ -70,7 +69,7 @@ MINELOOP_SMS_BAUD=9600
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `--port` | `MINELOOP_SMS_PORT` or `COM12` | Serial device path (e.g., `COM12` on Windows; `/dev/ttyUSB0` or `/dev/serial0` on Raspberry Pi/Linux). |
+| `--port` | `MINELOOP_SMS_PORT` or `COM12` | Serial device path (e.g., `COM12` on Windows; `/dev/ttyUSB0` on Linux). |
 | `--baud` | `MINELOOP_SMS_BAUD` or `9600` | Serial baud rate (`8-N-1`). |
 | `--to` | `MINELOOP_SMS_TO` from `.env` | Recipient phone number: 7–15 digits with optional leading `+` (e.g., `+91XXXXXXXXXX`). Required via flag or `.env`. |
 | `--message` | Test SMS text | Plain-text GSM 03.38 message (maximum 160 septets). |
@@ -78,7 +77,7 @@ MINELOOP_SMS_BAUD=9600
 
 ### Usage Examples
 
-**Raspberry Pi / Linux:**
+**Linux:**
 ```bash
 python3 send_sms.py \
   --port /dev/ttyUSB0 \

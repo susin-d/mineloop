@@ -1,4 +1,4 @@
-"""Hybrid Buyer & Operator Notifications: Meta WhatsApp Cloud API / wa.me + Pi SMS Outbox (D-25)."""
+"""Hybrid Buyer & Operator Notifications: Meta WhatsApp Cloud API / wa.me + Hub SMS Outbox (D-25)."""
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ async def notify_order_dispatch(
         order.whatsapp_link = build_wa_me_link(wa_phone, wa_body)
         order.whatsapp_status = "Sent" if sent else "Failed"
 
-    # Enqueue concise GSM-03.38 single-part SMS (<= 160 septets) for Raspberry Pi M590 outbox
+    # Enqueue concise GSM-03.38 single-part SMS (<= 160 septets) for the hub's M590 outbox
     if sms_enabled:
         sms_text = sanitize_gsm_message(
             f"MineLoop {order.dispatch_slip_code}: {lots_preview} dispatched. "

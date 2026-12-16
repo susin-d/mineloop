@@ -14,7 +14,7 @@ async def test_edge_telemetry_idempotency_and_sms_outbox(
 ) -> None:
     site_id = str(seeded.site_a.id)
 
-    # OrgAdmin provisions a Raspberry Pi edge device key
+    # OrgAdmin provisions a site hub device key
     r_dev = await client.post(
         f"/api/v1/sites/{site_id}/edge-devices",
         headers=as_user(seeded.admin.email),
@@ -35,7 +35,7 @@ async def test_edge_telemetry_idempotency_and_sms_outbox(
     payload = {
         "records": [
             {
-                "idempotency_key": "pi3-20261208-0001",
+                "idempotency_key": "hub1-20261208-0001",
                 "batch_code": "BCH-TN01-SYNC-01",
                 "recorded_at": datetime.now(UTC).isoformat(),
                 "grade_a_litres": "100.000",
@@ -46,7 +46,7 @@ async def test_edge_telemetry_idempotency_and_sms_outbox(
                 "fault_codes": [],
             },
             {
-                "idempotency_key": "pi3-20261208-0002",
+                "idempotency_key": "hub1-20261208-0002",
                 "batch_code": "BCH-TN01-SYNC-01",
                 "recorded_at": datetime.now(UTC).isoformat(),
                 "grade_a_litres": "0.000",
@@ -96,7 +96,7 @@ async def test_edge_telemetry_idempotency_and_sms_outbox(
     assert float(summary["grade_c_litres"]) == pytest.approx(20.0)
     assert summary["failsafe_events"] == 1
 
-    # Pi polls SMS Outbox, claims the alert, and ACKs delivery
+    # Hub polls SMS Outbox, claims the alert, and ACKs delivery
     r_outbox = await client.get(
         "/api/v1/edge/sms-outbox",
         headers={"X-Device-Key": api_key},

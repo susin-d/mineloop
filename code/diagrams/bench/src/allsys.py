@@ -26,22 +26,23 @@ R,K,B,G,Y,P,OR=WC['red'],WC['black'],WC['blue'],WC['green'],WC['yellow'],WC['pur
 # panel frames
 for x,t in [(25,'Pump node · ESP32-C6'),(520,'Station 1 · weight'),(1010,'Station 2 · IR grading')]:
     O.append(f'<rect x="{x}" y="365" width="470" height="405" rx="10" fill="none" stroke="#c9bfa8" stroke-dasharray="7 5"/>'+T(x+456,386,t,13,'end',800,'#8d6e4a'))
-# ---- top: Pi, laptop, GSM
-pi=blk(600,70,260,160,'Raspberry Pi 3 · hub','own 5 V 3 A adapter',[],[('Pin 8 TXD',110),('Pin 10 RXD',150),('Pin 6 GND',190)],'#16324a')
-O.append(f'<rect x="646" y="226" width="8" height="8" fill="#e9c46a"/><rect x="806" y="226" width="8" height="8" fill="#e9c46a"/>'+T(650,218,'USB 1',10,'middle',700,'#fff')+T(810,218,'USB 2',10,'middle',700,'#fff'))
-blk(240,60,160,50,'Laptop','dashboard',[],[])
+# ---- top: laptop hub, USB-serial adapter, GSM
+blk(500,70,200,160,'Laptop · hub','hub program · dashboard · log',[],[('USB 3',150)],'#16324a')
+O.append(f'<rect x="601" y="226" width="8" height="8" fill="#e9c46a"/><rect x="661" y="226" width="8" height="8" fill="#e9c46a"/>'+T(605,218,'USB 1',10,'middle',700,'#fff')+T(665,218,'USB 2',10,'middle',700,'#fff'))
+blk(780,70,120,160,'USB-serial','adapter · 3.3 V logic',[('USB',150)],[('TXD',110),('RXD',150),('GND',190)])
+ln([(700,150),(780,150)],P,3.5); O.append(T(740,141,'USB',11,'middle',700,P))
 gsm=blk(1180,80,170,150,'GSM M590E','2G SIM',[('RX',110),('TX',150),('GND',190)],[])
 blk(1380,125,100,44,'12 V supply','',[],[])
 ln([(1380,147),(1350,147)],OR,3); O.append(T(1365,140,'12 V',9,'middle',700,OR))
-ln([(860,110),(1180,110)],B)
-ln([(1180,150),(1050,150)],G); res(1010,1050,150,'R1 1 kΩ'); ln([(1010,150),(860,150)],G)
-dot(960,150,G); res(960,28,156,'R2 2 kΩ',True); ln([(960,184),(960,190)],K)
-ln([(860,190),(1180,190)],K); dot(960,190,K)
+ln([(900,110),(1180,110)],B)
+ln([(1180,150),(1060,150)],G); res(1020,1060,150,'R1 1 kΩ'); ln([(1020,150),(900,150)],G)
+dot(970,150,G); res(970,28,156,'R2 2 kΩ',True); ln([(970,184),(970,190)],K)
+ln([(900,190),(1180,190)],K); dot(970,190,K)
 O.append(T(1020,250,'Skip R1, R2 if GSM TX ≤ 3.3 V',10,'middle',600,'#c1121f'))
-ln([(600,150),(105,150),(105,400)],'#0a9396',2.4,'7 5'); ln([(320,110),(320,150)],'#0a9396',2.4,'7 5'); dot(320,150,'#0a9396')
-O.append(T(450,142,'Wi-Fi (phone hotspot)',11,'middle',700,'#0a9396'))
-ln([(650,234),(650,320),(605,320),(605,400)],P,3.5); ln([(810,234),(810,300),(1095,300),(1095,400)],P,3.5)
-O.append(T(612,312,'USB',11,'start',700,P)); O.append(T(950,292,'USB',11,'middle',700,P))
+ln([(500,150),(105,150),(105,400)],'#0a9396',2.4,'7 5')
+O.append(T(300,142,'Wi-Fi (phone hotspot)',11,'middle',700,'#0a9396'))
+ln([(605,234),(605,400)],P,3.5); ln([(665,234),(665,300),(1095,300),(1095,400)],P,3.5)
+O.append(T(597,320,'USB',11,'end',700,P)); O.append(T(880,292,'USB',11,'middle',700,P))
 # ---- panel A
 esp=blk(40,400,130,330,'ESP32-C6','Super Mini',[],[('GPIO20',430),('5V',560),('GND',580),('GPIO3',610),('GPIO14',700)],'#16324a')
 rl=blk(250,410,90,75,'Relay','',[('S',430),('5V',450),('G',470)],[('NO',430),('COM',450),('NC',470)])
@@ -75,7 +76,7 @@ ln([(670,680),(730,680)],OR); res(730,770,680,'1 kΩ'); ln([(770,680),(800,680)]
 O.append(f'<polygon points="800,670 800,690 818,680" fill="#e63946"/><line x1="818" y1="670" x2="818" y2="690" stroke="#e63946" stroke-width="2.5"/>'+T(809,664,'LED',10,'middle',700,'#c1121f'))
 ln([(818,680),(840,680),(840,705),(700,705)],K); dot(700,705,K)
 for (a,c),yy in zip([('E+','red'),('E−','black'),('A−','white'),('A+','green')],(420,440,460,480)): ln([(840,yy),(890,yy)],WC[c])
-O.append(T(545,750,'Power: USB from the Pi',10,'start',500,'#5d6b77'))
+O.append(T(545,750,'Power: USB from the laptop',10,'start',500,'#5d6b77'))
 # ---- panel C
 un=blk(1030,400,130,330,'Arduino Uno','Station 2',[],[('D2',430),('D3',500),('GND',560),('D9',660)],'#16324a')
 h1=blk(1240,405,120,62,'HW-201 #1','A/B limit',[('OUT',430),('VCC',445),('GND',460)],[],'#e6f1fb')
@@ -88,12 +89,12 @@ for yy,c,xx in [(445,R,1190),(515,R,1190),(645,R,1190),(460,K,1205),(530,K,1205)
 ln([(1160,430),(1240,430)],G); ln([(1160,500),(1240,500)],G,2.4,'5 3'); ln([(1160,660),(1240,660)],OR)
 ln([(1160,560),(1205,560)],K); dot(1205,560,K)
 O.append(T(1320,735,'470 µF across + / −',9.5,'start',700,'#1d3557'))
-O.append(T(1035,750,'Uno: USB from the Pi',10,'start',500,'#5d6b77'))
+O.append(T(1035,750,'Uno: USB from the laptop',10,'start',500,'#5d6b77'))
 # ---- legend
 lg=[(R,'5 V'),(K,'ground'),(OR,'12 V pump / servo signal'),(B,'data'),(G,'sensor / serial'),(P,'USB'),('#0a9396','Wi-Fi')]
 x=40
 for c,t in lg:
     O.append(f'<line x1="{x}" y1="808" x2="{x+30}" y2="808" stroke="{c}" stroke-width="3"/>'+T(x+38,812,t,11,'start',600,'#1b2530')); x+=60+len(t)*6.5
-O.append(T(40,840,'A dot means wires join. Wires that cross without a dot are not connected. Never join the Uno 5V pin to the servo supply, and never power the GSM from the Pi.',11,'start',600,'#c1121f'))
-svg=svgwrap(1500,860,'Combined circuit of the whole MineLoop bench: Raspberry Pi hub with GSM and USB links; ESP32-C6 pump node with relay, e-stop, 12 V pump and level probe; Mega with HX711, load cell, button and LED; Uno with HW-201 IR sensors, servo and 5 V power board',''.join(O))
+O.append(T(40,840,'A dot means wires join. Wires that cross without a dot are not connected. Never join the Uno 5V pin to the servo supply, and never power the GSM from the laptop or the adapter.',11,'start',600,'#c1121f'))
+svg=svgwrap(1500,860,'Combined circuit of the whole MineLoop bench: laptop hub with USB links to the Mega, the Uno and a USB-serial adapter for the GSM module; ESP32-C6 pump node with relay, e-stop, 12 V pump and level probe; Mega with HX711, load cell, button and LED; Uno with HW-201 IR sensors, servo and 5 V power board',''.join(O))
 open('allsys.svg','w').write(svg)

@@ -7,11 +7,11 @@ name = "mineloop-hub-agent"
 version = "1.0.0"
 description = "MineLoop site hub agent: event outbox to the CRM, SMS jobs to the GSM modem (crm/iot)"
 requires-python = ">=3.9"
-# Standard library only, so it runs on a stock Raspberry Pi OS image.
+# Standard library only, so it runs on any laptop with Python.
 dependencies = []
 
 [project.optional-dependencies]
-sms = ["pyserial>=3.5"]          # only for live SMS (Raspberry Pi OS: sudo apt install python3-serial)
+sms = ["pyserial>=3.5"]          # only for live SMS (py -m pip install pyserial)
 test = ["pytest>=7"]
 e2e = ["flask>=2", "uvicorn>=0.30"]  # plus: pip install -e ../backend[dev]
 

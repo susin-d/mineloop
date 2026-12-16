@@ -1,4 +1,4 @@
-"""Feeds today's hub (code/bench/pi_hub/mineloop_hub.py, step 1) into the outbox.
+"""Feeds today's hub (code/bench/hub/mineloop_hub.py, step 1) into the outbox.
 
 Hub step 1 keeps its own CSV logs and does not know about the CRM. This adapter
 reads only what the hub already writes, so the hub's safety logic is untouched and
@@ -40,7 +40,7 @@ def fetch_hub_state(hub_url: str, timeout_s: float = 2.0) -> Optional[Dict[str, 
 
 
 def _local_iso(date: str, clock_time: str) -> str:
-    # The hub writes the Pi's local wall-clock time without an offset.
+    # The hub writes the laptop's local wall-clock time without an offset.
     dt = datetime.strptime(f"{date} {clock_time}", "%Y-%m-%d %H:%M:%S")
     return dt.astimezone().isoformat(timespec="seconds")
 

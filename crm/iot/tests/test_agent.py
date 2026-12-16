@@ -10,7 +10,6 @@ from typing import Any, Dict, List
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-
 from hub_agent.agent import Agent
 from hub_agent.config import CONFIG_DIR, AgentConfig, SiteDevices
 from hub_agent.crm_client import CrmClient, Offline, Refused
@@ -116,7 +115,7 @@ def test_push_sends_everything_in_order_and_marks_it(cfg: AgentConfig, crm: Fake
     assert res["acked_seq"] == 250 and a.outbox.stats()["pending"] == 0
     assert sorted(crm.events) == list(range(1, 251))
     env = crm.events[1]
-    assert env["site_id"] == "TN01" and env["hub_id"] == "pi3-bench"
+    assert env["site_id"] == "TN01" and env["hub_id"] == "laptop-bench"
     assert len(crm.requests) == 3  # chunks of 100
 
 

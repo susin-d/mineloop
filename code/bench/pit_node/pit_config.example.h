@@ -2,11 +2,11 @@
 // pit_config.h is gitignored: Wi-Fi passwords never go in the repository (AGENTS.md).
 
 // Leave HUB_HOST as "" for TEST mode (run / stop from the Serial Monitor).
-// Set it to the Pi's address (for example "192.168.x.x") for HUB mode.
+// Set it to the hub laptop's address (the hub prints it at start) (for example "192.168.x.x") for HUB mode.
 #define HUB_HOST       ""
 #define HUB_PORT       5000
 
-// The hotspot that the Pi and this NodeMCU both join (HUB mode only - ignored in TEST mode).
+// The hotspot that the hub laptop and this NodeMCU both join (HUB mode only - ignored in TEST mode).
 #define WIFI_SSID      "your-hotspot-name"
 #define WIFI_PASSWORD  "your-hotspot-password"
 

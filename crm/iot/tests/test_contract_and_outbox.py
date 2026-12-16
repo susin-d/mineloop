@@ -4,7 +4,6 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-
 from hub_agent import contract
 from hub_agent.config import AgentConfig, SiteDevices
 from hub_agent.outbox import ContractError, NewEvent, Outbox
@@ -81,7 +80,7 @@ def test_set_acked_moves_both_ways(outbox: Outbox) -> None:
 
 def test_envelope_takes_names_at_send_time(outbox: Outbox) -> None:
     outbox.append("batch.started", {"operator": "op"}, B)
-    env = outbox.unsent()[0].envelope(outbox.stream_id, "TN01", "pi3-bench")
+    env = outbox.unsent()[0].envelope(outbox.stream_id, "TN01", "laptop-bench")
     assert set(env) == set(contract.contract()["properties"])
     assert env["site_id"] == "TN01" and env["clock_synced"] is True
     assert env["time"][-6] in "+-"  # offset present
@@ -111,7 +110,7 @@ def test_sms_ledger_has_no_phone_numbers(outbox: Outbox, tmp_path: Path) -> None
 def test_config_problems_catch_common_mistakes(tmp_path: Path) -> None:
     cfg = AgentConfig.load(tmp_path / "x.env", environ={
         "MINELOOP_CRM_URL": "http://crm.example.org", "MINELOOP_EDGE_DEVICE_KEY": "abc",
-        "MINELOOP_SITE_ID": "Quarry Alpha", "MINELOOP_HUB_ID": "pi 3"})
+        "MINELOOP_SITE_ID": "Quarry Alpha", "MINELOOP_HUB_ID": "laptop 1"})
     text = " ".join(cfg.problems())
     for needle in ("https://", "ml_edge_", "MINELOOP_SITE_ID", "MINELOOP_HUB_ID"):
         assert needle in text
@@ -119,7 +118,7 @@ def test_config_problems_catch_common_mistakes(tmp_path: Path) -> None:
 
 def test_env_file_parsing(tmp_path: Path) -> None:
     f = tmp_path / "hub.env"
-    f.write_text("# c\nMINELOOP_SITE_ID='TN01'\nMINELOOP_HUB_ID=pi3-bench\nMINELOOP_SMS_LIVE=yes\n")
+    f.write_text("# c\nMINELOOP_SITE_ID='TN01'\nMINELOOP_HUB_ID=laptop-bench\nMINELOOP_SMS_LIVE=yes\n")
     cfg = AgentConfig.load(f, environ={"MINELOOP_HUB_ID": "override"})
     assert cfg.site_id == "TN01" and cfg.hub_id == "override" and cfg.sms_live is True
 

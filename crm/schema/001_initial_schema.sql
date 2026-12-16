@@ -287,7 +287,7 @@ CREATE TABLE order_blocks (
 CREATE INDEX idx_order_blocks_order ON order_blocks (order_id);
 
 -- -----------------------------------------------------------------------------
--- 6. Centralized Notification Config & Raspberry Pi SMS Outbox
+-- 6. Centralized Notification Config & Hub SMS Outbox
 -- -----------------------------------------------------------------------------
 
 CREATE TABLE site_notification_configs (

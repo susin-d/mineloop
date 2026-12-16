@@ -1,5 +1,6 @@
 #!/bin/bash
-# Makes the MineLoop hub start by itself every time the Pi boots.
+# Linux laptop only: makes the MineLoop hub start by itself at every boot.
+# (Windows: use start_hub.bat; see code/bench/README.md.)
 # Run once, from the folder that holds mineloop_hub.py:   bash install_autostart.sh
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"

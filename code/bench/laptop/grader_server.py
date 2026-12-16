@@ -3,16 +3,16 @@
 MineLoop - manual water grading from a web page (Station 2, manual mode).
 
 The operator reads the lab nephelometer, types the NTU on the page, and the
-Uno swings the outlet tube to jar A, B or C. Superseded by code/bench/pi_hub/mineloop_hub.py;
-kept for laptop-only use. Grade limits come from grade_limits.json (not in the repo).
+Uno swings the outlet tube to jar A, B or C. Superseded by code/bench/hub/mineloop_hub.py;
+kept as a simpler fallback. Grade limits come from grade_limits.json (not in the repo).
 Every entry is logged to grading_log.csv with the time.
 
-Run on the Raspberry Pi (Uno on a USB port) or on a laptop (Uno on USB):
+Run on the laptop (Uno on USB):
     pip install flask pyserial
     python3 grader_server.py                 # finds the Uno by itself
     python3 grader_server.py --port COM5     # Windows, if auto-find fails
     python3 grader_server.py --port none     # practice run with no Uno
-Then open  http://<pi-ip>:5000  (or http://localhost:5000 on the laptop).
+Then open  http://localhost:5000.
 """
 import argparse
 import csv

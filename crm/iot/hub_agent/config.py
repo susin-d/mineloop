@@ -21,6 +21,8 @@ REPO_ROOT = IOT_DIR.parents[1]
 CONFIG_DIR = IOT_DIR / "config"
 DEFAULT_ENV_FILE = CONFIG_DIR / "hub.env"
 DEFAULT_DEVICES_FILE = CONFIG_DIR / "site_devices.json"
+# The GSM modem hangs off a USB-serial adapter; set the real port in hub.env.
+DEFAULT_SMS_PORT = "COM12" if os.name == "nt" else "/dev/ttyUSB0"
 
 SITE_RE = re.compile(r"^[A-Z0-9]{2,12}$")
 HUB_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$")
@@ -36,7 +38,7 @@ def read_env_file(path: Path) -> Dict[str, str]:
     values: Dict[str, str] = {}
     if not path.exists():
         return values
-    for raw in path.read_text(encoding="utf-8").splitlines():
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -66,13 +68,13 @@ class AgentConfig:
     mode: str = "bench"
     outbox_db: Path = IOT_DIR / "data" / "outbox.db"
     hub_url: str = "http://127.0.0.1:5000"
-    hub_log_dir: Path = REPO_ROOT / "code" / "bench" / "pi_hub"
+    hub_log_dir: Path = REPO_ROOT / "code" / "bench" / "hub"
     devices_file: Path = DEFAULT_DEVICES_FILE
     push_interval_s: float = 10.0
     sms_poll_s: float = 60.0
     status_interval_s: float = 300.0
     sms_live: bool = False
-    sms_port: str = "/dev/serial0"
+    sms_port: str = DEFAULT_SMS_PORT
     sms_baud: int = 9600
     sms_timeout_s: float = 60.0
     allow_http: bool = False
@@ -99,13 +101,13 @@ class AgentConfig:
             mode=get("MINELOOP_MODE", "bench") or "bench",
             outbox_db=_resolve(get("MINELOOP_OUTBOX_DB", str(IOT_DIR / "data" / "outbox.db"))),
             hub_url=(get("MINELOOP_HUB_URL", "http://127.0.0.1:5000") or "").rstrip("/"),
-            hub_log_dir=_resolve(get("MINELOOP_HUB_LOG_DIR", "code/bench/pi_hub")),
+            hub_log_dir=_resolve(get("MINELOOP_HUB_LOG_DIR", "code/bench/hub")),
             devices_file=_resolve(get("MINELOOP_DEVICES_FILE", str(DEFAULT_DEVICES_FILE))),
             push_interval_s=float(get("MINELOOP_PUSH_INTERVAL_S", "10")),
             sms_poll_s=float(get("MINELOOP_SMS_POLL_S", "60")),
             status_interval_s=float(get("MINELOOP_STATUS_INTERVAL_S", "300")),
             sms_live=_bool(get("MINELOOP_SMS_LIVE", "false") or "false"),
-            sms_port=get("MINELOOP_SMS_PORT", "/dev/serial0") or "/dev/serial0",
+            sms_port=get("MINELOOP_SMS_PORT", DEFAULT_SMS_PORT) or DEFAULT_SMS_PORT,
             sms_baud=int(get("MINELOOP_SMS_BAUD", "9600")),
             sms_timeout_s=float(get("MINELOOP_SMS_TIMEOUT_S", "60")),
             allow_http=_bool(get("MINELOOP_ALLOW_HTTP", "false") or "false"),
@@ -182,7 +184,7 @@ class SiteDevices:
                 path = example
             else:
                 raise ConfigError(f"Device map not found: {path}")
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
         nodes = [NodeSpec(**{k: v for k, v in n.items() if k in NodeSpec.__dataclass_fields__})
                  for n in raw.get("nodes", [])]
         return cls(site_id=raw.get("site_id", ""), hub_id=raw.get("hub_id", ""),
