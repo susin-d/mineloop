@@ -40,6 +40,7 @@
   --ml-nav-h: 72px;
   --font-sans: "Poppins";
   --font-mono: "IBM Plex Mono";
+  --font-serif: "Instrument Serif", Georgia, serif;
 }
 
 * {
