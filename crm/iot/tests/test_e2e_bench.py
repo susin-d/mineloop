@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -17,6 +18,7 @@ import sys
 import threading
 import time
 import urllib.request
+from http.cookiejar import CookieJar
 from pathlib import Path
 
 import pytest
@@ -56,10 +58,10 @@ def _call(method: str, url: str, body=None, headers=None):
 
 
 @pytest.fixture
-def crm(tmp_path: Path):
+def crm(tmp_path: Path, monkeypatch):
     db = tmp_path / "crm.db"
-    os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{db}"
-    os.environ["CRM_AUTH_MODE"] = "dev"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{db}")
+    monkeypatch.setenv("CRM_AUTH_MODE", "dev")
     sys.path.insert(0, str(BACKEND))
     try:
         from app.core.config import get_settings
@@ -88,7 +90,20 @@ def crm(tmp_path: Path):
 
     asyncio.run(setup())
     port = _free_port()
-    server = uvicorn.Server(uvicorn.Config(create_app(), host="127.0.0.1", port=port,
+    from app.core.database import get_db
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+    from sqlalchemy.pool import NullPool
+
+    engine = create_async_engine(os.environ["DATABASE_URL"], poolclass=NullPool)
+    factory = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+
+    async def test_db():
+        async with factory() as session:
+            yield session
+
+    app = create_app()
+    app.dependency_overrides[get_db] = test_db
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port,
                                            log_level="warning"))
     t = threading.Thread(target=server.run, daemon=True)
     t.start()
@@ -97,6 +112,8 @@ def crm(tmp_path: Path):
     yield url
     server.should_exit = True
     t.join(timeout=5)
+    asyncio.run(engine.dispose())
+    get_settings.cache_clear()
 
 
 @pytest.fixture
@@ -104,24 +121,35 @@ def hub(tmp_path: Path):
     """Hub step 1 copied to a temp folder (its CSV logs land there, not in the repo)."""
     hub_dir = tmp_path / "hub"
     hub_dir.mkdir()
-    shutil.copy(REPO / "code" / "bench" / "hub" / "mineloop_hub.py", hub_dir)
+    for file in (REPO / "code" / "bench" / "hub").glob("*.py"):
+        shutil.copy(file, hub_dir)
+    password = secrets.token_hex(16)
     port = _free_port()
     # Synthetic test-only limits (NOT bench values; real limits stay in local config, D-25).
-    env = {**os.environ, "MINELOOP_GRADE_A_BELOW": "1", "MINELOOP_GRADE_B_UP_TO": "2"}
+    env = {**os.environ, "MINELOOP_OPERATOR_PASSWORD": password, "HUB_LAN": "",
+           "MINELOOP_GRADE_A_BELOW": "1", "MINELOOP_GRADE_B_UP_TO": "2"}
     proc = subprocess.Popen([sys.executable, str(hub_dir / "mineloop_hub.py"), "--port", "none",
                              "--web-port", str(port)], env=env, cwd=hub_dir,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     try:
         _wait(url + "/state")
-        yield url, hub_dir
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+
+        def post(path, payload):
+            with opener.open(urllib.request.Request(url + path, json.dumps(payload).encode(),
+                             headers={"Content-Type": "application/json", "X-Control": "local"})) as r:
+                assert json.load(r)["ok"]
+
+        post("/login", {"password": password})
+        yield url, hub_dir / "practice", post
     finally:
         proc.terminate()
         proc.wait(timeout=5)
 
 
 def test_bench_grading_reaches_the_crm(crm: str, hub, tmp_path: Path) -> None:
-    hub_url, hub_dir = hub
+    hub_url, hub_dir, post = hub
     admin = {"X-Dev-User-Email": "admin@mineloop.example"}
     site = _call("GET", crm + "/api/v1/sites", headers=admin)[0]
     key = _call("POST", f"{crm}/api/v1/sites/{site['id']}/edge-devices",
@@ -132,7 +160,7 @@ def test_bench_grading_reaches_the_crm(crm: str, hub, tmp_path: Path) -> None:
     # Spaced like real entries: hub step 1 matches each OUTLET reply only against the
     # newest unconfirmed row, so entries within the same instant stay unconfirmed.
     for ntu in ("0.5", "1.5", "x"):
-        _call("POST", hub_url + "/grade", {"ntu": ntu, "batch": batch})
+        post("/grade", {"ntu": ntu, "batch": batch})
         time.sleep(0.6)
 
     sys.path.insert(0, str(IOT))
@@ -155,6 +183,8 @@ def test_bench_grading_reaches_the_crm(crm: str, hub, tmp_path: Path) -> None:
     # What the CRM now shows.
     hubs = _call("GET", f"{crm}/api/v1/sites/{site['id']}/iot/hubs", headers=admin)
     assert hubs[0]["online"] and hubs[0]["status"]["nodes"]
+    assert hubs[0]["status"]["practice"]
+    assert "Feed pump" in {c["name"] for c in hubs[0]["status"]["components"]}
     graded = _call("GET", f"{crm}/api/v1/sites/{site['id']}/iot/events?type=water.graded",
                    headers=admin)
     grades = sorted(e["data"]["grade"] for e in graded)

@@ -3,8 +3,9 @@
 
 // Leave HUB_HOST as "" for TEST mode (run / stop from the Serial Monitor).
 // Set it to the hub laptop's address (the hub prints it at start) (for example "192.168.x.x") for HUB mode.
+#define PIT_KEY "" // shared random hex string, at least 32 characters
 #define HUB_HOST       ""
-#define HUB_PORT       5000
+#define HUB_PORT       5001
 
 // The hotspot that the hub laptop and this NodeMCU both join (HUB mode only - ignored in TEST mode).
 #define WIFI_SSID      "your-hotspot-name"

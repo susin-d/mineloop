@@ -7,7 +7,7 @@
 //   Pump power: supply + -> e-stop (normally closed) -> relay COM; relay NO -> pump +; pump - -> supply -
 //
 // Two modes, chosen in pit_config.h (copy pit_config.example.h; it is gitignored):
-//   HUB mode  (HUB_HOST set): every second the node asks the hub GET /node/pit
+//   HUB mode  (HUB_HOST set): every second the node asks the hub signed POST /node/pit
 //             and runs the pump only while the hub says "run". No good answer for
 //             NODE_WATCHDOG_MS -> pump off (D-15, D-28).
 //   TEST mode (HUB_HOST ""):  type "run" or "stop" in the Serial Monitor (115200 baud).
@@ -18,6 +18,10 @@
 #include <ESP8266WiFi.h>
 #include <ESP8266HTTPClient.h>
 #include "pit_config.h"
+#ifndef PIT_KEY
+#define PIT_KEY ""
+#endif
+#include <MineLoopPit.h>
 
 #ifndef RELAY_ACTIVE_LOW
 #define RELAY_ACTIVE_LOW 1
@@ -36,7 +40,6 @@ const unsigned long LEVEL_CONFIRM_MS = 1000;
 
 bool pumpOn = false;
 bool levelFull = false;
-bool hubOk = false;
 unsigned long levelChangeMs = 0;
 bool levelRawLast = false;
 unsigned long lastGoodHubMs = 0;
@@ -71,23 +74,10 @@ void readLevel() {
 }
 
 void pollHub() {
-  if (WiFi.status() != WL_CONNECTED) { hubOk = false; return; }
-  WiFiClient client;
-  HTTPClient http;
-  String url = String("http://") + HUB_HOST + ":" + HUB_PORT + "/node/pit?level=" +
-               (levelFull ? "full" : "ok") + "&pump=" + (pumpOn ? "on" : "off");
-  http.setTimeout(800);
-  if (!http.begin(client, url)) { hubOk = false; return; }
-  int code = http.GET();
-  if (code == 200) {
-    String body = http.getString();
-    hubOk = true;
-    lastGoodHubMs = millis();
-    setPump(body.indexOf("\"run\"") >= 0);
-  } else {
-    hubOk = false;
-  }
-  http.end();
+  bool allow=permitPump(levelFull,pumpOn,false,"NodeMCU");
+  if(allow) lastGoodHubMs=millis();
+  setPump(allow && digitalRead(PIN_LEVEL)!=LOW);
+
 }
 
 void serialCommands() {
@@ -137,7 +127,7 @@ void loop() {
 
   if (hubMode) {
     if (now - lastPollMs >= 1000) { lastPollMs = now; pollHub(); }
-    if (now - lastGoodHubMs > NODE_WATCHDOG_MS && pumpOn) {
+    if (millis() - lastGoodHubMs > NODE_WATCHDOG_MS && pumpOn) {
       setPump(false);
       Serial.println("HUB silent -> pump off");
     }

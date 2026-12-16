@@ -51,7 +51,11 @@ void loop() {
       moveTo(c);
     } else if (c == 'H') {
       lastMessageMs = millis();
-      if (!linkOk) Serial.println("LINK OK");
+      static unsigned long sequence = 0;
+      Serial.print("LINK ");
+      Serial.print(++sequence);
+      Serial.print(" ");
+      Serial.println(currentJar);
       linkOk = true;
     }
   }
