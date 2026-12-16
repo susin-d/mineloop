@@ -4,6 +4,10 @@
 
 ---
 
+## Diagrams without the Raspberry Pi (2026-12-16)
+
+All diagrams now show the laptop as the bench hub, or a generic "site hub" in the architecture flowcharts ([D-53](DECISIONS.md)). The drawings are not yet checked on hardware. Next: confirm that the laptop replaces the Pi. If it does, update the wiring tables, setup steps, hub program notes and CRM text, which still describe a Raspberry Pi.
+
 ## CRM navigation and login (2026-12-15)
 
 The workspace uses a sidebar on tablets and desktops and bottom navigation on phones. Login pairs a brand panel with the sign-in form. Public signup links are removed. Direct registration remains available at /signup. Check role-specific redirects with a test account before deployment.

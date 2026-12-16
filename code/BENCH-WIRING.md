@@ -3,6 +3,8 @@
 [← Code README](README.md) · [Handoff](../docs/HANDOFF.md) · [Decision Log](../docs/DECISIONS.md)
 
 
+> **Hub (2026-12-16):** the diagrams show the laptop as the hub, with a USB-serial adapter for the GSM modem ([D-53](../docs/DECISIONS.md)). The tables below still describe the Raspberry Pi hub until the team confirms the change.
+>
 > **Build sheets (2026-12-14):** breadboard sheets with plug lists for every board, the whole bench with its water path, and one combined circuit are in [`diagrams/bench/`](diagrams/bench/README.md). They add the ESP32-C6 pit node, the S/5V/G relay, the HW-201 IR sensor at Station 2, a single load cell and the one-way valve. Drawings only, not yet checked on the parts.
 ---
 

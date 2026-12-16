@@ -50,7 +50,7 @@ flowchart LR
             ST1["Station 1 node<br/>load cells, button, e-stop sense"]
             ST2["Station 2 node<br/>turbidity, outlet servo"]
         end
-        HUB["Site hub (Raspberry Pi)<br/>batch logic · water accounting<br/>dashboard · local log · outbox"]
+        HUB["Site hub<br/>batch logic · water accounting<br/>dashboard · local log · outbox"]
         GSM["GSM modem"]
         OP["Operator<br/>(laptop / phone)"]
     end
@@ -118,21 +118,19 @@ The bench uses boards already in hand ([D-12](DECISIONS.md)); the field version 
 
 ```mermaid
 flowchart TB
-    LAPTOP["Operator laptop / phone<br/>browser"]
-    PI["Raspberry Pi 3 hub"]
+    HUB["Laptop<br/>hub program + dashboard"]
     UNO["Arduino Uno<br/>Station 2"]
     MEGA["Arduino Mega<br/>Station 1"]
     NODE["NodeMCU<br/>pit node"]
     MODEM["Neoway M590E<br/>GSM modem"]
     CRM["MineLoop CRM"]
 
-    LAPTOP <-->|"HTTP :5000 on the hotspot"| PI
-    PI <-->|"USB serial 9600: grade commands, heartbeat"| UNO
-    PI <-->|"USB serial: weight, button, e-stop, heartbeat (planned)"| MEGA
-    NODE <-->|"HTTP poll every second over Wi-Fi"| PI
-    PI -->|"UART AT commands"| MODEM
-    PI -->|"HTTPS event push (hub agent, crm/iot)"| CRM
-    CRM -->|"SMS job list, fetched by the hub agent"| PI
+    HUB <-->|"USB serial 9600: grade commands, heartbeat"| UNO
+    HUB <-->|"USB serial: weight, button, e-stop, heartbeat (planned)"| MEGA
+    NODE <-->|"HTTP poll every second over Wi-Fi"| HUB
+    HUB -->|"AT commands through a USB-serial adapter"| MODEM
+    HUB -->|"HTTPS event push (hub agent, crm/iot)"| CRM
+    CRM -->|"SMS job list, fetched by the hub agent"| HUB
 ```
 
 Wiring and power for each board: [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md). Power rules in short: the Pi has its own supply; the Arduinos take power and data over USB from the Pi; the servo has its own 5 V supply with a common ground; the pump and the GSM modem run from 12 V; the e-stop sits in the pump's 12 V line.

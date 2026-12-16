@@ -78,7 +78,7 @@ def svgwrap(w,h,label,body):
 # ---------------- Station 2: Uno + servo + HW-201 IR sensor
 def uno():
     b=BB(150,200); o=[b.svg()]
-    m,pu=module(40,24,230,108,'Arduino Uno','Station 2 · USB to Pi',[('D2',30),('D3',80),('GND',140),('D9',200)]); o.append(m)
+    m,pu=module(40,24,230,108,'Arduino Uno','Station 2 · USB to laptop',[('D2',30),('D3',80),('GND',140),('D9',200)]); o.append(m)
     m,ps=module(540,24,190,108,'SG90 servo','plug jumpers into its socket',[('SIG',40),('+5V',95),('GND',150)],'#eef2f5','#1b2530','#5d6b77'); o.append(m)
     m,pi=module(240,560,200,90,'HW-201 IR sensor #1','LEDs face each other across cup',[('OUT',30),('GND',90),('VCC',160)],'#e6f1fb','#0c447c','#185fa5',top=True); o.append(m)
     o.append(f'<rect x="470" y="560" width="200" height="90" rx="8" fill="none" stroke="#378ADD" stroke-dasharray="5 4"/>'+T(570,592,'Sensor #2 (when you have it)',11,'middle',700,'#185fa5')+T(570,610,'same wiring, OUT → Uno D3',10.5,'middle',500,'#185fa5')+T(570,626,'VCC/GND to the bottom rails',10.5,'middle',500,'#185fa5'))
@@ -104,7 +104,7 @@ uno_list=[('1','Uno D9 → servo orange (signal), one jumper straight across'),(
 # ---------------- Station 1: Mega + HX711 + 1 load cell
 def mega():
     b=BB(120,240); o=[b.svg()]
-    m,pm=module(40,24,420,110,'Arduino Mega 2560','Station 1 · USB to Pi',[('5V',40),('GND',90),('D2',150),('D3',200),('D4',255),('D5',310),('D8',370)]); o.append(m)
+    m,pm=module(40,24,420,110,'Arduino Mega 2560','Station 1 · USB to laptop',[('5V',40),('GND',90),('D2',150),('D3',200),('D4',255),('D5',310),('D8',370)]); o.append(m)
     hx=[('GND',5),('DT',6),('SCK',7),('VCC',8)]
     x1=b.hole(4,'f')[0]-6; x2=b.hole(9,'f')[0]+6; y1=b.hole(4,'f')[1]-6; y2=b.hole(4,'j')[1]+8
     o.append(f'<rect x="{x1}" y="{y1}" width="{x2-x1}" height="{y2-y1}" rx="4" fill="#2a7a3b"/>')
@@ -199,14 +199,14 @@ def esp():
     return svgwrap(780,790,'ESP32-C6 Super Mini pump node breadboard: board above, relay and level probe below, GPIO20 to relay S, GPIO14 to the level probe, GPIO3 to a STOP button; 12 V pump circuit kept off the breadboard',''.join(o))
 esp_list=[('1','Super Mini 5V (from its USB-C) → top + rail, column 2'),('2','Super Mini GND → top − rail, column 3'),('3','Super Mini GPIO20 → hole 11a (switches the relay)'),('4','Super Mini GPIO14 → hole 21a (reads the level probe)'),('10','Super Mini GPIO3 → hole 26a (STOP button)'),('—','STOP tactile switch across the centre gap: legs at 26e, 28e, 26f, 28f; jumper 28a → top − rail'),('—','Green jumpers across the centre gap: 11e → 11f and 21e → 21f'),('—','Rail bridges on the right: top + → bottom + (col 29), top − → bottom − (col 28)'),('5','Relay 5V → bottom + rail, column 7'),('6','Relay G → bottom − rail, column 9'),('7','Relay S → hole 11j (joins GPIO20)'),('8','Probe screw 1 → hole 21j (joins GPIO14)'),('9','Probe screw 2 → bottom − rail, column 25'),('—','12 V side, off the board: 12 V + → relay COM; relay NO → pump +; pump − → 12 V −. Leave NC empty.'),('—','STOP works through the program. If the board ever hangs, pull the 12 V plug. A 3 A+ rocker switch in the 12 V + wire can be added later as a hardware stop.')]
 
-# ---------------- Pi + GSM
-def pi():
+# ---------------- Laptop hub + GSM (through a USB-serial adapter)
+def hub():
     b=BB(110,170); o=[b.svg()]
-    m,pg=module(30,20,280,110,'Raspberry Pi 3 · GPIO','female jumpers on the header',[('Pin 6 GND',50),('Pin 8 TXD',140),('Pin 10 RXD',230)]); o.append(m)
+    m,pg=module(30,20,280,110,'USB-serial adapter','plugged into the laptop · 3.3 V logic',[('GND',50),('TXD',140),('RXD',230)]); o.append(m)
     m,pm=module(380,520,240,90,'GSM module (M590E)','own 12 V DC jack · 2G SIM',[('RX',40),('TX',110),('GND',180)],'#eef2f5','#1b2530','#5d6b77',top=True); o.append(m)
-    o.append(wire(pg['Pin 6 GND'],b.hole(3,'-T'),'black',164,1))
-    o.append(wire(pg['Pin 8 TXD'],b.hole(8,'a'),'blue',152,2))
-    o.append(wire(pg['Pin 10 RXD'],b.hole(17,'a'),'green',140,3))
+    o.append(wire(pg['GND'],b.hole(3,'-T'),'black',164,1))
+    o.append(wire(pg['TXD'],b.hole(8,'a'),'blue',152,2))
+    o.append(wire(pg['RXD'],b.hole(17,'a'),'green',140,3))
     o.append(gapj(b,8)); o.append(gapj(b,13))
     o.append(wire(pm['TX'],b.hole(13,'j'),'green',466,4))
     o.append(wire(pm['RX'],b.hole(8,'j'),'blue',478,5))
@@ -216,11 +216,11 @@ def pi():
     o.append(resistor(b.hole(17,'d'),b.hole(21,'d'),''))
     o.append(resistor(b.hole(21,'b'),b.hole(23,'-T'),''))
     y=650
-    o.append(T(40,y,'Pi USB 1 → Arduino Mega, USB 2 → Arduino Uno. Pi power: its own 5 V 3 A adapter.',12,'start',600,'#1b2530'))
-    o.append(T(40,y+20,'GSM power: 12 V from its DC jack, never from the Pi.',12,'start',600,'#c1121f'))
+    o.append(T(40,y,'Laptop USB 1 → Arduino Mega, USB 2 → Arduino Uno, USB 3 → this adapter.',12,'start',600,'#1b2530'))
+    o.append(T(40,y+20,'GSM power: 12 V from its DC jack, never from the laptop or the adapter.',12,'start',600,'#c1121f'))
     o.append(T(40,y+60,'R2 = two 1 kΩ in series: 17d → 21d, then 21b → top − rail.',12,'start',600,'#5a4a20'));o.append(T(40,y+40,'If GSM TX measures 3.3 V or less, leave out R1 and R2 and jumper column 13 to column 17.',12,'start',600,'#c1121f'))
-    return svgwrap(780,730,'Raspberry Pi and GSM breadboard: shared ground, Pi TXD to GSM RX, GSM TX through a 1k/2k divider to Pi RXD',''.join(o))
-pi_list=[('1','Pi pin 6 (GND) → top − rail, column 3'),('2','Pi pin 8 (TXD) → hole 8a'),('3','Pi pin 10 (RXD) → hole 17a'),('—','Green jumpers across the centre gap: 8e → 8f and 13e → 13f'),('4','GSM TX → hole 13j'),('5','GSM RX → hole 8j (joins Pi TXD)'),('6','GSM GND → bottom − rail, column 27; bridge top − to bottom − at column 28'),('—','R1 1 kΩ from 13c to 17c'),('—','R2 = two 1 kΩ in series: 17d → 21d, then 21b → top − rail'),('—','Skip R1 and R2 if GSM TX is 3.3 V or less: jumper column 13 to column 17'),('—','USB 1 → Mega, USB 2 → Uno; Pi on its own 5 V 3 A adapter')]
+    return svgwrap(780,730,'USB-serial adapter and GSM breadboard: shared ground, adapter TXD to GSM RX, GSM TX through a 1k/2k divider to adapter RXD',''.join(o))
+hub_list=[('—','If the adapter has a 3.3 V / 5 V logic switch or jumper, set it to 3.3 V. Leave its power pin unconnected.'),('1','Adapter GND → top − rail, column 3'),('2','Adapter TXD → hole 8a'),('3','Adapter RXD → hole 17a'),('—','Green jumpers across the centre gap: 8e → 8f and 13e → 13f'),('4','GSM TX → hole 13j'),('5','GSM RX → hole 8j (joins adapter TXD)'),('6','GSM GND → bottom − rail, column 27; bridge top − to bottom − at column 28'),('—','R1 1 kΩ from 13c to 17c'),('—','R2 = two 1 kΩ in series: 17d → 21d, then 21b → top − rail'),('—','Skip R1 and R2 if GSM TX is 3.3 V or less: jumper column 13 to column 17'),('—','Laptop USB 1 → Mega, USB 2 → Uno, USB 3 → USB-serial adapter (use a USB hub if the laptop has only two ports)')]
 
 # ---------------- full system
 def full():
@@ -229,15 +229,13 @@ def full():
     def box(x,y,w,h,t,s,dark=True):
         f='#16324a' if dark else '#f2f6f9'; ink='#fff' if dark else '#1b2530'; si='#b8cad8' if dark else '#5d6b77'
         return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{f}" stroke="{"none" if dark else "#7b8b97"}"/>'+T(x+w/2,y+22,t,13,'middle',800,ink)+T(x+w/2,y+40,s,10.5,'middle',500,si)
-    o.append(box(60,40,170,56,'Laptop','dashboard in browser',False))
-    o.append(box(510,30,200,70,'Raspberry Pi 3 · hub','batch · log · dashboard'))
+    o.append(box(510,30,200,70,'Laptop · hub','hub program · log · dashboard'))
     o.append(box(960,40,180,56,'GSM module','SMS alerts · 12 V',False))
-    o.append(f'<line x1="230" y1="68" x2="510" y2="68" stroke="#0a9396" stroke-width="2.4" stroke-dasharray="7 5"/>'+T(370,60,'Wi-Fi (phone hotspot)',11,'middle',700,'#0a9396'))
-    o.append(f'<line x1="710" y1="68" x2="960" y2="68" stroke="#1d6fd8" stroke-width="2.4"/>'+T(835,60,'UART · pins 8, 10, 6',11,'middle',700,'#1d6fd8'))
+    o.append(f'<line x1="710" y1="68" x2="960" y2="68" stroke="#1d6fd8" stroke-width="2.4"/>'+T(835,60,'USB-serial adapter',11,'middle',700,'#1d6fd8'))
     o.append(box(200,170,190,56,'ESP32-C6 Super Mini','pump node'))
     o.append(box(505,170,190,56,'Arduino Mega','Station 1 · weight'))
     o.append(box(820,170,190,56,'Arduino Uno','Station 2 · IR grading'))
-    o.append(f'<path d="M560 100 L560 135 L295 135 L295 170" fill="none" stroke="#0a9396" stroke-width="2.4" stroke-dasharray="7 5"/>'+T(420,128,'Wi-Fi',11,'middle',700,'#0a9396'))
+    o.append(f'<path d="M560 100 L560 135 L295 135 L295 170" fill="none" stroke="#0a9396" stroke-width="2.4" stroke-dasharray="7 5"/>'+T(420,128,'Wi-Fi (phone hotspot)',11,'middle',700,'#0a9396'))
     o.append(f'<line x1="600" y1="100" x2="600" y2="170" stroke="#7b3fe4" stroke-width="3"/>'+T(608,145,'USB',11,'start',700,'#7b3fe4'))
     o.append(f'<path d="M660 100 L660 135 L915 135 L915 170" fill="none" stroke="#7b3fe4" stroke-width="3"/>'+T(790,128,'USB',11,'middle',700,'#7b3fe4'))
     # bench
@@ -290,12 +288,12 @@ def full():
     o.append(f'<rect x="40" y="330" width="130" height="44" rx="6" fill="#fff1f0" stroke="#c1121f"/>'+T(105,349,'12 V → relay → pump',11,'middle',800,'#c1121f')+T(105,364,'STOP button on ESP32',10,'middle',600,'#5d6b77'))
     o.append(f'<line x1="1035" y1="370" x2="1065" y2="370" stroke="#1d6fd8" stroke-width="2" stroke-dasharray="3 4"/>'+T(1072,374,'drives',11,'start',600,'#1b2530'))
     o.append(f'<line x1="1035" y1="390" x2="1065" y2="390" stroke="#2a9d8f" stroke-width="2" stroke-dasharray="3 4"/>'+T(1072,394,'measures',11,'start',600,'#1b2530'))
-    return svgwrap(W,760,'Full MineLoop bench: Pi hub with laptop, GSM, NodeMCU, Mega and Uno above; below, sludge bucket and pump feed the feed jar with level probe, which taps into the geotube bag on a gravel tray over one load cell; filtrate drips to a cup, then the servo outlet sends it to jar A, B or C',''.join(o))
+    return svgwrap(W,760,'Full MineLoop bench: laptop hub with GSM, NodeMCU, Mega and Uno above; below, sludge bucket and pump feed the feed jar with level probe, which taps into the geotube bag on a gravel tray over one load cell; filtrate drips to a cup, then the servo outlet sends it to jar A, B or C',''.join(o))
 
 def plist(items):
     return '<ol class="pl">'+''.join(f'<li><b>{esc(n)}</b><span>{esc(t)}</span></li>' for n,t in items)+'</ol>'
 sections=[
- ('pi','1 · Raspberry Pi hub + GSM',pi(),pi_list,'The Pi talks to the GSM module over its serial pins. The breadboard holds the shared ground and the resistor divider that protects the Pi.'),
+ ('hub','1 · Laptop hub + GSM',hub(),hub_list,'The laptop talks to the GSM module through a USB-serial adapter. The breadboard holds the shared ground and the resistor divider that protects the adapter’s RXD pin.'),
  ('node','2 · NodeMCU pump node',node(),node_list,'The breadboard only shares 5 V and ground. Keep all 12 V pump wiring on the relay’s screw terminals.'),
  ('esp','2b · ESP32-C6 Super Mini pump node (in place of the NodeMCU)',esp(),esp_list,'Same job as the NodeMCU sheet: switch the pump relay and read the level probe. Uses GPIO20 (relay), GPIO14 (level probe) and GPIO3 (STOP button); avoid GPIO 4, 5, 8, 9 and 15 (boot pins, and 8 and 15 drive the onboard LEDs) and GPIO 12 and 13 (USB).'),
  ('mega','3 · Station 1 · Arduino Mega + load cell',mega(),mega_list,'The HX711 sits on the board; the single load cell under the tray connects to its pads.'),

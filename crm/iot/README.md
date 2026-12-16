@@ -21,7 +21,7 @@ flowchart LR
     subgraph SITE["On site (works with no internet)"]
         NODES["Station boards<br/>Uno · NodeMCU · Mega"] <--> HUB["Hub program<br/>code/bench/pi_hub"]
         HUB -->|"CSV logs + GET /state<br/>(read only)"| AGENT["Hub agent<br/>crm/iot/hub_agent"]
-        AGENT --> OUTBOX[("outbox.db<br/>SQLite on SD card")]
+        AGENT --> OUTBOX[("outbox.db<br/>SQLite on the hub")]
         AGENT -->|"AT commands"| MODEM["GSM modem"]
     end
     OUTBOX -->|"HTTPS POST /edge/events<br/>when online"| API["CRM backend"]

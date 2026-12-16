@@ -48,10 +48,10 @@ flowchart TD
     S3_TEST -->|"Fail"| HOLD["Status: HELD — Blocked from Dispatch"]
 
     %% Control & Digital Layer
-    S4_PI["Stage 4: Raspberry Pi Main Hub + ESP32 Backup & IoT Nodes"] -.->|"Control & Telemetry"| S1_BAG
-    S4_PI -.->|"Grading & Fail-Safe"| S2_CELL
-    S4_PI -->|"Offline Alerts & Updates"| S4_SMS["GSM SMS Cellular Alerts"]
-    S4_PI -->|"Batch & Quality Data"| S4_CRM["Custom MineLoop CRM — QR Passports, SMS & WhatsApp"]
+    S4_HUB["Stage 4: Site Hub + ESP32 Backup & IoT Nodes"] -.->|"Control & Telemetry"| S1_BAG
+    S4_HUB -.->|"Grading & Fail-Safe"| S2_CELL
+    S4_HUB -->|"Offline Alerts & Updates"| S4_SMS["GSM SMS Cellular Alerts"]
+    S4_HUB -->|"Batch & Quality Data"| S4_CRM["Custom MineLoop CRM — QR Passports, SMS & WhatsApp"]
     S4_CRM -.->|"Release Gating"| REL
 ```
 
