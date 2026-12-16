@@ -4,6 +4,10 @@
 
 ---
 
+## Public landing page (2026-12-16)
+
+The CRM's public page (`/`) is redesigned in the team's chosen reference style ([D-59](DECISIONS.md)): sky hero, feature panel, block-product carousel, "Close the Loop" card, bento grid and footer. Illustrations are original SVG; replace them with real bench and yard photos when available (`crm/frontend/src/components/landing/Illustrations.tsx`). Preview figures are marked Sample. Keep the page free of method details until the patent position allows (D-23).
+
 ## Laptop Control Center (2026-12-16)
 
 [Practice instructions](../code/bench/README.md#practice) cover the pit, Mega and Uno. Component status flows to the CRM for monitoring only. Practice checks cover simulated faults, reset and a local CRM. The Mega reports raw counts. Physical interlocks, actual flow and position, calibration, live alerts and automated batches remain unverified. Commission each board under supervision before integrated hardware tests. The project owner confirmed patent filing and authorized public integration on 2026-12-16.
