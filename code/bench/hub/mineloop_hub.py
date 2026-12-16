@@ -19,6 +19,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from control import Center
+from usb_monitor import Monitor, UNO_IDS
 from firmware import Builds, TARGETS
 from flask import render_template
 from flask import Flask, abort, jsonify, request, send_file, session
@@ -78,7 +79,7 @@ def protect():
     if request.endpoint in ("page", "static", "login") or (loop and request.path in ("/state", "/api/signals")):
         return
     if center.disconnected:
-        if loop and request.endpoint in ("firmware", "package"):
+        if loop and request.endpoint in ("firmware", "package", "assign_usb"):
             return
         abort(403)
     if loop and center.practice and request.path != "/logout":
@@ -167,6 +168,20 @@ def logout():
     return jsonify(ok=True)
 
 
+@app.post("/api/usb")
+def assign_usb():
+    if not local() or not center.disconnected:
+        abort(403)
+    if not center.monitor.assign(request.json.get("port"), request.json.get("station")):
+        abort(400)
+    return jsonify(ok=True)
+
+
+def start_monitor(c, configured=None):
+    c.monitor = Monitor(c, lock, configured)
+    threading.Thread(target=c.monitor.run, daemon=True).start()
+
+
 @app.get("/state")
 def snapshot():
     with lock:
@@ -177,6 +192,8 @@ def snapshot():
             practice=c.practice,
             disconnected=c.disconnected,
             canControl=(local() and c.practice) or session.get("operator") in sessions,
+            ports=c.monitor.snapshot() if hasattr(c, "monitor") else [],
+            scanError=c.monitor.error if hasattr(c, "monitor") else "",
             components=inspect(c),
             fault=c.fault,
             ack=c.ack,
@@ -197,6 +214,7 @@ def snapshot():
             mega={"link": c.fresh("Mega"), "raw": c.raw if c.fresh("Mega") else None, "estop": c.estop if c.fresh("Mega") else None},
             pit={
                 "board": c.board,
+                "stop": c.stop if c.fresh("Pit") else None,
                 "link": c.fresh("Pit"),
                 "level": c.level if c.fresh("Pit") else None,
                 "pump": c.pump if c.fresh("Pit") else None,
@@ -364,24 +382,11 @@ def load_limits():
     return a, b
 
 
-UNO_IDS = {(0x2341, 0x0001), (0x2341, 0x0043), (0x2341, 0x0243), (0x2A03, 0x0043)}
-MEGA_IDS = {(0x2341, 0x0010), (0x2341, 0x0042), (0x2341, 0x0242), (0x2A03, 0x0010), (0x2A03, 0x0042)}
-
-
 def pick_uno(ports):
-    """The Uno's port name, or None if no candidate is connected.
-
-    The Mega and the GSM modem's USB-serial adapter share the laptop's USB ports with
-    the Uno, so the hub never guesses: if it cannot tell them apart it stops and asks."""
-    usb = [p for p in ports if p.vid is not None]      # skips built-in and Bluetooth ports
-    unos = [p for p in usb if (p.vid, p.pid) in UNO_IDS]
-    found = unos or [p for p in usb if (p.vid, p.pid) not in MEGA_IDS]
-    if len(found) > 1:
-        names = "\n".join(f"  {p.device}  {p.description}" for p in found)
-        raise SystemExit("More than one USB board could be the Uno:\n" + names +
-                         "\nUnplug the Uno to see which name disappears, plug it back in, "
-                         "then start the hub with --port <name>.")
-    return found[0].device if found else None
+    candidates = [p.device for p in ports if (p.vid, p.pid) in UNO_IDS]
+    if len(candidates) > 1:
+        raise SystemExit("Multiple Uno boards. Specify --port explicitly.")
+    return candidates[0] if candidates else None
 
 
 def find_port():
@@ -407,8 +412,9 @@ def main():
         lan = None
         center = Center(ROOT, False, (None, None), disconnected=True)
         server = make_server("127.0.0.1", args.web_port, app, threaded=True)
+        start_monitor(center)
         threading.Thread(target=watch, daemon=True).start()
-        print(f"Disconnected console http://127.0.0.1:{args.web_port}", flush=True)
+        print(f"USB monitor http://127.0.0.1:{args.web_port}", flush=True)
         server.serve_forever()
         return
     password = os.getenv("MINELOOP_OPERATOR_PASSWORD", "").encode()
@@ -459,6 +465,7 @@ def main():
         if not practice:
             servers.append(make_server(str(lan.ip), 5001, node, threaded=True))
     if not practice:
+        start_monitor(center, {"Mega":args.mega, "Uno":None if args.no_uno else args.port})
         for name, port in (
             ("Uno", None if args.no_uno else args.port),
             ("Mega", args.mega),

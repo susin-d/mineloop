@@ -22,8 +22,12 @@ export function stations(s, el, clock) {
       s.pit.board +
         " · Level " +
         (s.pit.level ?? "unknown") +
-        " · Request " +
-        s.pit.cmd,
+        (s.pit.stop == null
+          ? ""
+          : s.pit.stop
+            ? " · STOP pressed"
+            : " · STOP released") +
+        (s.disconnected ? "" : " · Request " + s.pit.cmd),
     ],
     Mega: [
       s.mega.link,
@@ -34,24 +38,37 @@ export function stations(s, el, clock) {
     Uno: [
       s.link,
       "Outlet " + (s.outlet ?? "unknown"),
-      "Grade request " + s.target + " · Manual grading",
+      s.disconnected
+        ? "Outlet reported by board"
+        : "Grade request " + s.target + " · Manual grading",
     ],
   };
   for (const [name, [online, value, detail]] of Object.entries(data)) {
     const id = name.toLowerCase();
     if (!el(id + "Value")) continue;
-    el(id + "Value").textContent = online ? value : "Offline";
+    const matches = s.ports.filter((p) => p.station === name);
+    const found = matches.length > 0;
+    const label = matches.map((p) => p.port + " · " + p.status).join(" / ");
+    el(id + "Port").textContent =
+      label ||
+      (name === "Pit" && !s.disconnected ? "Signed Wi-Fi" : "No USB port");
+    el(id + "Value").textContent = online
+      ? value
+      : found
+        ? "No reading"
+        : "Offline";
     el(id + "Detail").textContent = online
       ? detail
       : s.disconnected
-        ? "Hardware disconnected"
+        ? found
+          ? "Waiting for valid station data"
+          : "Hardware disconnected"
         : "Waiting for fresh telemetry";
     if (el("frame"))
       el("frame").textContent = s.reported[name]
         ? "Last report " +
           clock(s.reported[name]) +
-          " · Frame " +
-          (s.frames[name] ?? "—")
+          (s.frames[name] ? " · Frame " + s.frames[name] : "")
         : "No report yet";
   }
 }

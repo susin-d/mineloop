@@ -219,7 +219,7 @@ def test_disconnected_isolated_from_live_settings(tmp_path, monkeypatch):
             pass
 
     def start(thread):
-        assert thread._target == hub.watch
+        assert thread._target in (hub.watch, hub.center.monitor.run)
 
     monkeypatch.setattr(hub, "make_server", Server)
     monkeypatch.setattr(threading.Thread, "start", start)
@@ -311,3 +311,101 @@ def test_firmware_checks(c, tmp_path, monkeypatch):
     with zipfile.ZipFile(tmp_path / "mega.zip", "w") as archive:
         archive.writestr("manifest.json", "{}")
     assert client.get("/api/package/mega").status_code == 409
+
+
+def test_usb_hotplug_and_frames(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from usb_monitor import Monitor
+
+    c = Center(tmp_path, False, (None, None), disconnected=True)
+    monkeypatch.setattr(hub, "center", c)
+    m = c.monitor = Monitor(c, hub.lock)
+    client = hub.app.test_client()
+
+    def port(n, vid=0x2341, pid=0x0042):
+        return SimpleNamespace(device=f"COM{n}", vid=vid, pid=pid, serial_number="private",
+                               description="USB adapter", location=None)
+
+    opened = {}
+
+    class Reader:
+        def __init__(self, **opts):
+            self.opts = opts
+            self.data = b""
+
+        def open(self):
+            assert self.dtr is self.rts is False
+            if self.port == "COM9":
+                raise OSError("busy")
+            opened[self.port] = self
+
+        def close(self):
+            del opened[self.port]
+
+        def read(self, size):
+            data, self.data = self.data, b""
+            return data
+
+    devices = [port(1, None, None), port(2), port(3, pid=0x0043), port(4, 0x1a86, 0x7523)]
+    m.scan(devices)
+    m.listen(Reader)
+    assert set(opened) == {"COM2", "COM3"}
+    assert opened["COM3"].opts["baudrate"] == 9600
+    assert opened["COM2"].opts["baudrate"] == 115200
+    assert len(m.snapshot()) == 3 and "private" not in str(m.snapshot())
+    assert not m.assign("COM1", "Pit")
+    assert hub.pick_uno([devices[-1]]) is None
+    assert client.post("/api/usb", json={"port":"COM4", "station":"Pit"},
+                       headers={"X-Control":"local"}).status_code == 200
+    m.scan(devices)
+    m.listen(Reader)
+    opened["COM2"].data = b"1,42,"
+    opened["COM3"].data = b"OUTLET B\r\n"
+    opened["COM4"].data = b"LEVEL full  PUMP off  WIFI private  HUB ok\n"
+    m.listen(Reader)
+    assert c.raw is None
+    opened["COM2"].data = b"0,0\n"
+    m.listen(Reader)
+    state = client.get("/state").json
+    assert state["mega"]["raw"] == 42 and state["outlet"] == "B"
+    assert state["pit"]["level"] == "full"
+    assert all(p["status"] == "Receiving" for p in state["ports"])
+    assert "private" not in str(state) and "private" not in str(c.signals)
+    assert {s[2] for s in c.signals} == {"RX"}
+    c.seen["Mega"] -= 10
+    opened["COM2"].data = b"1,43,0,0\n"
+    m.listen(Reader)
+    assert client.get("/state").json["mega"]["raw"] is None
+    m.scan(devices+[port(5)])
+    m.listen(Reader)
+    assert "COM2" not in opened and "COM5" not in opened
+    assert m.assign("COM5", "Ignore")
+    m.scan(devices+[port(5)])
+    m.listen(Reader)
+    assert "COM2" in opened
+    m.scan([])
+    m.listen(Reader)
+    assert not opened and not m.assignments and not c.seen and not c.at
+    m.scan([port(9)])
+    m.listen(Reader)
+    assert m.snapshot()[0]["status"] == "Busy or unavailable"
+    m.scan([port(7)])
+    m.listen(Reader)
+    opened["COM7"].data = b"1,-99,1,0\n"
+    m.listen(Reader)
+    assert c.raw == -99 and c.estop
+    c.db.close()
+
+
+def test_usb_pit_status(tmp_path):
+    from usb_monitor import receive
+    c = Center(tmp_path, False, (None, None), disconnected=True)
+    assert not receive(c, "Pit", "unrelated data", "COM8")
+    assert receive(c, "Pit", "Pump: OFF | Jar: not full | STOP button: pressed | Last stop: test", "COM8")
+    assert c.level == "ok" and c.pump == "off" and c.stop
+    assert receive(c, "Pit", "PIT 19 1 0 0", "COM8")
+    assert c.level == "full" and c.pump == "off" and not c.stop
+    assert not receive(c, "Pit", "PIT 19 0 1 0", "COM8")
+    assert not receive(c, "Pit", "PIT 20 0 2 0", "COM8")
+    assert not receive(c, "Uno", "LINK 1 Z", "COM8")
+    c.db.close()

@@ -44,7 +44,7 @@ def inspect(c, sample=False):
         parts.append({"name": name, "status": status, "detail": detail[:160], "at": at})
 
     if c.disconnected:
-        add("Safety interlock", detail="Hardware disconnected")
+        add("Safety interlock", detail="Read-only USB monitoring")
     else:
         add("Safety interlock", "Fault" if c.fault else "Healthy", c.fault or "Ready")
     add(
@@ -74,7 +74,7 @@ def inspect(c, sample=False):
         ("Mega", "Arduino Mega"),
         ("Uno", "Arduino Uno"),
     ]:
-        add(name, "Healthy", "Heartbeat" if c.fresh(key) else "No current frames", key)
+        add(name, "Healthy", "Current report" if c.fresh(key) else "No current frames", key)
     add(
         "Level probe",
         "Warning",
@@ -89,7 +89,7 @@ def inspect(c, sample=False):
     )
     add(
         "Relay output",
-        "Healthy" if (c.pump == "on") == c.run else "Warning",
+        "Healthy" if c.disconnected or (c.pump == "on") == c.run else "Warning",
         f"Reported {c.pump or '—'} · contacts unverified",
         "Pit",
     )
@@ -115,8 +115,8 @@ def inspect(c, sample=False):
     add("Alarm LED")
     add(
         "Outlet controller",
-        "Healthy" if c.outlet == c.target else "Warning",
-        f"Command {c.target} · board {c.outlet or '—'}",
+        "Healthy" if c.disconnected or c.outlet == c.target else "Warning",
+        f"Board report {c.outlet}" if c.disconnected else f"Command {c.target} · board {c.outlet or '—'}",
         "Uno",
     )
     add("Diverter servo", detail="No position encoder")

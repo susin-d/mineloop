@@ -511,3 +511,24 @@ section .row + form {
     grid-column: 1/-1;
   }
 }
+
+.ports {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+#ports {
+  margin: 8px 0 14px;
+}
+.device {
+  border-top: 1px solid #ebe8f0;
+  padding: 10px 0;
+}
+.device span {
+  min-width: 0;
+}
+#stationStream {
+  font:
+    13px/1.5 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}

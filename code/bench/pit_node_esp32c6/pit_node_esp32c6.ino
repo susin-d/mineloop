@@ -178,6 +178,23 @@ void setup() {
   printStatus();
 }
 
+// Optional USB telemetry. Drop a report if the host is not draining USB.
+// The output pin reports relay demand, not measured pump flow.
+void reportUsb() {
+  static unsigned long lastReport = 0, sequence = 0;
+  unsigned long now = millis();
+  if (now - lastReport < 1000) return;
+  lastReport = now;
+  if (Serial.availableForWrite() < 24) return;
+  char frame[24];
+  int length = snprintf(frame, sizeof(frame), "PIT %lu %d %d %d\n",
+                        ++sequence, int(probeFull()),
+                        int(digitalRead(RELAY_PIN) == RELAY_ON), int(stopPressed()));
+  if (length > 0 && length < int(sizeof(frame))) {
+    Serial.write(reinterpret_cast<const uint8_t*>(frame), length);
+  }
+}
+
 void loop() {
 #ifdef PIT_KEY
   static unsigned long pollAt=0;
@@ -193,6 +210,7 @@ void loop() {
     if(stopEdge) stopPump("STOP");
     if(hubOk && !stopEdge && !stopPressed() && !allow) trip=false;
   }
+  reportUsb();
   delay(1);
   return;
 #endif
@@ -234,5 +252,6 @@ void loop() {
     if (pumpOn && startedFromWeb && millis() - lastWebMs > WEB_SILENT_MS) stopPump("web page went quiet");
   }
 
+  reportUsb();
   delay(50);
 }

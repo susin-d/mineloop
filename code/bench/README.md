@@ -6,7 +6,7 @@
 
 Programs for the bench prototype ([D-12](../../docs/DECISIONS.md)). Station 2 currently runs in **manual grading mode** ([D-24](../../docs/DECISIONS.md)): the operator reads a laboratory nephelometer and enters the turbidity; the controller routes the water. Keep the on-screen label **"MANUAL GRADING – operator reads the lab nephelometer"** visible in any demo or video.
 
-> **Status** — The laptop Control Center opens disconnected until started with hardware settings. Physical commissioning is pending.
+> **Status** — The laptop Control Center starts in receive-only USB monitoring mode. Physical commissioning is pending.
 
 ## Layout
 
@@ -15,7 +15,7 @@ Programs for the bench prototype ([D-12](../../docs/DECISIONS.md)). Station 2 cu
 | [Mega firmware](mega_station1/mega_station1.ino) | Station 1 | Raw HX711 readings, stop and reset inputs over USB at 115200 baud. No calibrated weights. |
 | [`hub/mineloop_hub.py`](hub/mineloop_hub.py) | Laptop | **Hub.** Web dashboard on port 5000. Station 2: operator enters turbidity, hub decides the grade and commands the Uno over USB with a 1 s heartbeat (`grading_log.csv`). Pit pump: Run/Stop buttons, stop at the level line and on the fill timeout (`pit_log.csv`). |
 | [`pit_node/pit_node.ino`](pit_node/pit_node.ino) | NodeMCU (ESP8266) | **Pit node.** Feed-pump relay and level probe. Stops the pump by itself at the level line, when the hub says stop, or when the hub is silent. TEST mode (Serial Monitor) or HUB mode (polls the hub). |
-| [`hub/start_hub.bat`](hub/start_hub.bat) | Laptop (Windows) | Double-click for disconnected viewing. |
+| [`hub/start_hub.bat`](hub/start_hub.bat) | Laptop (Windows) | Double-click for read-only USB monitoring. |
 | [`hub/install_autostart.sh`](hub/install_autostart.sh) | Laptop (Linux only) | Installs a `systemd` service so the hub starts at boot. |
 | [`../../crm/iot/`](../../crm/iot/README.md) | Laptop | **CRM link (hub agent).** Runs beside the hub as its own program: reads `grading_log.csv`, `pit_log.csv` and `/state`, keeps every event in an offline outbox and sends it to the CRM when online. Read-only towards the hub; never moves an outlet or pump. |
 | [`uno_station2/uno_grader/uno_grader.ino`](uno_station2/uno_grader/uno_grader.ino) | Arduino Uno | Outlet servo driven **by the hub** (protocol below). Grade C at power-up and after 5 s of hub silence. Use with the laptop hub. |
@@ -109,15 +109,23 @@ USB serial, 9600 baud, 8-N-1.
 
 <a id="practice"></a>
 
-### Disconnected dashboard
+<a id="disconnected-dashboard"></a>
 
-Double-click `hub/start_hub.bat` on Windows or run from the repository root with Python 3 and Flask installed.
+### USB monitoring
+
+Double-click `hub/start_hub.bat` on Windows or run from the repository root with Python 3, Flask and pyserial installed.
 
 ```sh
 python code/bench/hub/mineloop_hub.py --port none
 ```
 
-Open [the local console](http://127.0.0.1:5000) without signing in and check the DISCONNECTED banner. No serial ports open. Only available host metrics and actual firmware checks populate the dashboard. Station values remain empty. Leave the production agent stopped. Use Ctrl+C to exit. On a real bench the laptop opens in read-only mode. Unlock Controls for hardware actions and exports. LAN users must sign in before viewing.
+Open [the local console](http://127.0.0.1:5000) without signing in and check the USB read-only banner. The monitor scans for USB serial devices every two seconds and listens without sending commands. Opening a port can reset some boards. Use only on an isolated bench. Stop the monitor before handing ports to another program.
+
+Overview, Health and Signals list COM ports. Each station page shows its port, fresh readings and recent signals. Recognized Uno and Mega IDs, named pit boards and Espressif USB Serial/JTAG candidates are monitored automatically. A USB ID alone cannot verify firmware. A station shows readings only after receiving a matching report. Bluetooth ports are excluded. Generic adapters (including CH340) may be modems. Assign a known adapter to Pit, Mega or Uno with the station selector. Ignore releases a device. If multiple ports claim one station, ignore the duplicates. Assignments clear on removal or restart.
+
+The Mega streams raw counts and stop state. The NodeMCU sends LEVEL and PUMP lines. The updated ESP32-C6 emits `PIT <sequence> <full> <relay> <stop>` over USB. The updated Uno repeats its OUTLET report while the control link is down. Older sketches may be silent. Reported output states do not confirm physical movement or flow. The USB monitor never sends heartbeats, changes the watchdog or enables actuators.
+
+Leave the production agent stopped. Use Ctrl+C to exit. On a real bench the laptop opens in read-only mode. Unlock Controls for hardware actions and exports. LAN users must sign in before viewing.
 
 For automated checks with the backend and IoT test dependencies installed, run `python -m pytest code/bench/hub crm/iot/tests` and run `python -m pytest` inside `crm/backend`. The end-to-end test uses a temporary local CRM and dry-run messaging.
 
@@ -136,9 +144,9 @@ Physical commissioning, calibration, automatic batch sequencing, volume accounti
 
 ## Station pages and firmware checks
 
-Start the hub in [disconnected mode](#disconnected-dashboard). Keep the hub folder intact, including the pages and ui directories. Open the Overview and select Pit for relay requests, Station 1 for Mega counts and reset, or Station 2 for manual grading. Signals filters recent hub transmissions and station reports. Pause freezes only the display. The Mega receives an automatic heartbeat and has no software actuator command. Simulation is confined to automated tests.
+Start the [USB monitor](#usb-monitoring). Keep the hub folder intact, including the pages and ui directories. In authenticated bench mode select Pit for relay requests, Station 1 for Mega counts and reset, or Station 2 for manual grading. Signals filters recent hub transmissions and station reports. Pause freezes only the display. The Mega receives an automatic heartbeat and has no software actuator command. Simulation is confined to automated tests.
 
-Install Arduino CLI on PATH or use the per-user Windows Arduino IDE installation. Install Arduino AVR Boards, Servo, the Espressif ESP32 core and the ESP8266 core. After editing a local sketch, open Firmware in disconnected mode and select Compile & verify. Alternatively, run these commands from the repository root with Flask and pytest available.
+Install Arduino CLI on PATH or use the per-user Windows Arduino IDE installation. Install Arduino AVR Boards, Servo, the Espressif ESP32 core and the ESP8266 core. After editing a local sketch, open Firmware in the USB monitor and select Compile & verify. Alternatively, run these commands from the repository root with Flask and pytest available.
 
 ```sh
 python -m pytest code/bench/hub -q

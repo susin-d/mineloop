@@ -107,7 +107,8 @@ function render(s) {
   last = Date.now();
   document.body.classList.remove("stale");
   put("notice", "");
-  put("mode", s.disconnected ? "DISCONNECTED" : "BENCH · LOCAL");
+  const live = [s.link, s.mega.link, s.pit.link].filter(Boolean).length;
+  put("mode", s.disconnected ? "USB · READ ONLY" : "BENCH · LOCAL");
   const count = (k) => s.components.filter((x) => x.status === k).length;
   const bad = s.fault || count("Fault") || count("Offline"),
     warn = count("Warning") || count("Unknown");
@@ -115,7 +116,9 @@ function render(s) {
   put(
     "title",
     s.disconnected
-      ? "No stations connected"
+      ? live
+        ? live + " of 3 stations reporting"
+        : "No station reports"
       : s.fault
         ? "Safety lock active"
         : bad
@@ -127,7 +130,10 @@ function render(s) {
   put(
     "operation",
     s.disconnected
-      ? "Station readings require a connected hardware hub."
+      ? s.scanError ||
+          (s.ports.length
+            ? "USB detection active · only fresh readings are shown."
+            : "Waiting for USB boards. Bluetooth ports are excluded.")
       : "Pump request " +
           s.pit.cmd +
           " · Relay " +

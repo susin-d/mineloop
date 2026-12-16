@@ -1,5 +1,55 @@
 export function tools(el, api, make, clock) {
   let paused = false;
+  let previous = "";
+  function ports(s) {
+    if (!el("ports")) return;
+    el("scan").textContent =
+      s.scanError || s.ports.length + " USB serial ports";
+    const stamp = JSON.stringify([s.ports, s.disconnected]);
+    if (previous === stamp || el("ports").contains(document.activeElement))
+      return;
+    previous = stamp;
+    el("ports").replaceChildren(
+      ...s.ports.map((p) => {
+        const row = make("div", "", "row device");
+        row.append(
+          make("strong", p.port),
+          make("span", p.description),
+          make(
+            "b",
+            (p.station && p.station !== "Ignore" ? p.station + " · " : "") +
+              p.status,
+            "tag",
+          ),
+        );
+        if (s.disconnected) {
+          const pick = make("select", "", "push");
+          pick.setAttribute("aria-label", "Station for " + p.port);
+          for (const label of ["Auto", "Pit", "Mega", "Uno", "Ignore"])
+            pick.add(new Option(label, label));
+          pick.value = p.assignment;
+          pick.onchange = async () => {
+            pick.disabled = true;
+            try {
+              await api("api/usb", { port: p.port, station: pick.value });
+            } catch (e) {
+              pick.value = p.assignment;
+              el("feedback").textContent = e.message;
+            } finally {
+              pick.disabled = false;
+              pick.blur();
+              previous = "";
+            }
+          };
+          row.append(pick);
+        }
+        return row;
+      }),
+    );
+    if (!s.ports.length)
+      el("ports").textContent =
+        s.scanError || "No USB serial devices detected.";
+  }
   if (el("station")) {
     const query = new URLSearchParams(location.search).get("station");
     for (const option of el("station").options)
@@ -21,6 +71,20 @@ export function tools(el, api, make, clock) {
       }
     };
   return async (s) => {
+    ports(s);
+    if (el("stationStream")) {
+      const name = document.body.dataset.page;
+      const rows = (await api("api/signals"))
+        .filter((row) => row[1].toLowerCase() === name)
+        .slice(0, 8);
+      el("stationStream").replaceChildren(
+        ...rows.map(([at, , dir, text]) =>
+          make("li", clock(at) + " · " + dir + " · " + text),
+        ),
+      );
+      if (!rows.length)
+        el("stationStream").textContent = "No signals received.";
+    }
     if (el("stream") && !paused) {
       const signals = await api("api/signals");
       if (paused) return;
@@ -47,7 +111,7 @@ export function tools(el, api, make, clock) {
     if (!buttons.length) return;
     if (!s.disconnected) {
       el("buildNote").textContent =
-        "Use the disconnected laptop console to compile.";
+        "Use the read-only USB monitor to compile.";
       return;
     }
     const jobs = await api("api/builds");

@@ -4,6 +4,10 @@
 
 ---
 
+## USB monitoring (2026-12-16)
+
+D-58 supersedes the disconnected launcher below. [USB monitoring](../code/bench/README.md#usb-monitoring) lists ports and listens to identifiable devices without transmitting commands. Opening USB can reset a board. No hardware installation or live station verification took place. Next, review the Uno and ESP32-C6 reporting changes, then verify port identification, live reports, removal and watchdog behavior on an isolated bench under supervision.
+
 ## Disconnected dashboard (2026-12-16)
 
 D-57 supersedes the practice launch instructions below. Double-clicking the launcher or using `--port none` opens the [disconnected console](../code/bench/README.md#disconnected-dashboard). Station pages wait for real hardware reports. Firmware checks remain available. Automated simulation runs separately without dashboard pages. Next, verify real reports during supervised commissioning.

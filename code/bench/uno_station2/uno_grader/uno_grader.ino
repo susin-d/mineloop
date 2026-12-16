@@ -66,5 +66,14 @@ void loop() {
     moveTo('C');
   }
 
+  // A passive monitor never sends H. Repeat the selected outlet when the
+  // control link is down, without renewing its watchdog or driving the servo.
+  static unsigned long lastReport = 0;
+  if (!linkOk && millis() - lastReport >= 1000 && Serial.availableForWrite() >= 12) {
+    lastReport = millis();
+    Serial.print("OUTLET ");
+    Serial.println(currentJar);
+  }
+
   digitalWrite(ALARM_LED, linkOk ? LOW : HIGH);
 }
