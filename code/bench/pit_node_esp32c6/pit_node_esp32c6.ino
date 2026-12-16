@@ -14,6 +14,10 @@
 
 #include <WiFi.h>
 #include <WebServer.h>
+#if __has_include("pit_config.h")
+#include "pit_config.h"
+#include <MineLoopPit.h>
+#endif
 
 // ---------- settings you may need to change ----------
 const int  RELAY_PIN   = 20;
@@ -127,6 +131,14 @@ void setupWeb() {
   server.begin();
 }
 
+#ifdef PIT_KEY
+volatile bool stopEdge = false;
+void ARDUINO_ISR_ATTR rememberStop() {
+  stopEdge = true;
+  digitalWrite(RELAY_PIN, !RELAY_ON);
+}
+#endif
+
 void setup() {
   pinMode(RELAY_PIN, OUTPUT);
   relayWrite(false);                 // pump OFF at power-up, before anything else
@@ -139,6 +151,12 @@ void setup() {
   Serial.println("MineLoop pump node (ESP32-C6)");
   Serial.println("Commands: p = start fill, s = stop, r = relay click test, ? = status");
 
+#ifdef PIT_KEY
+  attachInterrupt(digitalPinToInterrupt(STOP_PIN), rememberStop, FALLING);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID,WIFI_PASSWORD);
+  return;
+#endif
   if (USE_WIFI) {
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_NAME, WIFI_PASS);
@@ -161,6 +179,23 @@ void setup() {
 }
 
 void loop() {
+#ifdef PIT_KEY
+  static unsigned long pollAt=0;
+  static bool trip=false;
+  if(stopEdge || stopPressed() || (pumpOn && millis()-pumpStartMs>=MAX_RUN_MS)) trip=true;
+  if(trip || probeFull() || millis()-pollAt>WEB_SILENT_MS) stopPump("interlock");
+  if(millis()-pollAt>=1000){
+    pollAt=millis();
+    if (stopEdge) { trip=true; stopEdge=false; }
+    bool allow=permitPump(probeFull(),pumpOn,trip,"ESP32-C6");
+    if(!allow || stopEdge || stopPressed() || probeFull()) stopPump("hub stop");
+    else if(!pumpOn) startPump(false);
+    if(stopEdge) stopPump("STOP");
+    if(hubOk && !stopEdge && !stopPressed() && !allow) trip=false;
+  }
+  delay(1);
+  return;
+#endif
   if (USE_WIFI && WiFi.status() == WL_CONNECTED) server.handleClient();
 
   // Serial commands

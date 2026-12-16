@@ -14,6 +14,7 @@ Wants=network-online.target
 [Service]
 User=$USER_NAME
 WorkingDirectory=$DIR
+EnvironmentFile=/etc/mineloop/control.env
 ExecStart=/usr/bin/python3 $DIR/mineloop_hub.py
 Restart=always
 RestartSec=3

@@ -8,7 +8,7 @@
       "node_id": "pit",
       "kind": "pit",
       "board": "NodeMCU ESP8266",
-      "link": "Wi-Fi, polls hub GET /node/pit every 1 s (D-29)",
+      "link": "Wi-Fi, signed POST /node/pit every 1 s (D-46)",
       "enabled": true,
       "firmware": "code/bench/pit_node/pit_node.ino",
       "local_config": ["code/bench/pit_node/pit_config.h"],
@@ -28,11 +28,11 @@
       "node_id": "st1",
       "kind": "station1",
       "board": "Arduino Mega",
-      "link": "USB serial, W/BTN/ESTOP/FAULT/H (planned, D-28)",
-      "enabled": false,
-      "firmware": null,
+      "link": "USB serial, sequence/raw/estop/reset",
+      "enabled": true,
+      "firmware": "code/bench/mega_station1/mega_station1.ino",
       "local_config": [],
-      "state_key": null
+      "state_key": "mega.link"
     },
     {
       "node_id": "modem",

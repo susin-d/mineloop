@@ -66,3 +66,9 @@ crm/iot/config/site_devices.json
 
 # CRM IoT layer runtime data (outbox archives, exports)
 crm/iot/data/
+
+code/bench/hub/practice/
+code/bench/hub/history.sqlite*
+code/bench/hub/sync.*
+*.pem
+code/bench/hub/modem.json

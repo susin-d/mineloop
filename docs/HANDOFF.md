@@ -4,6 +4,10 @@
 
 ---
 
+## Laptop Control Center (2026-12-16)
+
+[Practice instructions](../code/bench/README.md#practice) cover the pit, Mega and Uno. Component status flows to the CRM for monitoring only. Practice checks cover simulated faults, reset and a local CRM. The Mega reports raw counts. Physical interlocks, actual flow and position, calibration, live alerts and automated batches remain unverified. Commission each board under supervision before integrated hardware tests. The project owner confirmed patent filing and authorized public integration on 2026-12-16.
+
 ## Laptop hub replaces the Raspberry Pi (2026-12-16)
 
 The hub now runs on the bench laptop ([D-53](DECISIONS.md)); diagrams, code, setup steps and CRM text are updated. `code/bench/pi_hub/` is now `code/bench/hub/`, with `start_hub.bat` for Windows, and the CRM agent has `crm/iot/start_agent.bat`. Copy any local `grade_limits.json` and `.csv` logs from the old folder. A hub key minted under another name still works if `MINELOOP_HUB_ID` matches that name. Tested in practice mode only, not with the real boards.
@@ -36,7 +40,7 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Whole-system design (stations, controllers, hub, CRM integration, messages, fail-safes) | Draft, 2026-12-11 | [`docs/SYSTEM-DESIGN.md`](SYSTEM-DESIGN.md) |
 | Decision log | Started (D-01 onward) | [`docs/DECISIONS.md`](DECISIONS.md) |
 | Bench prototype wiring | Draft — assumptions to confirm. Breadboard build sheets, whole-bench drawing and one combined circuit added 2026-12-14 (drawings only, not yet checked on the parts) | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md), [`code/diagrams/bench/`](../code/diagrams/bench/README.md) |
-| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega wiring updated for a single 4-wire load cell ([D-30](DECISIONS.md)); Mega program not written. 2026-12-14: ESP32-C6 Super Mini pit node with tactile STOP ([D-38](DECISIONS.md), [D-40](DECISIONS.md)) and Uno IR-threshold demo grader ([D-39](DECISIONS.md)) written, not yet run on hardware. | [`code/bench/README.md`](../code/bench/README.md) |
+| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega wiring updated for a single 4-wire load cell ([D-30](DECISIONS.md)); Mega firmware integrated under D-54, hardware checks pending. 2026-12-14: ESP32-C6 Super Mini pit node with tactile STOP ([D-38](DECISIONS.md), [D-40](DECISIONS.md)) and Uno IR-threshold demo grader ([D-39](DECISIONS.md)) written, not yet run on hardware. | [`code/bench/README.md`](../code/bench/README.md) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Custom CRM | Production architecture & implementation (`Next.js` + `FastAPI` + `Neon`) | [`crm/README.md`](../crm/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |

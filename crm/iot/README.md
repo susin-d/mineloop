@@ -146,6 +146,6 @@ Needs Python 3.9 or newer and nothing else; live SMS also needs `pyserial` (`py 
 ## Not done yet
 
 - Hub step 2 writing batch, litres and weight events directly (System Design §6–9).
-- Station 1 (Mega) link faults: needs the Mega program and a `/state` field for it.
+- Verify Mega link faults against a physical disconnect. The laptop exposes Mega feedback in `/state`.
 - Boards reporting their own firmware version (today `firmware` is a hash of the source file in this checkout).
 - Using the hub's own SMS alerts (faults, cake ready) through the same modem lock.

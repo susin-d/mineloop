@@ -11,6 +11,7 @@ events stay in the outbox until the config is fixed.
 
 from __future__ import annotations
 
+import json
 import random
 import signal
 import time
@@ -19,7 +20,7 @@ from typing import Any, Callable, Dict, Optional
 from . import clock, sms, status, step1_adapter
 from .config import AgentConfig, SiteDevices
 from .crm_client import CrmClient, Offline, Refused
-from .outbox import Outbox
+from .outbox import NewEvent, Outbox
 
 LOG_TICK_S = 2.0
 MAX_BACKOFF_S = 300.0
@@ -48,6 +49,31 @@ class Agent:
     def read_hub(self) -> Dict[str, Any]:
         """Adapter + link faults. Safe to call often; never talks to the CRM."""
         hub_state = step1_adapter.fetch_hub_state(self.cfg.hub_url)
+        if hub_state and hub_state.get("practice") and self.cfg.hub_log_dir.name != "practice":
+            # Never silently project simulated telemetry into a live site.
+            hub_state = None
+        if hub_state and "components" in hub_state:
+            stats = self.outbox.stats()
+            sync = dict(at=time.time(), pending=stats["pending"], last=stats["last_push_ok"],
+                        error=bool(stats["last_push_error"]) or self._backoff > self.cfg.push_interval_s,
+                        sms=stats["sms_ledger"], live=self.cfg.sms_live)
+            try:
+                path = self.cfg.hub_log_dir / "sync.json"
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(sync))
+                tmp.replace(path)
+            except OSError:
+                self.log("Local sync summary unavailable")
+            fault = hub_state.get("fault") or ""
+            previous = self.outbox.get_meta("control_fault") or ""
+            if fault != previous:
+                if fault:
+                    event = NewEvent("fault", {"code": "CONTROL_LOCK", "node": "hub",
+                                               "response": fault[:120]})
+                else:
+                    event = NewEvent("fault.cleared", {"code": "CONTROL_LOCK", "operator": "local reset"})
+                self.outbox.append_many([event], meta={"control_fault": fault})
+                self._next["status"] = 0
         counts: Dict[str, Any] = {}
         if self.cfg.step1_adapter:
             counts = step1_adapter.poll(self.outbox, self.cfg.hub_log_dir, hub_state)
@@ -92,7 +118,8 @@ class Agent:
                 # round resends from acked+1; stop here to avoid a tight loop.
                 self.log(f"[push] CRM reports gaps {reply.get('gaps')}; resending from {acked + 1}.")
                 break
-        self.outbox.set_meta(last_push_ok=clock.now_iso(), last_push_error=None)
+        if total["sent"] or total["duplicates"]:
+            self.outbox.set_meta(last_push_ok=clock.now_iso(), last_push_error=None)
         return total
 
     def sms_pass(self) -> Dict[str, Any]:
