@@ -95,7 +95,7 @@ def hub_status_event(cfg: AgentConfig, devices: SiteDevices, outbox: Outbox,
         nodes.append(node)
     data = {
         "agent_version": __version__,
-        "hub_version": _source_hash("code/bench/pi_hub/mineloop_hub.py"),
+        "hub_version": _source_hash("code/bench/hub/mineloop_hub.py"),
         "mode": cfg.mode,
         "outbox_pending": outbox.stats()["pending"],
         "sms_live": cfg.sms_live,

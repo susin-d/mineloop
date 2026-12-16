@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Install the MineLoop hub agent as a systemd service on the Raspberry Pi.
+# Install the MineLoop hub agent as a systemd service on a Linux hub laptop.
+# Windows: use start_agent.bat instead.
 # Run from anywhere inside the repository checkout:  bash crm/iot/install_agent.sh
 # It does not enable live SMS; that stays a manual hub.env change (AGENTS.md).
 set -euo pipefail

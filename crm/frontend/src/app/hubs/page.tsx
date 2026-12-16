@@ -1,6 +1,6 @@
 "use client";
 
-// Site hubs: what each Raspberry Pi hub and its station nodes last reported.
+// Site hubs: what each site hub and its station nodes last reported.
 // Read-only by design: the CRM never sends commands to site hardware (D-27).
 // Data contract: crm/iot/contract/hub_events.schema.json
 
@@ -132,7 +132,7 @@ export default function HubsPage() {
           <div className="ml-card p-6 text-sm text-[#6b6b78]">
             No hub has reported yet. Issue a key in Settings, put it in the hub&apos;s{" "}
             <span className="font-mono-code">crm/iot/config/hub.env</span> and run{" "}
-            <span className="font-mono-code">python3 -m hub_agent doctor</span> on the Pi.
+            <span className="font-mono-code">python3 -m hub_agent doctor</span> on the hub laptop.
           </div>
         )}
 

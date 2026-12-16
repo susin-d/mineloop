@@ -33,7 +33,7 @@ MineLoop has four layers. Each layer owns one kind of truth, and no layer reache
 | :--- | :--- | :--- |
 | **Process** | The physical sludge, water, cake and blocks | Stations 1–3 on site |
 | **Station control** | Real-time sensing, actuation and *local safety* | Microcontroller nodes (bench: NodeMCU, Mega, Uno; field: ESP32) |
-| **Site hub** | Batch logic, water accounting, operator dashboard, local log, SMS, sync | Raspberry Pi |
+| **Site hub** | Batch logic, water accounting, operator dashboard, local log, SMS, sync | Laptop ([D-53](DECISIONS.md)) |
 | **Business** | Block lots, quality release, buyers, orders, QR passports, buyer messages | Custom MineLoop CRM ([`crm/`](../crm/README.md)) |
 
 ```mermaid
@@ -103,12 +103,12 @@ Grade A returns to sand washing, Grade B goes to dust control and block curing, 
 
 | Role | Bench prototype (now) | Field target |
 | :--- | :--- | :--- |
-| Site hub | Raspberry Pi 3 | Raspberry Pi |
+| Site hub | Laptop ([D-53](DECISIONS.md)) | Open (O-09); the same hub program |
 | Pit node: pump relay, level probe | NodeMCU (ESP8266), Wi-Fi | ESP32 |
 | Station 1 node: load cells, operator button, e-stop sense, alarm | Arduino Mega, USB serial | ESP32 |
 | Station 2 node: turbidity, outlet | Arduino Uno, USB serial | ESP32 |
 | Backup controller (takes over safety if the hub fails) | Not on the bench: each node's own watchdog covers it | ESP32 (planned) |
-| Offline messaging | Neoway M590E GSM modem on the Pi UART | Same |
+| Offline messaging | Neoway M590E GSM modem on a USB-serial adapter | Same |
 
 The bench uses boards already in hand ([D-12](DECISIONS.md)); the field version keeps the same hub-and-node pattern with ESP32 nodes (open: O-02). Because the patterns match, the hub software and the messages in section 5 carry over; only the node firmware changes.
 
@@ -133,7 +133,7 @@ flowchart TB
     CRM -->|"SMS job list, fetched by the hub agent"| HUB
 ```
 
-Wiring and power for each board: [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md). Power rules in short: the Pi has its own supply; the Arduinos take power and data over USB from the Pi; the servo has its own 5 V supply with a common ground; the pump and the GSM modem run from 12 V; the e-stop sits in the pump's 12 V line.
+Wiring and power for each board: [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md). Power rules in short: the laptop runs on its own charger; the Arduinos take power and data over USB from the laptop; the servo has its own 5 V supply with a common ground; the pump and the GSM modem run from 12 V; the e-stop sits in the pump's 12 V line.
 
 ---
 
@@ -171,7 +171,7 @@ UART AT commands, using the logic in [`code/send_sms.py`](../code/send_sms.py) (
 
 ### 5.5 Hub ↔ operator
 
-A web dashboard served by the hub on the site hotspot (implemented for Station 2 in [`code/bench/pi_hub/`](../code/bench/pi_hub/mineloop_hub.py)). It works with no internet. It will grow to show the batch state, weight curve, water per grade, faults, and the buttons for each batch step.
+A web dashboard served by the hub on the site hotspot (implemented for Station 2 in [`code/bench/hub/`](../code/bench/hub/mineloop_hub.py)). It works with no internet. It will grow to show the batch state, weight curve, water per grade, faults, and the buttons for each batch step.
 
 ---
 
@@ -247,7 +247,7 @@ Every event in this table is also written to the hub log and the outbox as a `fa
 | **Sequence number** | Counter per hub, never reused | Lets the CRM order events and see gaps. |
 | **Time** | Network time when online; otherwise the hub clock with a `clock_synced: false` flag | Uptime is also sent, so times can be corrected later. |
 
-**Storage.** The bench hub writes CSV files on the Pi's SD card (`grading_log.csv`). Hub step 2 moves to one SQLite file with two tables: `events` (the outbox, see 10.2) and `readings` (raw sensor data). CSV export stays for test records.
+**Storage.** The bench hub writes CSV files on the laptop (`grading_log.csv`, `pit_log.csv`). Hub step 2 moves to one SQLite file with two tables: `events` (the outbox, see 10.2) and `readings` (raw sensor data). CSV export stays for test records.
 
 ---
 
@@ -388,9 +388,9 @@ sequenceDiagram
 
 ## 12. Deployment: bench and field
 
-**Bench (now).** One table. The Pi, laptop and NodeMCU share a phone hotspot. The Uno (and later the Mega) plug into the Pi by USB. The dashboard opens on the laptop at the Pi's address. The hub agent ([`crm/iot/`](../crm/iot/README.md)) can push to a CRM on the laptop or in the cloud; the hub's CSV files stay the local record.
+**Bench (now).** One table. The laptop is the hub and shares a phone hotspot with the pit node. The Uno, the GSM modem's USB-serial adapter and later the Mega plug into the laptop by USB. The dashboard opens on the same laptop. The hub agent ([`crm/iot/`](../crm/iot/README.md)) can push to a CRM on the laptop or in the cloud; the hub's CSV files stay the local record.
 
-**Field (target).** The Pi sits in a sealed enclosure near the pit with the GSM modem and a local Wi-Fi access point; ESP32 nodes sit at each station. The CRM runs where buyers and QA can reach it, and the hub syncs to it whenever the site has internet.
+**Field (target).** A hub computer, still to be chosen (O-09), sits in a sealed enclosure near the pit with the GSM modem and a local Wi-Fi access point; ESP32 nodes sit at each station. The CRM runs where buyers and QA can reach it, and the hub syncs to it whenever the site has internet.
 
 The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolves O-07). A laptop copy of the backend also fits for demos, because the hub talks to the CRM only through the event and SMS-job endpoints above.
 
@@ -401,7 +401,7 @@ The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolve
 | Part | State | Where |
 | :--- | :--- | :--- |
 | Station 2 outlet control (Uno), manual grading | Written; tested in practice mode | [`code/bench/uno_station2/`](../code/bench/uno_station2/) |
-| Hub step 1: dashboard, grading, heartbeat, CSV log, autostart | Written; tested in practice mode | [`code/bench/pi_hub/`](../code/bench/pi_hub/) |
+| Hub step 1: dashboard, grading, heartbeat, CSV log, autostart | Written; tested in practice mode | [`code/bench/hub/`](../code/bench/hub/) |
 | Laptop-only dashboard (Web Serial) | Written; tested in practice mode | [`code/bench/laptop/`](../code/bench/laptop/) |
 | GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
 | Station 1 node (Mega): load cells, button, e-stop sense | Planned (section 5.2) | — |
@@ -410,7 +410,7 @@ The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolve
 | Turbidity sensor mode | Planned; needs a sensor (O-03) and calibration (T-02) | — |
 | CRM backend: schema, release gate, passport, event ingest and SMS-job endpoints | Written and tested (SQLite tests; migrations checked on PostgreSQL 16); not yet deployed | [`crm/backend/`](../crm/backend/) |
 | CRM frontend incl. read-only Site hubs page | Written; type-check, lint and build pass; not yet deployed | [`crm/frontend/`](../crm/frontend/) |
-| CRM IoT part: hub agent, outbox, sync, SMS jobs, device configs | Written; tested end to end with hub step 1 in practice mode; not yet run on the Pi | [`crm/iot/`](../crm/iot/README.md) |
+| CRM IoT part: hub agent, outbox, sync, SMS jobs, device configs | Written; tested end to end with hub step 1 in practice mode; not yet run on the bench laptop | [`crm/iot/`](../crm/iot/README.md) |
 | ESP32 field nodes and backup controller | Planned (O-02) | — |
 
 **Suggested build order:** hub step 1 on hardware → Station 1 node + weight in the hub → pit node → hub step 2 (state machine + accounting + outbox) → SMS alerts → CRM ingest + release gate + passport → sensor mode.
@@ -422,6 +422,7 @@ The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolve
 | ID | Question | Affects |
 | :--- | :--- | :--- |
 | O-02 | Field controllers: ESP32 nodes, or keep the bench split? | Node firmware (section 3) |
+| O-09 | Which computer runs the hub in the field? | Sections 3, 12 |
 | O-03 | Turbidity sensor model for sensor mode | Section 7, T-02 |
 | O-05 | E-stop spare contact for the sense input | Section 8 |
 | D-28 | Confirm the Station 1 and pit-node message formats while writing that code | Sections 5.2, 5.3 |

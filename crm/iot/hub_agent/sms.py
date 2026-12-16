@@ -19,6 +19,8 @@ import importlib.util
 import io
 import os
 import re
+import tempfile
+import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -27,7 +29,8 @@ from .crm_client import CrmClient
 from .outbox import Outbox
 
 SEND_SMS_PATH = REPO_ROOT / "code" / "send_sms.py"
-MODEM_LOCK = Path(os.environ.get("MINELOOP_MODEM_LOCK", "/tmp/mineloop-modem.lock"))
+MODEM_LOCK = Path(os.environ.get("MINELOOP_MODEM_LOCK")
+                  or Path(tempfile.gettempdir()) / "mineloop-modem.lock")
 
 # sender(to, text) -> ("sent" | "failed" | "uncertain", detail)
 Sender = Callable[[str, str], Tuple[str, str]]
@@ -38,26 +41,43 @@ def mask(phone: str) -> str:
     return ("+" if phone.startswith("+") else "") + "*" * max(len(digits) - 4, 0) + digits[-4:]
 
 
+if os.name == "nt":
+    import msvcrt
+
+    def _try_lock(fh) -> None:
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+
+    def _unlock(fh) -> None:
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+else:
+    import fcntl
+
+    def _try_lock(fh) -> None:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def _unlock(fh) -> None:
+        fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 @contextlib.contextmanager
 def modem_lock(timeout_s: float = 120.0):
-    import fcntl
-    import time
-
     MODEM_LOCK.parent.mkdir(parents=True, exist_ok=True)
     with open(MODEM_LOCK, "w") as fh:
         deadline = time.monotonic() + timeout_s
         while True:
             try:
-                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _try_lock(fh)
                 break
-            except BlockingIOError as exc:
+            except (BlockingIOError, PermissionError) as exc:  # PermissionError: Windows
                 if time.monotonic() > deadline:
                     raise TimeoutError("modem busy (another program holds the modem lock)") from exc
                 time.sleep(0.5)
         try:
             yield
         finally:
-            fcntl.flock(fh, fcntl.LOCK_UN)
+            _unlock(fh)
 
 
 def modem_sender(cfg: AgentConfig) -> Sender:
@@ -66,7 +86,7 @@ def modem_sender(cfg: AgentConfig) -> Sender:
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load {SEND_SMS_PATH}")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)  # needs pyserial: sudo apt install python3-serial
+    spec.loader.exec_module(module)  # needs pyserial: pip install pyserial
 
     def send(to: str, text: str) -> Tuple[str, str]:
         captured = io.StringIO()
@@ -123,4 +143,15 @@ def process_jobs(cfg: AgentConfig, outbox: Outbox, client: CrmClient,
 
 def python_has_pyserial() -> bool:
     return importlib.util.find_spec("serial") is not None
+
+
+def modem_port_present(port: str) -> bool:
+    """COM ports are not files on Windows, so ask pyserial there."""
+    if os.path.exists(port):
+        return True
+    if not python_has_pyserial():
+        return False
+    from serial.tools import list_ports
+
+    return port.upper() in {p.device.upper() for p in list_ports.comports()}
 

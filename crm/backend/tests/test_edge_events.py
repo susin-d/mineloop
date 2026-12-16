@@ -21,7 +21,7 @@ BATCH = "BT-TN01-261211-01"
 class Hub:
     """Builds envelopes the way crm/iot/hub_agent does."""
 
-    def __init__(self, key: str, hub_id: str = "pi3-bench", site: str = "TN01") -> None:
+    def __init__(self, key: str, hub_id: str = "laptop-bench", site: str = "TN01") -> None:
         self.key = key
         self.hub_id = hub_id
         self.site = site
@@ -52,7 +52,7 @@ class Hub:
         return {"X-Device-Key": self.key}
 
 
-async def _provision(client: AsyncClient, seeded: SeedData, name: str = "pi3-bench") -> str:
+async def _provision(client: AsyncClient, seeded: SeedData, name: str = "laptop-bench") -> str:
     r = await client.post(
         f"/api/v1/sites/{seeded.site_a.id}/edge-devices",
         headers=as_user(seeded.admin.email),

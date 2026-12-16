@@ -1,7 +1,7 @@
 {
   "_comment": "Device map for one site hub. Copy to site_devices.json (gitignored) and edit. No secrets, phone numbers or working values here: those stay in each program's own local config (D-25). state_key says where hub step 1's GET /state reports the node's link.",
   "site_id": "SITE",
-  "hub_id": "pi3-bench",
+  "hub_id": "laptop-bench",
   "mode": "bench",
   "nodes": [
     {
@@ -21,7 +21,7 @@
       "link": "USB serial 9600, A/B/C/H (System Design 5.1)",
       "enabled": true,
       "firmware": "code/bench/uno_station2/uno_grader/uno_grader.ino",
-      "local_config": ["code/bench/pi_hub/grade_limits.json"],
+      "local_config": ["code/bench/hub/grade_limits.json"],
       "state_key": "link"
     },
     {
@@ -38,7 +38,7 @@
       "node_id": "modem",
       "kind": "modem",
       "board": "Neoway M590E",
-      "link": "Pi UART, AT commands (code/send_sms.py)",
+      "link": "USB-serial adapter, AT commands (code/send_sms.py)",
       "enabled": true,
       "firmware": null,
       "local_config": [],

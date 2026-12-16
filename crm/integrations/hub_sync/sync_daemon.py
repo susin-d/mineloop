@@ -1,6 +1,6 @@
-"""MineLoop Raspberry Pi Offline Sync & GSM SMS Outbox Daemon (D-23, D-25).
+"""MineLoop Hub Offline Sync & GSM SMS Outbox Daemon (D-23, D-25).
 
-Runs alongside the Raspberry Pi edge hub (code/bench/pi_hub/hub.py):
+Runs alongside the laptop hub (code/bench/hub/):
 1. Buffers telemetry rows into a local SQLite WAL queue (survives power/network loss).
 2. Flushes queued rows in idempotent batches to POST /api/v1/edge/telemetry/sync.
 3. Polls GET /api/v1/edge/sms-outbox and dispatches GSM SMS via code/send_sms.py
@@ -50,8 +50,8 @@ class SyncConfig:
             ),
             log_dir=Path(
                 os.getenv(
-                    "MINELOOP_PI_LOG_DIR",
-                    str(REPO_ROOT / "code" / "bench" / "pi_hub" / "logs"),
+                    "MINELOOP_SYNC_LOG_DIR",
+                    str(REPO_ROOT / "code" / "bench" / "hub" / "logs"),
                 )
             ),
             sms_live=os.getenv("MINELOOP_CRM_SMS_LIVE", "false").lower() == "true",
@@ -120,6 +120,7 @@ class LocalTelemetryQueue:
 def csv_row_to_telemetry(row: dict[str, str], source_name: str, line_no: int) -> dict[str, Any]:
     raw_faults = [f.strip() for f in (row.get("faults") or "").split(";") if f.strip()]
     key_seed = f"{source_name}:{line_no}:{row.get('timestamp', '')}:{row.get('batch_id', '')}"
+    # "pi-" is a historic prefix; keep it so rows already sent are still recognised.
     idem_key = f"pi-{hashlib.sha256(key_seed.encode('utf-8')).hexdigest()[:24]}"
     failsafe = bool(raw_faults) or row.get("state") == "FAILSAFE"
     return {

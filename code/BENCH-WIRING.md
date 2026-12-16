@@ -3,18 +3,18 @@
 [← Code README](README.md) · [Handoff](../docs/HANDOFF.md) · [Decision Log](../docs/DECISIONS.md)
 
 
-> **Hub (2026-12-16):** the diagrams show the laptop as the hub, with a USB-serial adapter for the GSM modem ([D-53](../docs/DECISIONS.md)). The tables below still describe the Raspberry Pi hub until the team confirms the change.
+> **Hub (2026-12-16):** the hub is now the bench laptop, with a USB-serial adapter for the GSM modem ([D-53](../docs/DECISIONS.md)).
 >
 > **Build sheets (2026-12-14):** breadboard sheets with plug lists for every board, the whole bench with its water path, and one combined circuit are in [`diagrams/bench/`](diagrams/bench/README.md). They add the ESP32-C6 pit node, the S/5V/G relay, the HW-201 IR sensor at Station 2, a single load cell and the one-way valve. Drawings only, not yet checked on the parts.
 ---
 
-> **Status: Draft.** This wiring uses boards the team already has ([D-12](../docs/DECISIONS.md)). Items marked **Assumed** must be confirmed on the real parts before power-up. The field target architecture (Raspberry Pi hub + ESP32 nodes) is described in [`README.md`](README.md).
+> **Status: Draft.** This wiring uses boards the team already has ([D-12](../docs/DECISIONS.md)). Items marked **Assumed** must be confirmed on the real parts before power-up. The field target architecture (site hub + ESP32 nodes) is described in [`README.md`](README.md).
 
 ## Assumptions to Confirm
 
 | Item | Assumption | Open decision |
 | :--- | :--- | :--- |
-| Hub | Raspberry Pi 3 (Model B or B+) | O-04 |
+| GSM link | A USB-serial adapter with 3.3 V logic is available | O-04 |
 | Station 2 board | An Arduino Uno is available in addition to the Mega | O-04 |
 | Turbidity sensor | Common analog-output hobby module (VCC / GND / analog OUT) | O-03 |
 | E-stop | Has a spare contact for the software sense line | O-05 |
@@ -25,34 +25,45 @@
 
 | Board | Role | Link to hub |
 | :--- | :--- | :--- |
-| **Raspberry Pi 3** (hub) | Batch state machine, per-grade water totals (weight from Mega + grade from Uno), local dashboard over its Wi-Fi hotspot, CSV log on the SD card, network time when online, SMS alerts | — |
+| **Laptop** (hub) | Local dashboard, grading, CSV log; later the batch state machine, per-grade water totals (weight from Mega + grade from Uno) and SMS alerts | — |
 | **NodeMCU** (pit node) | Drives the feed-pump relay; reads the level probe and stops the pump locally at the level line | Wi-Fi |
 | **Arduino Mega** (Station 1) | Reads load cells via HX711; operator restart button; E-stop sense; alarm LED | USB serial |
 | **Arduino Uno** (Station 2) | Reads the turbidity sensor; drives the servo that swings the outlet over the Grade A / B / C jars | USB serial |
-| **Neoway M590E** GSM modem | Offline SMS alerts via [`send_sms.py`](send_sms.py) logic | Pi UART |
+| **Neoway M590E** GSM modem | Offline SMS alerts via [`send_sms.py`](send_sms.py) logic | USB-serial adapter |
 
 ---
 
-## Raspberry Pi 3 (Hub)
+## Laptop (Hub)
 
-| Connection | Pi side | Other side |
+| Connection | Laptop side | Other side |
 | :--- | :--- | :--- |
-| Arduino Mega | USB port 1 | Mega USB |
-| Arduino Uno | USB port 2 | Uno USB |
-| NodeMCU, operator laptop/phone | Pi Wi-Fi hotspot | Wi-Fi |
-| GSM modem TX → Pi | Physical pin 10 (GPIO15 RXD) | Modem TX **through a 1 kΩ / 2 kΩ divider if the modem's TX is 5 V** (Pi pins are 3.3 V only) |
-| Pi → GSM modem RX | Physical pin 8 (GPIO14 TXD) | Modem RX |
-| Ground | Physical pin 6 (GND) | Modem GND |
+| Arduino Mega | USB port 1 | Mega USB (power and data) |
+| Arduino Uno | USB port 2 | Uno USB (power and data) |
+| USB-serial adapter | USB port 3 | Adapter USB |
+| Pit node, operator phone | Phone hotspot | Wi-Fi (2.4 GHz) |
 
-**Pi serial setup:** enable the serial hardware, disable the login shell on serial, and add `dtoverlay=disable-bt` so the full UART is on pins 8/10.
+Use a powered USB hub if the laptop has fewer than three ports.
+
+**USB-serial adapter → GSM modem**
+
+| Adapter pin | Modem pin |
+| :--- | :--- |
+| TXD | RX |
+| RXD | TX **through a 1 kΩ / 2 kΩ divider if the modem's TX is above 3.3 V** (measure it first) |
+| GND | GND |
+| VCC / 5V / 3V3 | Leave unconnected |
+
+Set the adapter's logic-level switch or jumper to **3.3 V** if it has one.
+
+**Laptop power:** keep the charger plugged in and turn off sleep. If the laptop sleeps, the hub goes silent: the Uno moves the outlet to Grade C and the NodeMCU pit node stops the pump.
 
 ---
 
 ## Neoway M590E GSM Modem
 
-- Power it from its **own supply** (bench: the 12 V DC jack on the module board). **Never power it from the Pi** — transmit bursts draw more current than the Pi can supply.
+- Power it from its **own supply** (bench: the 12 V DC jack on the module board). **Never power it from the laptop or the adapter** — transmit bursts draw more current than USB can supply.
 - The M590E is **2G only**. Use a SIM from an operator that still runs 2G service in the area.
-- Common ground with the Pi.
+- Common ground with the USB-serial adapter.
 
 ---
 

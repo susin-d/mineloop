@@ -1,32 +1,33 @@
 #!/usr/bin/env python3
 """
-MineLoop hub - runs on the Raspberry Pi.
+MineLoop hub - runs on the bench laptop (Windows, Linux or macOS).
 
-Step 1 of the hub: Station 2 water grading.
-  * The Uno (running uno_grader.ino) is plugged into a Pi USB port.
-  * The laptop (or any phone on the same hotspot) opens the dashboard at
-        http://mineloop.local:5000   or   http://<Pi IP>:5000
-  * The operator types the lab nephelometer reading; the Pi decides the jar
+Step 1 of the hub: Station 2 water grading, plus the pit pump.
+  * The Uno (running uno_grader.ino) is plugged into a laptop USB port.
+  * Open the dashboard on the laptop at   http://localhost:5000
+    or on a phone on the same hotspot at  http://<laptop IP>:5000  (printed at start).
+  * The operator types the lab nephelometer reading; the hub decides the jar
     (A below the A limit, B up to the B limit, C above it / x / unreadable) and tells the Uno.
   * Grade limits come from grade_limits.json (not in the repo) - see code/bench/README.md.
-  * The Pi sends a heartbeat every second; if the Pi or the USB cable fails,
+  * The hub sends a heartbeat every second; if this program stops or the laptop sleeps,
     the Uno puts the outlet on C by itself within 5 s.
   * Every entry is appended to grading_log.csv (download from the dashboard).
 
-Install on the Pi:   sudo apt install -y python3-flask python3-serial
-Run:                 python3 mineloop_hub.py
-Practice (no Uno):   python3 mineloop_hub.py --port none
+Install:             py -m pip install flask pyserial      (Linux/macOS: python3 -m pip ...)
+Run:                 py mineloop_hub.py                    (Windows: or double-click start_hub.bat)
+Choose the Uno:      py mineloop_hub.py --port COM5        (when several USB boards are connected)
+Practice (no Uno):   py mineloop_hub.py --port none
+Run without an Uno:  py mineloop_hub.py --no-uno
 Pit pump (NodeMCU, code/bench/pit_node): the node polls GET /node/pit every second;
 the dashboard's Run/Stop buttons set what the hub answers. The hub stops the pump
 when the level probe reads full or after --pump-max-run seconds (fill timeout).
-Run without an Uno:  python3 mineloop_hub.py --no-uno
 Later steps add the Mega (Station 1) and SMS.
 """
 import argparse
 import csv
 import json
-import glob
 import os
+import socket
 import threading
 import time
 from datetime import datetime
@@ -56,7 +57,7 @@ def load_limits():
     a, b = os.environ.get("MINELOOP_GRADE_A_BELOW"), os.environ.get("MINELOOP_GRADE_B_UP_TO")
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grade_limits.json")
     if (a is None or b is None) and os.path.exists(path):
-        with open(path) as f:
+        with open(path, encoding="utf-8-sig") as f:
             cfg = json.load(f)
         a = a if a is not None else cfg.get("grade_a_below")
         b = b if b is not None else cfg.get("grade_b_up_to")
@@ -87,9 +88,43 @@ class FakeUno:
         return (self.out.pop(0) + "\n").encode() if self.out else b""
 
 
+# USB IDs of genuine boards. Clones and USB-serial adapters often share the same
+# generic chip (for example CH340), so those can only be told apart with --port.
+UNO_IDS = {(0x2341, 0x0001), (0x2341, 0x0043), (0x2341, 0x0243), (0x2A03, 0x0043)}
+MEGA_IDS = {(0x2341, 0x0010), (0x2341, 0x0042), (0x2341, 0x0242), (0x2A03, 0x0010), (0x2A03, 0x0042)}
+
+
+def pick_uno(ports):
+    """The Uno's port name, or None if no candidate is connected.
+
+    The Mega and the GSM modem's USB-serial adapter share the laptop's USB ports with
+    the Uno, so the hub never guesses: if it cannot tell them apart it stops and asks."""
+    usb = [p for p in ports if p.vid is not None]      # skips built-in and Bluetooth ports
+    unos = [p for p in usb if (p.vid, p.pid) in UNO_IDS]
+    found = unos or [p for p in usb if (p.vid, p.pid) not in MEGA_IDS]
+    if len(found) > 1:
+        names = "\n".join(f"  {p.device}  {p.description}" for p in found)
+        raise SystemExit("More than one USB board could be the Uno:\n" + names +
+                         "\nUnplug the Uno to see which name disappears, plug it back in, "
+                         "then start the hub with --port <name>.")
+    return found[0].device if found else None
+
+
 def find_port():
-    ports = sorted(glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*"))
-    return ports[0] if ports else None
+    from serial.tools import list_ports
+    return pick_uno(list_ports.comports())
+
+
+def lan_ip():
+    """This laptop's address on the hotspot (no data is sent), or None when offline."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.0.2.1", 9))     # reserved test address: only selects the network card
+        return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        s.close()
 
 
 def jar_for(entry):
@@ -155,7 +190,7 @@ def add_row(entered, jar, batch):
            "batch": batch, "entered": entered, "jar": jar, "confirmed": False}
     state["rows"].append(row)
     new = not os.path.exists(LOG_FILE)
-    with open(LOG_FILE, "a", newline="") as f:
+    with open(LOG_FILE, "a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if new:
             w.writerow(CSV_HEAD)
@@ -191,7 +226,7 @@ def clear():
 # ------------------------------------------------------------ pit node (NodeMCU)
 def pit_log(event):
     new = not os.path.exists(PIT_LOG)
-    with open(PIT_LOG, "a", newline="") as f:
+    with open(PIT_LOG, "a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if new:
             w.writerow(["date", "time", "event", "level", "pump"])
@@ -296,7 +331,7 @@ a.btn{display:inline-flex;align-items:center;font-weight:700;border-radius:10px;
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header><div><h1>MineLoop hub · Station 2 water grading</h1>
-<div class="sub">Raspberry Pi hub · type the lab nephelometer reading; the Uno swings the outlet to jar A, B or C.</div></div>
+<div class="sub">Laptop hub · type the lab nephelometer reading; the Uno swings the outlet to jar A, B or C.</div></div>
 <span class="mode">MANUAL GRADING – operator reads the lab nephelometer</span></header>
 <div class="bar"><span>Uno link: <span id="status" class="bad">…</span></span>
 <label class="sub">Batch&nbsp;<input id="batch" style="font-size:16px;width:170px;padding:8px" placeholder="e.g. Batch 1"></label></div>
@@ -315,7 +350,7 @@ a.btn{display:inline-flex;align-items:center;font-weight:700;border-radius:10px;
 <section class="card" style="margin-top:16px"><div class="lbl">Pit pump (NodeMCU)</div>
 <div class="bar" style="margin:8px 0 0"><span>Node: <span id="pLink" class="bad">…</span></span><span>Level: <b id="pLevel">–</b></span><span>Pump: <b id="pPump">–</b></span>
 <button class="go" id="pRun">Run pump</button><button id="pStop">Stop pump</button></div><div class="hint" id="pMsg"></div></section>
-<section class="card" style="margin-top:16px"><div class="bar" style="margin:0;justify-content:space-between"><div class="lbl">Log (saved on the Pi in grading_log.csv)</div>
+<section class="card" style="margin-top:16px"><div class="bar" style="margin:0;justify-content:space-between"><div class="lbl">Log (saved on the laptop in grading_log.csv)</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/log.csv">Download CSV</a><button id="clear">Clear screen</button></div></div>
 <div class="logwrap"><table><thead><tr><th>#</th><th>Time</th><th>Batch</th><th class="r">Entered</th><th>Jar</th><th>Uno confirmed</th></tr></thead><tbody id="log"></tbody></table></div></section>
 </main><script>
@@ -328,7 +363,7 @@ const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/js
 $('f').onsubmit=e=>{e.preventDefault();post('/grade',{ntu:$('ntu').value,batch:$('batch').value});$('ntu').value='';$('ntu').focus()};
 $('safe').onclick=()=>post('/safe',{batch:$('batch').value});
 $('pRun').onclick=()=>post('/pit/run');$('pStop').onclick=()=>post('/pit/stop');
-$('clear').onclick=()=>{if(window.confirm('Clear the screen? (grading_log.csv on the Pi keeps everything)'))post('/clear')};
+$('clear').onclick=()=>{if(window.confirm('Clear the screen? (grading_log.csv on the laptop keeps everything)'))post('/clear')};
 const chart=$('chart');
 function draw(){const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;if(LA===null)return;const pL=40,pR=10,pT=10,pB=22,top=Math.round(LB*1.5);
 const y=v=>pT+(H-pT-pB)*(1-Math.min(v,top)/top);
@@ -347,7 +382,7 @@ $('tA').textContent='below '+LA+' NTU';$('tB').textContent=LA+' – '+LB+' NTU';
 ['A','B','C'].forEach(k=>{$('j'+k).classList.toggle('on',d.outlet===k);$('c'+k).textContent=rows.filter(r=>r.jar===k).length});
 $('status').textContent=d.link?'connected':'NOT connected – outlet held at C';$('status').className=d.link?'ok':'bad';
 $('log').innerHTML=rows.slice().reverse().map(r=>`<tr><td>${r.no}</td><td>${esc(r.time)}</td><td>${esc(r.batch)}</td><td class="r">${esc(r.entered)}</td><td><span class="pill" style="background:var(--${esc(r.jar)})">${esc(r.jar)}</span></td><td>${r.confirmed?'yes':'…'}</td></tr>`).join('');draw();
-}).catch(()=>{$('status').textContent='Pi not reachable';$('status').className='bad'})}
+}).catch(()=>{$('status').textContent='Hub not reachable';$('status').className='bad'})}
 poll();setInterval(poll,1000);
 }
 </script></body></html>"""
@@ -356,7 +391,7 @@ poll();setInterval(poll,1000);
 def main():
     global uno, LIMIT_A, LIMIT_B, PUMP_MAX_RUN_S
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", default=None, help="Uno serial port (default: auto, e.g. /dev/ttyACM0); 'none' = practice")
+    ap.add_argument("--port", default=None, help="Uno serial port (default: auto; e.g. COM5 on Windows, /dev/ttyACM0 on Linux); 'none' = practice")
     ap.add_argument("--web-port", type=int, default=5000)
     ap.add_argument("--no-uno", action="store_true", help="run without Station 2 (for example to test the pit node alone)")
     ap.add_argument("--pump-max-run", type=int, default=PUMP_MAX_RUN_S, help="fill timeout in seconds")
@@ -383,7 +418,12 @@ def main():
     if uno is not None:
         threading.Thread(target=reader, daemon=True).start()
         threading.Thread(target=heartbeat, daemon=True).start()
-    print(f"Dashboard: http://mineloop.local:{args.web_port}  (or http://<Pi IP>:{args.web_port})")
+    ip = lan_ip()
+    print(f"Dashboard on this laptop: http://localhost:{args.web_port}")
+    if ip:
+        print(f"From a phone, and HUB_HOST for the pit node: {ip} (port {args.web_port})")
+    else:
+        print("No network: join the hotspot and restart the hub before using a phone or the pit node.")
     app.run(host="0.0.0.0", port=args.web_port, debug=False)
 
 

@@ -63,7 +63,7 @@ export default function BatchesPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#1b1b22]">Dewatering Batches</h1>
             <p className="text-sm text-[#6b6b78]">
-              Voice-first and photo-backed pit-sludge batch intake linked to Raspberry Pi water
+              Voice-first and photo-backed pit-sludge batch intake linked to site hub water
               telemetry.
             </p>
           </div>

@@ -8,7 +8,7 @@
 
 This directory defines the architecture and design of the **Custom MineLoop CRM**—the batch-to-buyer traceability, quality-gating, and dispatch layer that connects on-site sludge processing to certified block sales.
 
-> **Production Stack ([D-22](../docs/DECISIONS.md)–[D-25](../docs/DECISIONS.md)):** Cloud-hosted **Next.js (TypeScript) + Tailwind CSS** frontend, **FastAPI (Python)** backend with native `HttpOnly` JWT authentication, and **Neon (PostgreSQL database only, `aws-ap-southeast-1`)**, paired with S3-compatible evidence storage and a local SQLite offline sync & GSM SMS Outbox daemon on the Raspberry Pi hub. All domain workflows, Quality Release Gate triggers, and SHA-256 `StageRecords` invariants are enforced at the database layer.
+> **Production Stack ([D-22](../docs/DECISIONS.md)–[D-25](../docs/DECISIONS.md)):** Cloud-hosted **Next.js (TypeScript) + Tailwind CSS** frontend, **FastAPI (Python)** backend with native `HttpOnly` JWT authentication, and **Neon (PostgreSQL database only, `aws-ap-southeast-1`)**, paired with S3-compatible evidence storage and a local SQLite offline sync & GSM SMS Outbox daemon on the hub laptop. All domain workflows, Quality Release Gate triggers, and SHA-256 `StageRecords` invariants are enforced at the database layer.
 
 ---
 
@@ -16,7 +16,7 @@ This directory defines the architecture and design of the **Custom MineLoop CRM*
 
 | Role | Primary Responsibilities in the CRM |
 | :--- | :--- |
-| **Plant Operator** | Starts and monitors dewatering batches, reviews Raspberry Pi / ESP32 telemetry summaries, logs block pressing and Grade B curing runs, and resolves system alerts. |
+| **Plant Operator** | Starts and monitors dewatering batches, reviews site hub / ESP32 telemetry summaries, logs block pressing and Grade B curing runs, and resolves system alerts. |
 | **QA / Lab Verifier** | Records moisture cross-checks and laboratory compression-strength test results, approving or rejecting batches at the **Quality Release Gate**. |
 | **Dispatch / Sales Manager** | Manages buyer profiles, creates dispatch orders exclusively from `Released` block inventory, generates QR-linked dispatch slips, and triggers buyer updates. |
 | **Buyer (Public QR View)** | Scans any block's QR code to open a read-only **QR Block Passport** verifying provenance, water recovery context, and strength certification—no login required. |
@@ -30,7 +30,7 @@ The CRM links every physical output back to its originating pit-sludge batch thr
 | Entity | Key Attributes | Relationships |
 | :--- | :--- | :--- |
 | **`Batches`** | `batch_id`, intake timestamp, flocculation log, dewatering status, cake-ready flag, operator ID | Parent to `WaterTelemetry` and `Blocks` |
-| **`WaterTelemetry`** | `telemetry_id`, `batch_id`, timestamp, Grade A / B / C volumes (from flowless weight-drop accounting), turbidity health status, fail-safe events | Belongs to `Batches`; ingested from [Raspberry Pi Hub](../code/README.md) |
+| **`WaterTelemetry`** | `telemetry_id`, `batch_id`, timestamp, Grade A / B / C volumes (from flowless weight-drop accounting), turbidity health status, fail-safe events | Belongs to `Batches`; ingested from [site hub](../code/README.md) |
 | **`Blocks`** | `block_id` / lot ID, `batch_id`, `product_line_id` (cement / geopolymer), product class (landscaping / masonry / paver, set after testing), press force, mass & density inspection record, Grade B curing log, `qr_token`, `status` (`Pressed`, `Curing`, `PendingTest`, `Released`, `Held`, `Dispatched`) | Belongs to `Batches`; linked to `QualityTests` and `Orders` |
 | **`QualityTests`** | `test_id`, `block_id` / lot ID, test date, compression-strength outcome (`Pass` / `Fail`), verifier ID, lab certificate / proof link | Governs `Blocks.status` transition |
 | **`Buyers`** | `buyer_id`, organization/contact name, delivery site, SMS phone number, WhatsApp notification preference | Parent to `Orders` |
@@ -80,7 +80,7 @@ Scanning a block's unique QR code resolves a public, read-only passport displayi
 
 > The hub ↔ CRM link is built in [`iot/`](iot/README.md) to the event contract in [System Design §10](../docs/SYSTEM-DESIGN.md#10-crm-integration) ([D-26](../docs/DECISIONS.md), [D-27](../docs/DECISIONS.md), [D-36](../docs/DECISIONS.md), [D-37](../docs/DECISIONS.md)).
 
-1. **Inbound hub events (`code/` → `crm/iot/` → `crm/backend/`):** the hub agent on the Raspberry Pi keeps every batch, grading, water, pump, fault and status event in an append-only SQLite outbox and pushes it to `POST /api/v1/edge/events` when the site is online. The backend stores each event once, replies with the highest gap-free sequence number it holds, and builds `Batches`, `WaterTelemetry`, SMS job status and the read-only hub registry from the events. Nothing is lost or doubled through internet outages.
+1. **Inbound hub events (`code/` → `crm/iot/` → `crm/backend/`):** the hub agent on the hub laptop keeps every batch, grading, water, pump, fault and status event in an append-only SQLite outbox and pushes it to `POST /api/v1/edge/events` when the site is online. The backend stores each event once, replies with the highest gap-free sequence number it holds, and builds `Batches`, `WaterTelemetry`, SMS job status and the read-only hub registry from the events. Nothing is lost or doubled through internet outages.
 2. **Outbound buyer messages (`crm/` → buyers):**
    - **WhatsApp** (Cloud API, or a `wa.me` link) when online ([D-34](../docs/DECISIONS.md)).
    - **SMS** through the site's GSM modem: the backend adds a job; the hub agent fetches it from `GET /api/v1/edge/sms-jobs`, sends it with [`send_sms.py`](../code/send_sms.py) and reports the result as an `sms.status` event. Live sending is off until the team switches it on.
@@ -111,4 +111,4 @@ Deferred until enough paired production and test data exist ([D-19](../docs/DECI
 | `schema/` | **Active** | Canonical PostgreSQL DDL (`001_initial_schema.sql`) with Quality Release Gate and hash-chain triggers. |
 | `backend/` | **Active** | Production FastAPI (Python) API, Alembic migrations, RBAC, hash-chain verification, notifications, and `pytest` suite. |
 | `frontend/` | **Active** | Production Next.js (App Router, TypeScript) CRM UI and public SSR QR Block Passport viewer. |
-| `integrations/pi_sync/` | **Active** | Raspberry Pi offline SQLite telemetry uploader and GSM SMS Outbox poller (`code/send_sms.py` bridge). |
+| `integrations/hub_sync/` | **Active** | Hub offline SQLite telemetry uploader and GSM SMS Outbox poller (`code/send_sms.py` bridge). |

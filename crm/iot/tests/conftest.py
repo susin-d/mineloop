@@ -27,7 +27,7 @@ def cfg(tmp_path: Path) -> AgentConfig:
             "MINELOOP_CRM_URL": "http://127.0.0.1:9",
             "MINELOOP_EDGE_DEVICE_KEY": "ml_edge_test",
             "MINELOOP_SITE_ID": "TN01",
-            "MINELOOP_HUB_ID": "pi3-bench",
+            "MINELOOP_HUB_ID": "laptop-bench",
             "MINELOOP_ALLOW_HTTP": "true",
             "MINELOOP_OUTBOX_DB": str(tmp_path / "outbox.db"),
             "MINELOOP_HUB_URL": "http://127.0.0.1:9",

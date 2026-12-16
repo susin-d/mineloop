@@ -1,7 +1,7 @@
 """Command line: python3 -m hub_agent <command>   (run from crm/iot/)
 
   doctor        check config, device map, outbox, clock, hub, CRM key and modem
-  run           the service loop (systemd runs this)
+  run           the service loop (start_agent.bat or systemd runs this)
   once          one pass of everything, then print what happened
   status        outbox numbers: pending, acked, last error, SMS ledger
   emit          append one event by hand (for hub step 2 testing or a missed entry)
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 from datetime import datetime, timedelta
@@ -68,7 +67,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
          "clock NOT synchronised: events are flagged clock_synced=false (fine offline)", warn=True)
     hub = step1_adapter.fetch_hub_state(cfg.hub_url)
     line(hub is not None, f"hub {cfg.hub_url}/state " + ("answers" if hub else "not answering "
-         "(start code/bench/pi_hub/mineloop_hub.py; the agent keeps working without it)"),
+         "(start code/bench/hub/mineloop_hub.py; the agent keeps working without it)"),
          warn=True)
     if not probs:
         try:
@@ -80,7 +79,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             line(False, f"CRM not reachable now ({exc}); events will wait in the outbox", warn=True)
     if cfg.sms_live:
         line(sms.python_has_pyserial(), "pyserial installed (needed for live SMS)")
-        line(os.path.exists(cfg.sms_port), f"modem port {cfg.sms_port} exists")
+        line(sms.modem_port_present(cfg.sms_port), f"modem port {cfg.sms_port} is connected")
     else:
         line(True, "SMS dry-run (MINELOOP_SMS_LIVE=false): jobs are shown, never sent")
     return 1 if bad else 0
@@ -186,7 +185,7 @@ def cmd_new_stream(args: argparse.Namespace) -> int:
         print("No outbox yet; nothing to do.")
         return 0
     if not args.yes:
-        print("Stop the agent service first (sudo systemctl stop mineloop-hub-agent), then run "
+        print("Stop the agent first (Ctrl+C in its window, or stop the Linux service), then run "
               "again with --yes. Use this only after the CRM answered 409 (seq conflict).")
         return 2
     ob = Outbox(db)

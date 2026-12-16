@@ -1,7 +1,7 @@
 """End to end on one machine: hub step 1 (practice mode) -> agent -> real CRM backend.
 
 Skipped unless the CRM backend (crm/backend, with uvicorn + aiosqlite) and Flask are
-installed. CI runs it in the `iot` job. Nothing touches real hardware: the hub runs
+installed. CI runs it in the `laptop-hub` job. Nothing touches real hardware: the hub runs
 with --port none (FakeUno) and SMS stays in dry-run.
 """
 
@@ -68,7 +68,7 @@ def crm(tmp_path: Path):
     get_settings.cache_clear()
     import uvicorn
     from app.main import create_app
-    from app.models.entities import Base, Site, User
+    from app.models.entities import Base, Site, SiteMembership, User
     from sqlalchemy.ext.asyncio import create_async_engine
 
     async def setup() -> None:
@@ -78,8 +78,11 @@ def crm(tmp_path: Path):
         async with eng.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
         async with async_sessionmaker(eng)() as s:
-            s.add_all([Site(site_code="TN01", name="Bench", district="-", state="-"),
-                       User(email="admin@mineloop.example", full_name="Admin", is_org_admin=True)])
+            site = Site(site_code="TN01", name="Bench", district="-", state="-")
+            admin = User(email="admin@mineloop.example", full_name="Admin", is_org_admin=True)
+            s.add_all([site, admin])
+            await s.flush()
+            s.add(SiteMembership(site_id=site.id, user_id=admin.id, role="OrgAdmin"))  # D-51
             await s.commit()
         await eng.dispose()
 
@@ -99,9 +102,9 @@ def crm(tmp_path: Path):
 @pytest.fixture
 def hub(tmp_path: Path):
     """Hub step 1 copied to a temp folder (its CSV logs land there, not in the repo)."""
-    hub_dir = tmp_path / "pi_hub"
+    hub_dir = tmp_path / "hub"
     hub_dir.mkdir()
-    shutil.copy(REPO / "code" / "bench" / "pi_hub" / "mineloop_hub.py", hub_dir)
+    shutil.copy(REPO / "code" / "bench" / "hub" / "mineloop_hub.py", hub_dir)
     port = _free_port()
     # Synthetic test-only limits (NOT bench values; real limits stay in local config, D-25).
     env = {**os.environ, "MINELOOP_GRADE_A_BELOW": "1", "MINELOOP_GRADE_B_UP_TO": "2"}
@@ -122,7 +125,7 @@ def test_bench_grading_reaches_the_crm(crm: str, hub, tmp_path: Path) -> None:
     admin = {"X-Dev-User-Email": "admin@mineloop.example"}
     site = _call("GET", crm + "/api/v1/sites", headers=admin)[0]
     key = _call("POST", f"{crm}/api/v1/sites/{site['id']}/edge-devices",
-                {"device_name": "pi3-bench"}, admin)["raw_api_key"]
+                {"device_name": "laptop-bench"}, admin)["raw_api_key"]
 
     # Operator grades three readings on the hub dashboard (synthetic values).
     batch = "BT-TN01-261211-01"
@@ -138,7 +141,7 @@ def test_bench_grading_reaches_the_crm(crm: str, hub, tmp_path: Path) -> None:
 
     cfg = AgentConfig.load(tmp_path / "none.env", environ={
         "MINELOOP_CRM_URL": crm, "MINELOOP_EDGE_DEVICE_KEY": key, "MINELOOP_ALLOW_HTTP": "true",
-        "MINELOOP_SITE_ID": "TN01", "MINELOOP_HUB_ID": "pi3-bench",
+        "MINELOOP_SITE_ID": "TN01", "MINELOOP_HUB_ID": "laptop-bench",
         "MINELOOP_OUTBOX_DB": str(tmp_path / "outbox.db"), "MINELOOP_HUB_URL": hub_url,
         "MINELOOP_HUB_LOG_DIR": str(hub_dir), "MINELOOP_ASSUME_CLOCK_SYNCED": "true",
     })

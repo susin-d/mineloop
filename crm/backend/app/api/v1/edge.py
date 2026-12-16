@@ -1,4 +1,4 @@
-"""Raspberry Pi Edge Hub sync & GSM SMS Outbox endpoints (X-Device-Key auth)."""
+"""Site Hub sync & GSM SMS Outbox endpoints (X-Device-Key auth)."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ async def claim_sms_outbox(
     device: EdgeDevice = Depends(get_edge_device),
     db: AsyncSession = Depends(get_db),
 ) -> list[SmsOutbox]:
-    """Claim pending SMS jobs for this quarry site's Raspberry Pi GSM modem."""
+    """Claim pending SMS jobs for this quarry site's hub GSM modem."""
     items = (
         await db.execute(
             select(SmsOutbox)

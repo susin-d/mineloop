@@ -16,11 +16,11 @@ This directory maintains the authoritative list of **MineLoop** physical, electr
 
 | Component | System Stage | Role & Use | Status |
 | :--- | :--- | :--- | :--- |
-| **Raspberry Pi** *(Main Edge Hub)* | Stage 4 — Edge Control | Runs process orchestration, hosts the local live operator dashboard, stores persistent telemetry logs, syncs batch/quality records with the [Custom MineLoop CRM](../crm/README.md), and dispatches cellular GSM SMS alerts and buyer updates. | `Active Architecture` |
+| **Laptop** *(Site Hub, [D-53](../docs/DECISIONS.md))* | Stage 4 — Edge Control | Runs process orchestration, hosts the local live operator dashboard, stores persistent telemetry logs, syncs batch/quality records with the [Custom MineLoop CRM](../crm/README.md), and dispatches cellular GSM SMS alerts and buyer updates. | `Active Architecture` |
 | **ESP32** *(Backup & Distributed IoT Nodes)* | Stage 4 — Field Control | Provides redundant failover supervision alongside distributed field sensing and actuation across stations (level shutoff, load-cell tracking, turbidity grading, fail-safe diverter control, and E-stop monitoring). | `Active Architecture` |
-| **Neoway M590 GSM Cellular Modem** | Stage 4 — Offline Comms | Serial cellular modem (`8-N-1` AT-command interface via USB-to-serial or Raspberry Pi UART) driven by [`code/send_sms.py`](../code/send_sms.py) to send offline GSM-03.38 SMS operator alerts and buyer dispatch notifications. | `Active` |
+| **Neoway M590 GSM Cellular Modem** | Stage 4 — Offline Comms | Serial cellular modem (`8-N-1` AT-command interface via a USB-to-serial adapter) driven by [`code/send_sms.py`](../code/send_sms.py) to send offline GSM-03.38 SMS operator alerts and buyer dispatch notifications. | `Active` |
 | **Active SMS-Capable SIM Card** | Stage 4 — Offline Comms | Provides cellular network registration (`AT+CREG?`) and mobile-originated SMS capability for the Neoway M590 modem at remote quarry sites. *(Keep SIM PINs and phone numbers out of tracked files.)* | `Active` |
-| **USB-to-Serial Adapter / UART Link** | Stage 4 — Offline Comms | Connects the Neoway M590 GSM modem to the Raspberry Pi host (or test workstation) for serial AT-command communication. | `Active` |
+| **USB-to-Serial Adapter** | Stage 4 — Offline Comms | Connects the Neoway M590 GSM modem to the hub laptop for serial AT-command communication. Use 3.3 V logic. | `Active` |
 
 ---
 
@@ -70,7 +70,9 @@ Parts in hand for the bench prototype ([D-12](../docs/DECISIONS.md)). Wiring is 
 
 | Component | Role on the Bench | Status |
 | :--- | :--- | :--- |
-| **Raspberry Pi 3** | Hub: batch state machine, dashboard on Wi-Fi hotspot, CSV log, SMS | `Active` (model to confirm) |
+| **Laptop** | Hub: dashboard, CSV log, batch state machine and SMS (planned) | `Active` ([D-53](../docs/DECISIONS.md)) |
+| **USB-to-Serial Adapter (3.3 V logic)** | Connects the GSM modem to the laptop | `Active` (confirm one is in hand) |
+| **Raspberry Pi 3** | Earlier bench hub | `Deprecated` — replaced by the laptop ([D-53](../docs/DECISIONS.md)) |
 | **NodeMCU** | Pit node: feed-pump relay and level probe | `Active` |
 | **Arduino Mega** | Station 1: load cells via HX711, restart button, E-stop sense, alarm LED | `Active` |
 | **Arduino Uno** | Station 2: turbidity sensor and outlet servo | `Active` (availability to confirm) |
@@ -90,5 +92,5 @@ Parts in hand for the bench prototype ([D-12](../docs/DECISIONS.md)). Wiring is 
 
 1. **Add new components** to the matching category table above (`Compute, Control & Communications`, `Sensors & Safety Instrumentation`, `Process Equipment & Actuators`, or `Consumables & Traceability Inputs`) with its **System Stage**, **Role & Use**, and **Status** (`Active`, `Active Architecture`, `Planned`, or `Deprecated`).
 2. **Keep specifications honest and scale-agnostic:** Do not add unverified part ratings, capacities, NTU cutoffs, mix ratios, or prices. When a specific model or sensor is calibrated or field-validated, record the raw evidence under [`research/`](../research/README.md) and reference its `PRF-XXX` ID.
-3. **Preserve fail-safe & architecture alignment:** Any new sensor, valve, or controller entry must reflect the **Raspberry Pi + ESP32** dual-tier architecture and **fail-safe-to-Grade-C** safety rules defined in [`code/README.md`](../code/README.md).
+3. **Preserve fail-safe & architecture alignment:** Any new sensor, valve, or controller entry must reflect the **site hub + ESP32** dual-tier architecture and **fail-safe-to-Grade-C** safety rules defined in [`code/README.md`](../code/README.md).
 4. **Update status rather than deleting history silently:** If a component is replaced, mark or remove it in alignment with [`AGENTS.md`](../AGENTS.md) so superseded parts are not accidentally reintroduced.

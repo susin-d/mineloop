@@ -1,4 +1,4 @@
-// MineLoop - Station 2 outlet servo, driven from the Pi or laptop over USB
+// MineLoop - Station 2 outlet servo, driven from the laptop hub over USB
 // Wiring: servo signal (orange) -> D9; servo red/brown -> separate 5 V supply
 //         (red power board) with its GND joined to the Uno GND.
 // Commands over USB serial (9600 baud), one character each:

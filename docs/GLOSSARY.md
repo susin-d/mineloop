@@ -22,7 +22,7 @@
 | **Load cell** | Sensor that measures weight. |
 | **HX711** | Amplifier board that reads load cells for a microcontroller. |
 | **Flowless water accounting** | Working out water volume per grade from the bag's weight loss instead of a flow meter. |
-| **Hub / node** | The hub (Raspberry Pi) coordinates; nodes (microcontroller boards) read sensors and drive actuators at each station. |
+| **Hub / node** | The hub (a program on the bench laptop, [D-53](DECISIONS.md)) coordinates; nodes (microcontroller boards) read sensors and drive actuators at each station. |
 | **Watchdog** | Timer that makes a node go safe if it stops hearing from the hub. |
 | **E-stop** | Emergency-stop switch that cuts pump power directly. |
 | **OPC** | Ordinary Portland Cement. |
