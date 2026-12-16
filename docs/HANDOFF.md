@@ -18,7 +18,7 @@ The production backend uses CRM_SUPER_ADMIN_ID for a single designated account. 
 
 ## CRM deployment repair (2026-12-15)
 
-Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Integrated the PR #8 redesign and its site dashboard API. Production uses API_INTERNAL_URL for same-origin API requests. Database credentials are scoped to production. Verify /readyz, migration 0003_edge_events and authenticated dashboard access after rollout.
+Restored hub event, SMS job and site monitoring routes and the Hubs web client. The API serves liveness at `GET /` and `GET /healthz`. Integrated the PR #8 redesign and its site dashboard API. Production uses API_INTERNAL_URL for same-origin API requests. Database credentials are scoped to production. PR #11 deployed from main at df5ff72. Verified the redesigned landing page, API root, /readyz and missing-passport response through both origins. Applied Alembic through 0003_edge_events to an empty public schema, enabled row-level security and revoked direct public, anon and authenticated table privileges on the CRM tables. The hosted database uses the Supabase session pooler. Repeat these protections for new tables. Next, verify authenticated dashboard access with an approved site account.
 
 ## Purpose
 
