@@ -5,43 +5,167 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>MineLoop · Control center</title>
     <style>
+      [hidden] {
+        display: none !important;
+      }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: #f3f5f2;
-        color: #162f2b;
+        background: #f4f2f7;
+        color: #1b1b22;
         font:
-          15px/1.45 system-ui,
+          14px/1.5 Poppins,
+          "Segoe UI",
+          system-ui,
           sans-serif;
       }
+      body {
+        display: grid;
+        grid-template-columns: 192px minmax(0, 1fr);
+        max-width: 1600px;
+        margin: auto;
+      }
       header {
-        background: #103932;
-        color: white;
-        padding: 18px 5%;
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        padding: 36px 16px;
+        border-right: 1px solid #ebe8f0;
+      }
+      header strong,
+      nav a {
         display: flex;
         align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
+        gap: 10px;
       }
       header strong {
-        font-size: 22px;
-        letter-spacing: -1px;
+        font-size: 21px;
+        letter-spacing: -0.7px;
+        font-weight: 600;
       }
-      header span {
-        color: #bde5d0;
+      nav {
+        display: grid;
+        gap: 4px;
+        margin-top: 32px;
+      }
+      nav a {
+        border: none;
+        background: transparent;
+        border-radius: 14px;
+        text-decoration: none;
+        min-height: 46px;
+      }
+      nav a[aria-current] {
+        background: #252337;
+        color: white;
       }
       main {
-        width: min(1180px, 92%);
-        margin: 26px auto;
+        width: 94%;
+        max-width: 1280px;
+        margin: 32px auto 80px;
+      }
+      .heading {
+        margin-bottom: 20px;
+      }
+      .heading h1 {
+        margin: 0;
+        font-weight: 600;
+      }
+      #mode {
+        background: #e9ddfb;
+        padding: 7px 13px;
+        border-radius: 24px;
+      }
+      #summary h2 {
+        margin: 0;
+        font-size: 21px;
+      }
+      #summary p:empty {
+        display: none;
+      }
+      #operation {
+        margin: 8px 0;
+      }
+      #alarm {
+        color: #92241f;
+        font-weight: 600;
+      }
+      #graphs article {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      #graphs output {
+        font-size: 26px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      #graphs article:first-child {
+        background: #dcebfb;
+      }
+      #graphs article:nth-child(2) {
+        background: #e9ddfb;
+      }
+      #graphs,
+      #parts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      [id] {
+        scroll-margin-top: 20px;
+      }
+      @media (max-width: 1199px) {
+        #graphs,
+        #parts {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 767px) {
+        body {
+          display: block;
+        }
+        header {
+          position: static;
+          height: auto;
+          padding: 16px 4% 0;
+          border: none;
+        }
+        main {
+          margin: 16px auto 106px;
+          width: 92%;
+        }
+        nav {
+          position: fixed;
+          bottom: 12px;
+          left: 3%;
+          right: 3%;
+          z-index: 3;
+          grid-template-columns: repeat(4, 1fr);
+          background: white;
+          padding: 6px;
+          border-radius: 25px;
+          box-shadow: 0 4px 28px #281e5026;
+        }
+        nav a {
+          flex-direction: column;
+          gap: 3px;
+          padding: 7px 0;
+          font-size: 11px;
+        }
+        #parts {
+          grid-template-columns: 1fr;
+        }
       }
       section,
       article,
       form#login {
         background: white;
-        border: 1px solid #dce4df;
-        border-radius: 15px;
+        border: 1px solid #ebe8f0;
+        border-radius: 22px;
+        box-shadow:
+          0 1px 2px #1b1b220a,
+          0 8px 24px #281e500d;
         padding: 20px;
         min-width: 0;
       }
@@ -77,12 +201,12 @@
       a,
       select {
         font: inherit;
-        border-radius: 9px;
+        border-radius: 24px;
         min-height: 43px;
         padding: 10px 14px;
-        border: 1px solid #ccd9d2;
+        border: 1px solid #d9d5e2;
         background: white;
-        color: #173c33;
+        color: #252337;
         max-width: 100%;
       }
       button,
@@ -93,14 +217,14 @@
       }
       button:hover,
       a:hover {
-        background: #e0f3e6;
+        background: #e9ddfb;
       }
       .go {
-        background: #096247;
+        background: #1b1b22;
         color: white;
       }
       .go:hover {
-        background: #084939;
+        background: #34343f;
       }
       .danger,
       .danger:hover {
@@ -113,7 +237,7 @@
       }
       #login {
         max-width: 410px;
-        margin: 12vh auto;
+        margin: 24px auto;
       }
       #login input {
         width: 100%;
@@ -129,7 +253,7 @@
       }
       small,
       .muted {
-        color: #516963;
+        color: #646473;
       }
       article {
         padding: 16px;
@@ -191,7 +315,7 @@
         margin: 0;
         list-style: none;
       }
-      svg {
+      article svg {
         width: 100%;
         height: 85px;
         background: linear-gradient(transparent 96%, #e5ece9 96%);
@@ -201,6 +325,7 @@
         min-height: 35px;
         padding: 6px 10px;
       }
+      #loginError,
       #error {
         color: #a52824;
         font-weight: bold;
@@ -243,28 +368,102 @@
   </head>
   <body>
     <header>
-      <strong>MineLoop</strong><span>Control center</span
-      ><span id="mode" class="push">LOCAL</span
-      ><button id="logout" hidden>Sign out</button>
+      <strong
+        ><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <defs>
+            <linearGradient id="ml-mark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#b48ae8" />
+              <stop offset="0.55" stop-color="#6f9fe6" />
+              <stop offset="1" stop-color="#4fc3b0" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="5"
+            y="22"
+            width="30"
+            height="13"
+            rx="4"
+            fill="none"
+            stroke="url(#ml-mark)"
+            stroke-width="3"
+          />
+          <path
+            d="M20 4c4.8 5.6 7.2 9.4 7.2 12.3A7.2 7.2 0 0 1 12.8 16.3C12.8 13.4 15.2 9.6 20 4Z"
+            fill="url(#ml-mark)"
+          />
+          <path
+            d="M12 28.5h16"
+            stroke="url(#ml-mark)"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >MineLoop</strong
+      >
+      <nav hidden>
+        <a href="#overview"
+          ><svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+          >Overview</a
+        ><a href="#controls"
+          ><svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"
+            /></svg
+          >Controls</a
+        ><a href="#health"
+          ><svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M2 12h5l3-8 4 16 3-8h5" /></svg
+          >Health</a
+        ><a href="#activity"
+          ><svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M4 5h16M4 12h16M4 19h10" /></svg
+          >Activity</a
+        >
+      </nav>
     </header>
-    <div id="notice" role="alert"></div>
-    <main>
-      <form id="login">
-        <h1>Operator sign in</h1>
-        <p>Use the password set on this hub.</p>
-        <label
-          >Password<input
-            required
-            type="password"
-            id="password"
-            autocomplete="current-password"
-        /></label>
-        <button class="go">Sign in</button>
-      </form>
+    <main id="overview">
+      <div class="row heading">
+        <h1>Control center</h1>
+        <span id="mode" class="push">LOCAL</span
+        ><button id="logout" hidden>Sign out</button>
+      </div>
+      <div id="notice" role="alert"></div>
       <div id="panel" hidden>
         <section id="summary">
           <div class="row">
-            <h1 id="title"></h1>
+            <h2 id="title"></h2>
             <button class="danger push" data-act="stop">Safe stop</button>
           </div>
           <p id="operation"></p>
@@ -272,7 +471,21 @@
           <p id="alarm"></p>
           <small id="updated"></small>
         </section>
-        <section>
+        <div id="controls"></div>
+        <form id="login" hidden>
+          <h2>Unlock equipment controls</h2>
+          <p>Use the password set on this hub.</p>
+          <label
+            >Password<input
+              required
+              type="password"
+              id="password"
+              autocomplete="current-password"
+          /></label>
+          <button class="go">Sign in</button>
+          <p id="loginError" role="alert"></p>
+        </form>
+        <section id="actions">
           <h2>Local controls</h2>
           <div class="row">
             <button class="go" id="run" data-act="pit/run">Start pump</button
@@ -306,7 +519,7 @@
           >
         </section>
         <div class="grid" id="graphs"></div>
-        <div class="row">
+        <div class="row" id="health">
           <h2>Component health</h2>
           <select id="filter" class="push" aria-label="Filter components">
             <option value="">All components</option>
@@ -322,7 +535,7 @@
           operation has not been verified.
         </p>
         <div id="parts" class="grid"></div>
-        <div class="grid">
+        <div class="grid" id="activity">
           <section>
             <h2>Activity</h2>
             <ul id="events"></ul>
@@ -332,7 +545,7 @@
             <ul id="readings"></ul>
           </section>
         </div>
-        <div class="row">
+        <div class="row" id="exports">
           <a href="/history.csv">Activity CSV</a
           ><a id="csv" href="/log.csv">Grade CSV</a>
         </div>
@@ -343,23 +556,43 @@
         put = (id, v) => (el(id).textContent = v);
       const clock = (t) => new Date(t * 1000).toLocaleTimeString();
       let state,
-        active = false,
+        active = true,
         busy = false,
-        last = 0;
+        last = Date.now();
       function make(tag, text, cls = "") {
         let n = document.createElement(tag);
         n.textContent = text;
         n.className = cls;
         return n;
       }
-      function signed(on) {
-        active = on;
-        el("login").hidden = on;
-        el("panel").hidden = el("logout").hidden = !on;
-        if (!on) {
-          put("mode", "LOCAL");
-          state = null;
+      const links = document.querySelectorAll("nav a");
+      function highlight() {
+        let current = links[0];
+        for (const link of links) {
+          if (
+            document.querySelector(link.hash).getBoundingClientRect().top <= 60
+          )
+            current = link;
+          link.removeAttribute("aria-current");
         }
+        if (window.scrollY + innerHeight >= document.body.scrollHeight - 2)
+          current = links[3];
+        current.setAttribute("aria-current", "location");
+      }
+      addEventListener("scroll", highlight);
+      function access(view, control, practice) {
+        active = view;
+        el("panel").hidden = false;
+        document.querySelector("nav").hidden = !view;
+        for (const child of el("panel").children) {
+          if (child.hidden === view) child.hidden = !view;
+        }
+        el("login").hidden = control;
+        el("actions").hidden = el("exports").hidden = !control;
+        el("logout").hidden = !control || practice;
+        document.querySelector("[data-act=stop]").hidden = !control;
+        if (!view) state = null;
+        highlight();
       }
       function parts() {
         if (!state) return;
@@ -387,7 +620,7 @@
       el("filter").onchange = parts;
       function chart(name, vals) {
         let box = make("article", "");
-        box.append(make("strong", name + " · " + (vals.at(-1) ?? "—")));
+        box.append(make("strong", name), make("output", vals.at(-1) ?? "—"));
         let valid = vals.filter(Number.isFinite);
         if (!valid.length) {
           box.append(make("p", "Awaiting readings"));
@@ -415,7 +648,7 @@
         });
         line.setAttribute("d", d);
         line.setAttribute("fill", "none");
-        line.setAttribute("stroke", "#0b805e");
+        line.setAttribute("stroke", "#257de0");
         line.setAttribute("stroke-width", "3");
         line.setAttribute("stroke-linecap", "round");
         svg.append(line);
@@ -429,6 +662,12 @@
         return box;
       }
       function render(s) {
+        if (
+          !state ||
+          state.canControl !== s.canControl ||
+          state.practice !== s.practice
+        )
+          access(true, s.canControl, s.practice);
         state = s;
         last = Date.now();
         document.body.classList.remove("stale");
@@ -548,7 +787,10 @@
           signal: AbortSignal.timeout(3500),
         });
         if (r.status === 401) {
-          signed(false);
+          if (path !== "login") {
+            access(false, false, false);
+            if (path !== "state") active = true;
+          }
           throw Error("Sign in required. Check your password.");
         }
         if (!r.ok)
@@ -574,17 +816,25 @@
         try {
           put("error", "");
           await api(path, data);
-          signed(path !== "logout");
+          if (path === "login" || path === "logout") {
+            active = true;
+            await poll();
+            return;
+          }
           if (active) {
             put("error", "Request accepted · check board reports");
             await poll();
           } else put("notice", "");
         } catch (e) {
-          put(active ? "error" : "notice", e.message);
+          put(
+            path === "login" ? "loginError" : !active ? "notice" : "error",
+            e.message,
+          );
         }
       }
       el("login").onsubmit = (e) => {
         e.preventDefault();
+        put("loginError", "");
         act("login", { password: el("password").value });
         el("password").value = "";
       };
@@ -604,6 +854,7 @@
                 ? act("grade", { ntu: "x", batch: el("batch").value })
                 : act(b.dataset.act)),
         );
+      poll();
       setInterval(() => {
         if (active && Date.now() - last > 4000) {
           put(

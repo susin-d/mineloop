@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import getpass
 import hashlib
 import hmac
 import io
@@ -55,6 +54,8 @@ def local():
 @app.before_request
 def protect():
     loop = local()
+    if loop and request.host.split(":")[0] not in ("localhost", "127.0.0.1"):
+        abort(403)
     if not loop and (
         not request.is_secure or request.host.split(":")[0] != str(lan.ip)
     ):
@@ -70,6 +71,8 @@ def protect():
         if not isinstance(request.get_json(silent=True), dict):
             abort(400)
     if request.path in ("/", "/login") or (loop and request.path == "/state"):
+        return
+    if loop and center.practice and request.path != "/logout":
         return
     if not session.get("operator") or session["operator"] not in sessions:
         abort(401)
@@ -129,6 +132,7 @@ def snapshot():
         return jsonify(
             at=time.time(),
             practice=c.practice,
+            canControl=(local() and c.practice) or session.get("operator") in sessions,
             components=inspect(c),
             fault=c.fault,
             ack=c.ack,
@@ -346,11 +350,9 @@ def main():
     practice = args.port == "none"
     password = os.getenv("MINELOOP_OPERATOR_PASSWORD", "").encode()
     key = os.getenv("PIT_KEY", "").encode()
-    if practice and not password:
-        password = getpass.getpass(
-            "Choose a practice password (at least 12 characters): "
-        ).encode()
-    if len(password) < 12 or args.pump_max_run <= 0:
+    if practice:
+        password = b""
+    if (not practice and len(password) < 12) or args.pump_max_run <= 0:
         parser.error(
             "Set MINELOOP_OPERATOR_PASSWORD (12+ characters) and a positive timeout"
         )

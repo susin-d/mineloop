@@ -4,6 +4,10 @@
 
 ---
 
+## Local dashboard access (2026-12-16)
+
+D-55 opens practice directly with simulated controls. Local bench viewing opens read-only. Operator sign-in still protects bench commands, exports and LAN viewing. Next, verify operator unlock and session expiry on the supervised bench before commissioning.
+
 ## Laptop Control Center (2026-12-16)
 
 [Practice instructions](../code/bench/README.md#practice) cover the pit, Mega and Uno. Component status flows to the CRM for monitoring only. Practice checks cover simulated faults, reset and a local CRM. The Mega reports raw counts. Physical interlocks, actual flow and position, calibration, live alerts and automated batches remain unverified. Commission each board under supervision before integrated hardware tests. The project owner confirmed patent filing and authorized public integration on 2026-12-16.

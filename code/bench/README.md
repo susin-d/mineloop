@@ -115,7 +115,7 @@ Double-click `hub/start_hub.bat` on Windows or run from the repository root with
 python code/bench/hub/mineloop_hub.py --port none
 ```
 
-Choose a temporary password of at least 12 characters. Open [the local console](http://127.0.0.1:5000), sign in and check the PRACTICE banner. Synthetic limits and simulated station readings stay under `hub/practice/` or in memory. Practice uses loopback only and opens no serial ports. Leave the production agent stopped. Use Ctrl+C to exit.
+Open [the local console](http://127.0.0.1:5000) without signing in and check the PRACTICE banner. Synthetic limits and simulated station readings stay under `hub/practice/` or in memory. Practice uses loopback only and opens no serial ports. Leave the production agent stopped. Use Ctrl+C to exit. On a real bench the laptop opens in read-only mode. Unlock Controls for hardware actions and exports. LAN users must sign in before viewing.
 
 For automated checks with the backend and IoT test dependencies installed, run `python -m pytest code/bench/hub crm/iot/tests` and run `python -m pytest` inside `crm/backend`. The end-to-end test uses a temporary local CRM and dry-run messaging.
 

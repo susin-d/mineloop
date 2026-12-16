@@ -20,9 +20,22 @@ def c(tmp_path, monkeypatch):
     controller.db.close()
 
 
+def test_passwordless_practice(c):
+    client = hub.app.test_client()
+    assert client.get("/state").json["canControl"]
+    assert client.get("/history.csv").status_code == 200
+    assert client.get("/state", base_url="http://example.org").status_code == 403
+    assert client.post("/pit/run", json={}).status_code == 403
+    headers = {"X-Control": "local"}
+    assert client.post("/pit/run", json={}, headers={**headers, "Origin": "https://example.org"}).status_code == 403
+    assert client.post("/pit/run", json={}, headers=headers).status_code == 200
+
+
 def test_access(c):
+    c.practice = False
     app = hub.app.test_client()
     headers = {"X-Control": "local"}
+    assert not app.get("/state").json["canControl"]
     for action in ("grade", "pit/run", "reset", "stop", "safe", "ack", "diagnose"):
         assert app.post("/" + action, json={}, headers=headers).status_code == 401
     assert app.get("/history.csv").status_code == 401
@@ -33,6 +46,7 @@ def test_access(c):
         ).status_code
         == 200
     )
+    assert app.get("/state").json["canControl"]
     assert app.post("/pit/run", json={}).status_code == 403
     assert (
         app.post(
@@ -211,6 +225,7 @@ def test_practice_isolated_from_live_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(threading.Thread, "start", start)
     hub.main()
     try:
+        assert not hub.password
         assert servers == ["127.0.0.1"]
         state = hub.app.test_client().get("/state").get_json()
         assert state["practice"] and state["link"]
