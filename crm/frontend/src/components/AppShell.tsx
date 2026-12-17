@@ -24,6 +24,19 @@ const NAV_ITEMS = [
   { href: "/hubs", label: "Site hubs", shortLabel: "Hubs", icon: Radio },
 ];
 
+// The laptop dashboard's eight views, mirrored read-only in the CRM (D-85, D-86).
+// Paths match the hub's own pages (http://127.0.0.1:5000/<path>).
+export const HUB_VIEWS = [
+  { href: "/hubs", label: "Overview" },
+  { href: "/hubs/mega", label: "Station 1" },
+  { href: "/hubs/uno", label: "Station 2" },
+  { href: "/hubs/pit", label: "Station 3" },
+  { href: "/hubs/signals", label: "Signals" },
+  { href: "/hubs/firmware", label: "Firmware" },
+  { href: "/hubs/health", label: "Health" },
+  { href: "/hubs/activity", label: "Activity" },
+];
+
 /** MineLoop mark: a water drop resting on a block (closed loop of water and cake). */
 export function MineLoopMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -130,6 +143,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
+                if (item.href === "/hubs")
+                  return (
+                    <div key={item.href} role="group" aria-label={item.label} className="mt-3 grid gap-1">
+                      <span className="flex items-center gap-2 px-[13px] pb-1 text-xs font-semibold uppercase tracking-wide text-[#6b6b78] max-lg:justify-center">
+                        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                        <span className="hidden lg:inline">{item.label}</span>
+                      </span>
+                      {HUB_VIEWS.map((view, i) => (
+                        <Link
+                          key={view.href}
+                          href={view.href}
+                          aria-current={pathname === view.href ? "page" : undefined}
+                          aria-label={`Site hubs · ${view.label}`}
+                          title={view.label}
+                          className="ml-nav-item group"
+                        >
+                          <i
+                            aria-hidden="true"
+                            className="font-mono-code text-xs font-semibold not-italic opacity-75 group-aria-[current=page]:text-[#c8bcff] group-aria-[current=page]:opacity-100"
+                          >
+                            {String(i + 1).padStart(2, "0")}
+                          </i>
+                          <span className="hidden lg:inline">{view.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  );
                 return (
                   <Link
                     key={item.href}
