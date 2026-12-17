@@ -1,5 +1,5 @@
 // Hidden demo control panel for the local MineLoop hub dashboard.
-// Trigger: Ctrl+Shift+D or 5 rapid clicks on the MineLoop brand header.
+// Trigger: Alt+Shift+D or 5 rapid clicks on the MineLoop brand header.
 
 const STYLE = `
 #ml-demo-drawer {
@@ -152,7 +152,7 @@ export function mountDemoPanel(onUpdate) {
   let open = false;
   let tab = "mode";
   let cfg = null;
-  let statusText = "Ready · Ctrl+Shift+D to toggle";
+  let statusText = "Ready · Alt+Shift+D to toggle";
 
   async function apiDemo(body) {
     const res = await fetch("/api/demo", {
@@ -201,9 +201,9 @@ export function mountDemoPanel(onUpdate) {
     }
   }
 
-  // Secret trigger 1: Ctrl+Shift+D
+  // Secret trigger 1: Alt+Shift+D (avoids Chrome's Ctrl+Shift+D bookmark shortcut)
   window.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") {
+    if (e.altKey && e.shiftKey && e.key.toLowerCase() === "d") {
       e.preventDefault();
       setOpen(!open);
     } else if (e.key === "Escape" && open) {

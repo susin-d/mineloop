@@ -1,7 +1,7 @@
 "use client";
 
 // Hidden right-side demo control drawer for the CRM workspace.
-// Trigger: Ctrl+Shift+D or 5 rapid clicks on the MineLoop brand mark.
+// Trigger: Alt+Shift+D or 5 rapid clicks on the MineLoop brand mark.
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
@@ -108,7 +108,7 @@ export function HiddenDemoPanel({
   const [ntuInput, setNtuInput] = useState("15.2");
   const [batchInput, setBatchInput] = useState("B-DEMO-05");
   const [faultInput, setFaultInput] = useState(state.hub.fault);
-  const [statusNote, setStatusNote] = useState("Ctrl+Shift+D to toggle");
+  const [statusNote, setStatusNote] = useState("Alt+Shift+D to toggle");
 
   useEffect(() => {
     const sync = () => {

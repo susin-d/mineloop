@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") {
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
         setDemoOpen((v) => !v);
       } else if (e.key === "Escape") {
@@ -91,10 +91,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const handleBrandClick = () => {
+  const handleBrandClick = (e: React.MouseEvent) => {
     const now = Date.now();
     logoClicks.current = logoClicks.current.filter((t) => now - t < 2500);
     logoClicks.current.push(now);
+    if (logoClicks.current.length >= 2) {
+      e.preventDefault();
+    }
     if (logoClicks.current.length >= 5) {
       logoClicks.current = [];
       setDemoOpen((v) => !v);
@@ -156,7 +159,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (userName) return mountAssistant(crmApi.ask, "CRM " + (NAV_ITEMS.find(
       item => pathname === item.href || pathname.startsWith(item.href + "/")
-    )?.label ?? "workspace"));
+    )?.label ?? "workspace"), { stt: crmApi.stt, tts: crmApi.tts });
   }, [userName, pathname]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
