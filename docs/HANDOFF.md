@@ -4,6 +4,10 @@
 
 ---
 
+## USB connections (2026-12-17)
+
+Verified that only Overview serves the USB connections section (D-69). Use Overview for port assignments and Signals for traffic. The station view checks below remain pending for live data.
+
 ## Station views (2026-12-17)
 
 Verified all three read-only station pages and their filtered Signals links locally (D-68). No fresh station readings were available. Next, check the populated views and operator alerts with simulated telemetry.
