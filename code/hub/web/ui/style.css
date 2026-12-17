@@ -85,32 +85,24 @@ main {
   color: #92241f;
   font-weight: 600;
 }
-#graphs article {
+:is(#loadTrend, #ntuTrend) article {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-#graphs output {
+:is(#loadTrend, #ntuTrend) output {
   font-size: 26px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-#graphs article:first-child {
+#ntuTrend article {
   background: #dcebfb;
 }
-#graphs article:nth-child(2) {
+#loadTrend article {
   background: #e9ddfb;
-}
-#graphs {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 [id] {
   scroll-margin-top: 20px;
-}
-@media (max-width: 1199px) {
-  #graphs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 767px) {
   body {

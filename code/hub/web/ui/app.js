@@ -58,6 +58,9 @@ function parts() {
         make("p", c.detail),
         make("small", c.at ? "Last report " + clock(c.at) : "No sample"),
       );
+      if (name === "CPU" || name === "RAM") {
+        appendTrend(box, state.samples.map((sample) => sample[name]));
+      }
       grid.append(box);
     }
     if (grid.childElementCount) groups.append(make("h2", title), grid);
@@ -69,10 +72,14 @@ if (el("filter")) el("filter").onchange = parts;
 function chart(name, vals) {
   let box = make("article", "");
   box.append(make("strong", name), make("output", vals.at(-1) ?? "—"));
-  let valid = vals.filter(Number.isFinite);
+  appendTrend(box, vals);
+  return box;
+}
+function appendTrend(box, vals) {
+  const valid = vals.filter(Number.isFinite);
   if (!valid.length) {
     box.append(make("p", "Awaiting readings"));
-    return box;
+    return;
   }
   let lo = Math.min(...valid),
     hi = Math.max(...valid);
@@ -107,7 +114,6 @@ function chart(name, vals) {
       "Range " + lo + " – " + hi + " · " + valid.length + " samples",
     ),
   );
-  return box;
 }
 function render(s) {
   if (
@@ -204,22 +210,11 @@ function render(s) {
     );
     if (!s.rows.length) put("grades", "No samples graded this session.");
   }
-  if (el("graphs"))
-    el("graphs").replaceChildren(
-      chart(
-        "Manual NTU",
-        s.rows.slice(-60).map((r) => Number(r.entered)),
-      ),
-      ...[
-        ["HX711 counts", "raw"],
-        ["CPU %", "CPU"],
-        ["RAM %", "RAM"],
-      ].map(([n, k]) =>
-        chart(
-          n,
-          s.samples.map((r) => r[k]),
-        ),
-      ),
+  if (el("ntuTrend"))
+    el("ntuTrend").replaceChildren(
+      chart("Manual NTU", s.rows.slice(-60).map((r) =>
+        r.entered == null || String(r.entered).trim() === "" ? null : Number(r.entered),
+      )),
     );
   if (!el("events")) return;
   el("events").replaceChildren(

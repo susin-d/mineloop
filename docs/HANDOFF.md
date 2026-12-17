@@ -4,6 +4,10 @@
 
 ---
 
+## Dashboard readings (2026-12-17)
+
+Verified Overview without Recent readings, live CPU and RAM charts on Health, and empty HX711 and Manual NTU charts on Stations 1 and 2 (D-74). Next, check populated station charts during the authorized bench check.
+
 ## Health and station lists (2026-12-17)
 
 Verified the laptop and GSM groups, status filter and simplified component lists on all three station pages (D-73). Next, verify physical readings during the authorized bench check.
