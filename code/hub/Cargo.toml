@@ -1,0 +1,10 @@
+[package]
+name = "mineloop-hub"
+version = "0.1.0"
+description = "MineLoop bench hub for the laptop and Raspberry Pi"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

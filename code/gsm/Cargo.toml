@@ -1,0 +1,22 @@
+[package]
+name = "mineloop-gsm"
+version = "0.1.0"
+description = "Neoway M590 GSM modem: AT pre-flight, GSM 03.38 single-part SMS, read-only status report"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "mineloop_gsm"
+
+[[bin]]
+name = "mineloop-sms"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+regex = "1"
+serde_json = "1"
+serialport = { version = "4", default-features = false }
