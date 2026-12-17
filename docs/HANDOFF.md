@@ -11,7 +11,7 @@ D-76 adds chat to localhost and signed-in CRM pages. CRM tests and type checking
 
 ## CRM layout (2026-12-17)
 
-The workspace spans the viewport on tablets and desktops (D-76). Next, check the signed-in dashboard on a wide display after deployment.
+The workspace spans the viewport on tablets and desktops (D-77). Next, check the signed-in dashboard on a wide display after deployment.
 
 ## Firmware actions (2026-12-17)
 
