@@ -11,7 +11,7 @@ One SVG per station of the bench prototype. Pins come from the sketches under `c
 | [Station 3 — pit feed pump](station3-pit-node.svg) | NodeMCU relay and level probe, 12 V feed pump through the shared E-stop, plus the Uno backup · [`pit_node`](../../code/station3/pit_node/pit_node.ino), [`uno_pit`](../../code/station3/uno_pit/uno_pit.ino) |
 | [Hub and GSM links](hub-gsm-links.svg) | Laptop USB/Wi-Fi links to the stations, USB-serial adapter → Neoway M590E with the RX divider |
 
-The whole system on one sheet is [`mineloop-circuit-and-system-design.svg`](../mineloop-circuit-and-system-design.svg).
+The whole system on one sheet is [`mineloop-circuit-and-system-design.svg`](../mineloop-circuit-and-system-design.svg). Its station circuits (Layer 2) are drawn with realistic part models by [`gen_overall_layer2.py`](gen_overall_layer2.py); run `python docs/circuits/gen_overall_layer2.py docs/mineloop-circuit-and-system-design.svg` after editing it. That sheet's Station 1 follows the control-firmware pins (D2/D3/D4/D5/D8).
 
 **Open point:** the committed Mega sketch is the TFT build (HX711 on D22/D23, tare button on D24, shield on D2–D9 and A0–A4). `BENCH-WIRING.md` still lists the control-firmware pins (D2/D3/D4/D5/D8), which clash with the shield. The Station 1 diagram follows the sketch and flags this.
 
