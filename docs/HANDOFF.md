@@ -4,6 +4,10 @@
 
 ---
 
+## Uno backup for the Station 3 pit node (2026-12-17)
+
+[`code/station3/uno_pit`](../code/station3/README.md#uno-backup--if-the-nodemcu-is-not-working) runs the pit pump relay (D7) and level probe (D2) on an Arduino Uno when the NodeMCU is not working ([D-64](DECISIONS.md)). TEST mode only (`run` / `stop` at 115200 baud), with the same level stop and 60 s run limit; the hub's USB monitor shows it on the Station 3 page once its port is set to Pit. It compiles for the Uno (4.7 KB); not yet run on hardware.
+
 ## Code split into five parts; Rust hub and GSM tool (2026-12-17)
 
 The board folders are named after the dashboard stations ([D-63](DECISIONS.md)): `code/station1` (Mega), `code/station2` (Uno), `code/station3` (NodeMCU pit node). The dashboard calls the pit Station 3 and lists the stations in order 1, 2, 3. URL routes (`/pit`, `pit/run`) and `/state` keys are unchanged. The breadboard build sheets in `code/diagrams/` were removed at the owner's request; they stay in Git history.
@@ -116,7 +120,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 2. **Calibrate the HW-201 IR sensor(s)** against lab-nephelometer samples and test `uno_ir_grader.ino` (A/C with one sensor, A/B/C with two); log the samples used as a `PRF-XXX` entry ([D-39](DECISIONS.md)).
 3. **Fit the one-way valve** in the pump-to-feed-jar hose and test with clean water first ([D-41](DECISIONS.md)).
 4. **Fix the decision log:** `DECISIONS.md` on `main` lists D-01–D-25, but other files cite D-26–D-37 (CRM and bench decisions from earlier pull requests). Restore those rows from the earlier branches; new rows start at D-38.
-5. **Build and test the NodeMCU pit node** (TEST mode, then HUB mode) following [`code/station3`](../code/station3/README.md); record the level-stop and watchdog checks (T-04).
+5. **Build and test the NodeMCU pit node** (TEST mode, then HUB mode) following [`code/station3`](../code/station3/README.md); record the level-stop and watchdog checks (T-04). If the NodeMCU fails, test the Uno backup `uno_pit` in TEST mode instead (level stop and run limit).
 6. **Bring up the Rust hub in bench mode with the real Uno and Mega** ([`code/hub`](../code/hub/README.md)): flash the current `uno_grader` and `mega_station1` sketches (the boards sent no frames on 2026-12-17, so they likely run older sketches), set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04). Then build and run the hub on a Raspberry Pi.
 7. **Write the Station 1 (Mega) program** using the message format in [System Design §5.2](SYSTEM-DESIGN.md#52-hub--station-1-mega--planned); confirm or revise the Mega part of [D-28](DECISIONS.md).
 8. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).

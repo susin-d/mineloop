@@ -36,7 +36,7 @@ The code is split into five parts ([D-61](../docs/DECISIONS.md), [D-62](../docs/
 | [`hub/`](hub/README.md) | Laptop (Windows) and Raspberry Pi | **Hub** in Rust (`mineloop-hub`): dashboard, USB monitor, Station 2 grading, pit pump control, logs for the CRM agent, firmware compile checks. |
 | [`station1/`](station1/README.md) | Arduino Mega 2560 | **Station 1** (dewatering) sketch `mega_station1`: raw HX711 counts, stop and reset inputs. |
 | [`station2/`](station2/README.md) | Arduino Uno | **Station 2** (grading) sketches: `uno_grader` (driven by the hub), `uno_ir_grader`, `uno_ntu_serial` (stand-alone) and `turbidity_test`. |
-| [`station3/`](station3/README.md) | NodeMCU (ESP8266) | **Station 3** (pit) node `pit_node` and the shared `MineLoopPit` signing library. |
+| [`station3/`](station3/README.md) | NodeMCU (ESP8266) | **Station 3** (pit) node `pit_node`, the shared `MineLoopPit` signing library and the Uno backup `uno_pit` (TEST mode only). |
 | [`gsm/`](gsm/README.md) | Hub machine | **GSM** in Rust (`mineloop-sms`): checked single-part SMS through the Neoway M590 modem, and a read-only modem status report for the hub. |
 | [`BENCH-WIRING.md`](BENCH-WIRING.md) | — | Bench wiring, power and safety behaviour (draft). |
 

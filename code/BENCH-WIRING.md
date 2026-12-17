@@ -77,6 +77,8 @@ Set the adapter's logic-level switch or jumper to **3.3 V** if it has one.
 
 **Relay drive:** the pit-node sketch switches active-LOW relay modules open-drain (pin LOW = on, pin released = off) so a 5 V module turns fully off from the 3.3 V NodeMCU ([D-29](../docs/DECISIONS.md)).
 
+**Uno backup:** if the NodeMCU fails, an Arduino Uno running [`uno_pit`](station3/README.md#uno-backup--if-the-nodemcu-is-not-working) takes its place in TEST mode: relay IN on D7, relay power from the Uno 5V/GND, probe on D2 and GND ([D-64](../docs/DECISIONS.md)).
+
 **Pump power path:** 12 V supply + → **E-stop (normally-closed contact)** → relay COM → relay NO → pump +. Pump − → 12 V supply −. The E-stop cuts pump power directly, independent of any software ([D-15](../docs/DECISIONS.md)).
 
 ---
