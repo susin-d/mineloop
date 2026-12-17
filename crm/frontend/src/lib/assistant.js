@@ -130,8 +130,10 @@ export function mountAssistant(ask, page, voice = null) {
 
   function stopPlayback() {
     if (currentAudio) {
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
       try { currentAudio.pause(); } catch {}
-      currentAudio.src = "";
+      currentAudio.removeAttribute("src");
       currentAudio = null;
     }
     if (currentAudioUrl) {
