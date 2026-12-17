@@ -2,6 +2,9 @@
 <h2>{{ {"pit":"Feed pump","mega":"Dewatering · Mega 2560","uno":"Outlet grading · Uno"}[slug] }}</h2>
 <div id="{{slug}}Port" class="muted"></div><div class="metrics" id="{{slug}}Value"></div><p id="{{slug}}Detail"></p>
 <p class="muted" id="frame"></p>
+<h3>Sensor readings</h3>
+<dl id="sensors"></dl>
+<small>— No current reading. {% if slug == "pit" %}A dry reading can also mean an open wire. Relay status does not confirm flow.{% elif slug == "uno" %}ADC and IR values require their respective test sketches.{% else %}Weight requires the calibrated TFT sketch.{% endif %}</small>
 {% block readings %}{% endblock %}
 <div data-control>{% block controls %}{% endblock %}</div>
 <div class="links"><a href="/signals?station={{slug}}">View signals ↗</a></div>

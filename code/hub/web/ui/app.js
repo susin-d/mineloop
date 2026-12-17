@@ -213,10 +213,15 @@ function render(s) {
   document.querySelectorAll("[data-act]").forEach((b) => (b.disabled = false));
   stations(s, el, clock);
   if (el("parts")) parts();
-  if (el("loadTrend"))
+  if (el("loadTrend")) {
+    const metric = s.mega.scale?.grams != null ? "grams" :
+      s.mega.scale?.delta != null ? "delta" : "raw";
+    const labels = { grams: "Weight (g)", delta: "Change from tare (counts)", raw: "HX711 counts" };
     el("loadTrend").replaceChildren(
-      chart("HX711 counts", s.samples.map((sample) => sample.raw)),
+      chart(labels[metric], s.samples.map((sample) =>
+        metric === "raw" ? sample.raw : sample.scale?.[metric])),
     );
+  }
   if (el("grades")) {
     el("grades").replaceChildren(
       ...s.rows.slice(-5).reverse().map((r) =>

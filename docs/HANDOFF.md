@@ -4,6 +4,10 @@
 
 ---
 
+## Station sensor readings (2026-12-17)
+
+Verified all station pages offline and exercised sample serial frames in isolation (D-78). Next, compare [station readings](../code/hub/README.md#station-sensor-readings) with the attached boards when available. The local TFT sketch is separate from the standard Mega control firmware.
+
 ## Ask MineLoop (2026-12-17)
 
 D-76 adds chat to localhost and signed-in CRM pages. CRM tests and type checking passed. Hub compiled with no Rust tests. Checked the shared panel with simulated replies at mobile and desktop widths. Next, configure GEMINI_API_KEY separately on both servers and verify a non-sensitive question on each.

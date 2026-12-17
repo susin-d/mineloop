@@ -235,7 +235,11 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     let raw = c.raw.map_or("None".to_string(), |r| r.to_string());
     p.add(
         "HX711",
-        if c.raw.is_some() { "Healthy" } else { "Fault" },
+        if c.raw.is_some() || c.scale_report.is_some() {
+            "Healthy"
+        } else {
+            "Fault"
+        },
         &format!("Raw counts · {raw}"),
         Some("Mega"),
     );
@@ -258,7 +262,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     p.unknown("Alarm LED", "No feedback sensor");
     p.station = Some("Uno");
     let outlet = c.outlet.map_or("—".to_string(), |o| o.to_string());
-    let outlet_ok = c.disconnected || c.outlet == Some(c.target);
+    let outlet_ok = c.outlet.is_some() && (c.disconnected || c.outlet == Some(c.target));
     let detail = if c.disconnected {
         format!(
             "Board report {}",
@@ -269,12 +273,39 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     };
     p.add(
         "Outlet controller",
-        if outlet_ok { "Healthy" } else { "Warning" },
+        if c.outlet.is_none() {
+            "Unknown"
+        } else if outlet_ok {
+            "Healthy"
+        } else {
+            "Warning"
+        },
         &detail,
         Some("Uno"),
     );
     p.unknown("Diverter servo", "No position encoder");
-    p.unknown("Turbidity sensor", "Manual grading · no inline telemetry");
+    if c.fresh("Uno")
+        && let Some(optical) = &c.optical_report
+    {
+        if optical.get("adc").is_some() {
+            p.add(
+                "Turbidity sensor",
+                "Healthy",
+                "ADC report only",
+                Some("Uno"),
+            );
+        } else {
+            p.unknown("Turbidity sensor", "No analog reading");
+            p.add(
+                "HW-201 IR sensors",
+                "Healthy",
+                "IR test report",
+                Some("Uno"),
+            );
+        }
+    } else {
+        p.unknown("Turbidity sensor", "Manual grading · no inline telemetry");
+    }
     p.unknown("Water recovery", "Awaiting calibrated measurements");
     if let Some(row) = c.rows.back() {
         p.add(
@@ -452,6 +483,11 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         let mut point = Map::new();
         point.insert("at".into(), json!(now));
         point.insert("raw".into(), raw);
+        if c.fresh("Mega")
+            && let Some(report) = &c.scale_report
+        {
+            point.insert("scale".into(), report.clone());
+        }
         point.extend(m.as_map());
         let point = Value::Object(point);
         c.samples.push_back(point.clone());

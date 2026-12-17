@@ -40,6 +40,12 @@ Recognised Uno and Mega USB IDs and boards named NodeMCU are assigned automatica
 
 **GSM status** — Confirm which generic adapter connects to the modem. CH340 identifies the adapter only. Select GSM for that port and confirm to start AT status checks every 15 seconds. Health shows modem response, SIM readiness, network registration and signal strength (CSQ). The hub uses the shared modem lock and the process environment variable `MINELOOP_SMS_BAUD` (default 9600). Only one modem can be selected. Ignore stops future checks. A check already underway may finish. While assigned, this report replaces the external modem.json view. This does not send SMS or configure CRM delivery.
 
+### Station sensor readings
+
+On Overview select **Mega** for normal station frames or **Mega TFT** for a display sketch that prints tare changes or grams at 9600 baud. Grams are shown only when the board reports them. The TFT sketch does not provide E-stop or reset telemetry. Keep it separate from control firmware.
+
+Select **Uno** for the outlet grader or the separate optical test sketches. ADC counts, voltage and IR test grades are diagnostic only and never supply a manual NTU measurement. **Pit** shows the reported probe and relay state. The stop input requires explicit feedback. Missing or stale samples show a dash. Relay status cannot establish pump flow.
+
 ### Supervised firmware upload
 
 In local USB monitor mode, open Firmware and use **Show code** to review a local sketch. Check packages use example settings. For NodeMCU, configure the private station3/pit_node/pit_config.h separately. The viewer never shows that local header.

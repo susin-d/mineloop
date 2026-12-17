@@ -95,6 +95,9 @@ pub struct Center {
     pub pump: Option<&'static str>,
     pub level: Option<&'static str>,
     pub raw: Option<i64>,
+    // USB-only diagnostic sketches. Never used by the control loop.
+    pub scale_report: Option<Value>,
+    pub optical_report: Option<Value>,
     pub reset_edge: Option<bool>,
     pub estop: Option<bool>,
     pub stop: Option<bool>,
@@ -166,6 +169,8 @@ impl Center {
             pump: None,
             level: None,
             raw: None,
+            scale_report: None,
+            optical_report: None,
             reset_edge: None,
             estop: None,
             stop: None,
@@ -727,6 +732,8 @@ impl Center {
         let pit = self.fresh("Pit");
         json!({
             "mega": {
+                "scale": if mega { json!(self.scale_report) } else { Value::Null },
+                "resetEdge": if mega { json!(self.reset_edge) } else { Value::Null },
                 "link": mega,
                 "raw": if mega { json!(self.raw) } else { Value::Null },
                 "estop": if mega { json!(self.estop) } else { Value::Null },

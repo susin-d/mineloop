@@ -475,6 +475,7 @@ pub fn state_json(app: &App, is_local: bool, signed: bool) -> Value {
         "ack": c.ack,
         "resetPending": mono() < c.reset_until,
         "commissioned": c.commissioned,
+        "optical": if uno { json!(c.optical_report) } else { Value::Null },
         "outlet": if uno { json!(c.outlet.map(String::from)) } else { Value::Null },
         "target": if c.disconnected { Value::Null } else { json!(c.target.to_string()) },
         "link": uno,

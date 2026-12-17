@@ -25,7 +25,7 @@ export function tools(el, api, make, clock) {
         if (s.disconnected) {
           const pick = make("select", "", "push");
           pick.setAttribute("aria-label", "Station for " + p.port);
-          const roles = ["Auto", "Pit", "Mega", "Uno"];
+          const roles = ["Auto", "Pit", "Mega", "Mega TFT", "Uno"];
           if (p.gsmCapable) roles.push("GSM");
           roles.push("Ignore");
           for (const label of roles)

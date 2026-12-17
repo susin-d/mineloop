@@ -35,6 +35,11 @@ static MEGA_FRAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(\d{1,10}),(-?\d{1,8}),([01]),([01])$").unwrap());
 static UNO_FRAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?:LINK (\d{1,10})|OUTLET) ([ABC])$").unwrap());
+static ADC_FRAME: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(\d{1,4})\s{2,}([0-5]\.\d{2})$").unwrap());
+static IR_FRAME: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^S1: (clear|cloudy)(?: \| S2: (clear|cloudy))? \| grade ([ABC])$").unwrap()
+});
 static PIT_FRAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^LEVEL (full|ok)  PUMP (on|off)(?:  WIFI .*)?$").unwrap());
 
@@ -102,6 +107,26 @@ pub fn receive(c: &mut Center, name: &str, line: &str, port: &str) -> bool {
     let mut seq = None;
     let detail;
     match name {
+        "Mega" if line.starts_with("weight = ") || line.starts_with("raw change from zero = ") => {
+            let (key, number) = if let Some(v) = line
+                .strip_prefix("weight = ")
+                .and_then(|v| v.strip_suffix(" g"))
+            {
+                ("grams", v)
+            } else if let Some(v) = line.strip_prefix("raw change from zero = ") {
+                ("delta", v)
+            } else {
+                return false;
+            };
+            let Ok(value) = number.parse::<i32>() else {
+                return false;
+            };
+            c.scale_report = Some(json!({(key):value}));
+            c.raw = None;
+            c.estop = None;
+            c.reset_edge = None;
+            detail = format!("{key} {value}");
+        }
         "Mega" => {
             let Some(m) = MEGA_FRAME.captures(line) else {
                 return false;
@@ -112,10 +137,28 @@ pub fn receive(c: &mut Center, name: &str, line: &str, port: &str) -> bool {
                 return false;
             }
             seq = Some(n);
+            c.scale_report = None;
             c.raw = (-8_388_608 < raw && raw < 8_388_607).then_some(raw);
             c.estop = Some(&m[3] == "1");
             c.reset_edge = Some(&m[4] == "1");
             detail = format!("#{n} raw {raw}, stop {}, reset {}", &m[3], &m[4]);
+        }
+        "Uno" if ADC_FRAME.is_match(line) || IR_FRAME.is_match(line) => {
+            let report = if let Some(m) = ADC_FRAME.captures(line) {
+                let adc = m[1].parse::<u16>().unwrap_or(u16::MAX);
+                let volts = m[2].parse::<f64>().unwrap_or(f64::INFINITY);
+                if adc > 1023 || volts > 5.0 {
+                    return false;
+                }
+                json!({"adc":adc,"volts":volts})
+            } else if let Some(m) = IR_FRAME.captures(line) {
+                json!({"s1":&m[1],"s2":m.get(2).map(|v|v.as_str()),"grade":&m[3]})
+            } else {
+                return false;
+            };
+            c.optical_report = Some(report);
+            c.outlet = None;
+            detail = line.to_string();
         }
         "Uno" => {
             let Some(m) = UNO_FRAME.captures(line) else {
@@ -131,6 +174,7 @@ pub fn receive(c: &mut Center, name: &str, line: &str, port: &str) -> bool {
                 }
                 seq = Some(n);
             }
+            c.optical_report = None;
             c.outlet = m[2].chars().next();
             detail = line.to_string();
         }
@@ -138,7 +182,7 @@ pub fn receive(c: &mut Center, name: &str, line: &str, port: &str) -> bool {
             let Some(m) = PIT_FRAME.captures(line) else {
                 return false;
             };
-            c.board = "NodeMCU".into();
+            c.board = "Pit node".into();
             c.level = Some(if &m[1] == "full" { "full" } else { "ok" });
             c.pump = Some(if &m[2] == "on" { "on" } else { "off" });
             c.stop = None;
@@ -211,7 +255,7 @@ impl Monitor {
             "Auto" => {
                 self.assignments.remove(port);
             }
-            "Pit" | "Mega" | "Uno" | "GSM" | "Ignore" => {
+            "Pit" | "Mega" | "Mega TFT" | "Uno" | "GSM" | "Ignore" => {
                 self.assignments.insert(port.into(), station.into());
             }
             _ => return false,
@@ -250,7 +294,11 @@ impl Monitor {
                 };
                 Device {
                     port: p.device.clone(),
-                    station,
+                    station: if station == "Mega TFT" {
+                        "Mega".into()
+                    } else {
+                        station
+                    },
                     description: p.description.clone(),
                     assignment: self
                         .assignments
@@ -329,11 +377,21 @@ impl Monitor {
     }
 
     /// Ports to listen on: port -> (station, identity).
-    fn wanted(&self) -> BTreeMap<String, (String, Identity)> {
+    fn wanted(&self) -> BTreeMap<String, (String, Identity, u32)> {
         self.devices
             .iter()
             .filter(|d| d.status == "Listening")
-            .map(|d| (d.port.clone(), (d.station.clone(), d.identity.clone())))
+            .map(|d| {
+                let speed = if d.assignment == "Mega TFT" {
+                    9600
+                } else {
+                    baud(&d.station)
+                };
+                (
+                    d.port.clone(),
+                    (d.station.clone(), d.identity.clone(), speed),
+                )
+            })
             .collect()
     }
 }
@@ -371,6 +429,7 @@ pub fn open_serial(port: &str, baud: u32) -> io::Result<Box<dyn Reader>> {
 }
 
 struct Opened {
+    speed: u32,
     reader: Box<dyn Reader>,
     station: String,
     identity: Identity,
@@ -424,22 +483,25 @@ impl Listener {
         let stale: Vec<String> = self
             .opened
             .iter()
-            .filter(|(p, o)| wanted.get(*p) != Some(&(o.station.clone(), o.identity.clone())))
+            .filter(|(p, o)| {
+                wanted.get(*p) != Some(&(o.station.clone(), o.identity.clone(), o.speed))
+            })
             .map(|(p, _)| p.clone())
             .collect();
         for port in stale {
             self.close(hub, &port);
         }
-        for (port, (station, identity)) in wanted {
+        for (port, (station, identity, speed)) in wanted {
             if mono() < retry.get(&port).copied().unwrap_or(0.0) {
                 continue;
             }
             let result = (|| -> io::Result<()> {
                 if !self.opened.contains_key(&port) {
-                    let reader = opener(&port, baud(&station))?;
+                    let reader = opener(&port, speed)?;
                     self.opened.insert(
                         port.clone(),
                         Opened {
+                            speed,
                             reader,
                             station: station.clone(),
                             identity: identity.clone(),

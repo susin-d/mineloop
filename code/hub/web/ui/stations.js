@@ -8,6 +8,7 @@ function stationParts(s, el, clock) {
   const page = document.body.dataset.page;
   const parts = s.components.filter((part) => part.station?.toLowerCase() === page);
   for (const name of inventory[page]) {
+    if (name.startsWith("HW-201") && s.optical?.s1) continue;
     parts.push({ name, status: "Unknown" });
   }
   const list = el("stationParts");
@@ -27,6 +28,52 @@ function stationParts(s, el, clock) {
   el("componentTime").textContent = (s.practice ? "Simulation · " : "Hub update · ") + clock(s.at);
 }
 
+function readings(s, el) {
+  const page = document.body.dataset.page;
+  const sample = s.rows.at(-1);
+  const scale = s.mega.scale;
+  const optics = s.optical;
+  const flag = (v, on, off) => v == null ? null : v ? on : off;
+  const unit = (v, suffix) => v == null ? null : v + " " + suffix;
+  const items = {
+    mega: [
+      ["HX711 raw", unit(s.mega.raw, "counts")],
+      ["Change from tare", unit(scale?.delta, "counts")],
+      ["Reported weight", unit(scale?.grams, "g")],
+      ["E-stop contact", flag(s.mega.estop, "Open", "Closed")],
+      ["Reset edge", flag(s.mega.resetEdge, "Detected", "None")],
+    ],
+    uno: [
+      ["Last manual sample", sample ? (Number.isFinite(Number(sample.entered)) ? unit(sample.entered, "NTU") : "Unreadable") : null],
+      ["Turbidity ADC", unit(optics?.adc, "counts")],
+      ["Sensor voltage", unit(optics?.volts?.toFixed(2), "V")],
+      ["IR sensor 1", optics?.s1],
+      ["IR sensor 2", optics?.s2],
+      ["IR test grade", optics?.grade],
+      ["Reported outlet", s.outlet],
+    ],
+    pit: [
+      ["Level probe", s.pit.level === "full" ? "Full" : s.pit.level === "ok" ? "Probe dry" : null],
+      ["Stop input", flag(s.pit.stop, "Pressed", "Released")],
+      ["Relay output", s.pit.pump?.toUpperCase()],
+      ["Pump flow", "Unmeasured"],
+    ],
+  }[page];
+  const list = el("sensors");
+  for (const [i, [label, value]] of items.entries()) {
+    let cell = list.children[i];
+    if (!cell) {
+      cell = document.createElement("div");
+      const term = document.createElement("dt");
+      term.textContent = label;
+      cell.append(term, document.createElement("dd"));
+      list.append(cell);
+    }
+    cell.lastChild.textContent = value ?? "—";
+    cell.classList.toggle("missing", value == null || value === "Unmeasured");
+  }
+}
+
 export function stations(s, el, clock) {
   const locked = !!s.fault || !s.commissioned;
   const set = (id, value) => {
@@ -44,7 +91,10 @@ export function stations(s, el, clock) {
   set("route", locked);
   if (el("grade"))
     document.querySelector("[data-act=unreadable]").disabled = locked;
-  if (el("stationParts")) stationParts(s, el, clock);
+  if (el("stationParts")) {
+    stationParts(s, el, clock);
+    readings(s, el);
+  }
   const data = {
     Pit: [
       s.pit.link,
@@ -58,14 +108,15 @@ export function stations(s, el, clock) {
     ],
     Mega: [
       s.mega.link,
-      (s.mega.raw ?? "—") + " counts",
+      s.mega.scale?.grams != null ? s.mega.scale.grams + " g" :
+        (s.mega.scale?.delta ?? s.mega.raw ?? "—") + " counts",
       "HX711 · Stop input " +
         (s.mega.estop == null ? "unknown" : s.mega.estop ? "active" : "clear"),
     ],
     Uno: [
       s.link,
-      "Outlet " + (s.outlet ?? "unknown"),
-      s.disconnected
+      s.optical ? "Optical test" : "Outlet " + (s.outlet ?? "unknown"),
+      s.optical ? "Diagnostic readings only" : s.disconnected
         ? "Outlet reported by board"
         : "Grade request " + s.target + " · Manual grading",
     ],
@@ -79,18 +130,23 @@ export function stations(s, el, clock) {
     el(id + "Port").textContent =
       label ||
       (name === "Pit" && !s.disconnected ? "Signed Wi-Fi" : "No USB port");
-    el(id + "Value").textContent = online
-      ? value
-      : found
-        ? "No reading"
-        : "Offline";
-    el(id + "Detail").textContent = online
-      ? detail
-      : s.disconnected
-        ? found
-          ? "Waiting for valid station data"
-          : "Hardware disconnected"
-        : "Waiting for fresh telemetry";
+    if (el("sensors") && online) {
+      el(id + "Value").textContent = s.practice ? "Simulated" : "Receiving";
+      el(id + "Detail").textContent = "";
+    } else {
+      el(id + "Value").textContent = online
+        ? value
+        : found
+          ? "No reading"
+          : "Offline";
+      el(id + "Detail").textContent = online
+        ? detail
+        : s.disconnected
+          ? found
+            ? "Waiting for valid station data"
+            : "Hardware disconnected"
+          : "Waiting for fresh telemetry";
+    }
     if (el("frame"))
       el("frame").textContent = s.reported[name]
         ? "Last report " +
