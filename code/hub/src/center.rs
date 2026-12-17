@@ -530,6 +530,25 @@ impl Center {
         let (full, run) = (self.inputs.full, self.run);
         self.pit("NodeMCU", "demo", n, full, run, false);
         self.signal("Pit", "TX", if self.run { "run" } else { "stop" });
+        // Demo mode (D-84): fill the readings real boards would report.
+        let delta = raw - 2000;
+        self.scale_report = Some(serde_json::json!({"delta": delta, "grams": delta / 2}));
+        let adc = (380.0 + 120.0 * (n as f64 / 9.0).sin()).round() as u16;
+        self.optical_report = Some(serde_json::json!({
+            "adc": adc,
+            "volts": (f64::from(adc) * 5.0 / 1023.0 * 100.0).round() / 100.0,
+            "s1": "clear",
+            "s2": "clear",
+            "grade": self.target.to_string(),
+        }));
+        // A demo lab sample about once a minute keeps the NTU chart and list moving.
+        if (self.rows.is_empty() || n % 30 == 0) && self.pending.is_none() {
+            let ntu = [12.0, 35.0, 58.0, 24.0, 81.0, 46.0][(n as usize / 30) % 6];
+            let mut body = serde_json::Map::new();
+            body.insert("ntu".into(), serde_json::json!(ntu.to_string()));
+            body.insert("batch".into(), serde_json::json!(format!("DEMO-{}", n / 30 + 1)));
+            let _ = self.command("grade", &body);
+        }
     }
 
     pub fn reset(&mut self) -> Result<(), CmdError> {

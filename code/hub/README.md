@@ -110,6 +110,6 @@ Set GEMINI_API_KEY in the laptop process environment and restart the rebuilt hub
 Set `MINELOOP_HUB_MODE` in `code\hub\.env` (see [`.env.example`](.env.example)), then restart the hub (D-84):
 
 - `prod` (default): real boards, real data folder.
-- `demo`: simulated boards with synthetic limits and data under `data\practice`. Requires `--port none` (the autostart always passes it). Demo state reports `practice: true`, so the status sync never sends it to the CRM.
+- `demo`: simulated boards with synthetic limits and data under `data\practice`. Requires `--port none` (the autostart always passes it). Demo state reports `practice: true`, so the status sync never sends it to the CRM. Demo fills every reading and component (scale, turbidity, IR, a lab sample about once a minute), so no field shows a dash or Unknown.
 
 The same switch is available as `--mode demo|prod`.

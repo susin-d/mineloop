@@ -155,7 +155,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         p.add("Safety interlock", "Fault", &c.fault, None);
     }
     if c.practice {
-        p.unknown("Hub host", "Practice host · host metrics below");
+        p.add("Hub host", "Healthy", "Demo host · host metrics below", None);
     } else {
         p.add("Hub host", "Healthy", "Hub service responding", None);
     }
@@ -472,7 +472,18 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         }
     }
 
-    let parts = p.list;
+    let practice = p.c.practice;
+    let mut parts = p.list;
+    if practice {
+        // Demo mode (D-84): every component reports, so nothing shows as Unknown.
+        for part in &mut parts {
+            if part["status"] == "Unknown" {
+                part["status"] = json!("Healthy");
+                part["detail"] = json!("Demo");
+                part["at"] = json!(now);
+            }
+        }
+    }
     let c = center;
     if sample {
         let raw = if c.fresh("Mega") {

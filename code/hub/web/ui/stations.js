@@ -9,7 +9,7 @@ function stationParts(s, el, clock) {
   const parts = s.components.filter((part) => part.station?.toLowerCase() === page);
   for (const name of inventory[page]) {
     if (name.startsWith("HW-201") && s.optical?.s1) continue;
-    parts.push({ name, status: "Unknown" });
+    parts.push({ name, status: s.practice ? "Healthy" : "Unknown" });
   }
   const list = el("stationParts");
   for (const [i, part] of parts.entries()) {
@@ -118,8 +118,8 @@ export function stations(s, el, clock) {
     ],
     Uno: [
       s.link,
-      s.optical ? "Optical test" : "Outlet " + (s.outlet ?? "unknown"),
-      s.optical ? "Diagnostic readings only" : s.disconnected
+      s.optical && !s.practice ? "Optical test" : "Outlet " + (s.outlet ?? "unknown"),
+      s.optical && !s.practice ? "Diagnostic readings only" : s.disconnected
         ? "Outlet reported by board"
         : "Grade request " + s.target + " · Manual grading",
     ],
