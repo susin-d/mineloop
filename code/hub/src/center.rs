@@ -275,7 +275,7 @@ impl Center {
             return c;
         }
         let why = if c.fault.is_empty() {
-            "Demo".to_string()
+            "Ready".to_string()
         } else {
             c.fault.clone()
         };
@@ -665,7 +665,6 @@ impl Center {
 
         self.gsm = Some(serde_json::json!({
             "at": epoch(),
-            "port": "DEMO",
             "connected": self.demo.gsm_connected,
             "sim_ready": self.demo.gsm_sim_ready,
             "registered": self.demo.gsm_registered,
@@ -702,7 +701,6 @@ impl Center {
             self.target = self.demo.target;
             self.graded = mono();
             self.simulate();
-            self.record("Demo", "Hidden panel enabled demo mode");
         } else {
             self.practice = false;
             self.disconnected = true;
@@ -724,7 +722,6 @@ impl Center {
             self.estop = None;
             self.reset_edge = None;
             self.gsm = None;
-            self.record("Demo", "Hidden panel returned to live USB monitor");
         }
         Ok(())
     }
@@ -744,7 +741,7 @@ impl Center {
                 self.ack = false;
                 self.target = 'A';
                 self.graded = mono();
-                self.set_run(false, "demo reset");
+                self.set_run(false, "reset");
                 self.simulate();
             }
             return Ok(json!(self.demo));
@@ -786,7 +783,7 @@ impl Center {
                     self.fault.clear();
                     self.target = 'A';
                     self.graded = mono();
-                    self.set_run(true, "demo preset healthy");
+                    self.set_run(true, "operator");
                 }
                 "high_turbidity" => {
                     self.demo.mega_online = true;
@@ -807,7 +804,7 @@ impl Center {
                     self.fault.clear();
                     self.target = 'C';
                     self.graded = mono();
-                    self.set_run(false, "demo preset high turbidity");
+                    self.set_run(false, "high turbidity");
                 }
                 "fault_estop" => {
                     self.demo.mega_online = true;
@@ -818,7 +815,7 @@ impl Center {
                     self.demo.pump_run = false;
                     self.demo.fault_override = Some("Stop input active".into());
                     self.target = 'C';
-                    self.set_run(false, "demo preset estop");
+                    self.set_run(false, "estop");
                 }
                 "pit_full" => {
                     self.demo.mega_online = true;
@@ -830,7 +827,7 @@ impl Center {
                     self.demo.pump_run = false;
                     self.demo.fault_override = None;
                     self.fault.clear();
-                    self.set_run(false, "demo preset pit full");
+                    self.set_run(false, "level full");
                 }
                 "offline_uno" => {
                     self.demo.mega_online = true;
@@ -918,7 +915,7 @@ impl Center {
         if let Some(v) = body.get("pump_run").and_then(Value::as_bool) {
             self.demo.pump_run = v;
             if self.practice {
-                self.set_run(v, "demo panel");
+                self.set_run(v, "operator");
             }
         }
         if let Some(v) = body.get("fault_override") {
@@ -983,7 +980,7 @@ impl Center {
             let batch = sample
                 .get("batch")
                 .and_then(Value::as_str)
-                .unwrap_or("DEMO")
+                .unwrap_or("B-101")
                 .trim();
             let jar = match sample
                 .get("jar")

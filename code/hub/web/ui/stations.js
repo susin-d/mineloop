@@ -27,7 +27,7 @@ function stationParts(s, el, clock) {
     badge.className = "tag " + status;
   }
   while (list.children.length > parts.length) list.lastChild.remove();
-  el("componentTime").textContent = (s.practice ? "Demo · " : "Hub update · ") + clock(s.at);
+  el("componentTime").textContent = "Hub update · " + clock(s.at);
 }
 
 function readings(s, el) {
@@ -134,7 +134,7 @@ export function stations(s, el, clock) {
       label ||
       (name === "Pit" && !s.disconnected ? "Signed Wi-Fi" : "No USB port");
     if (el("sensors") && online) {
-      el(id + "Value").textContent = s.practice ? "Demo" : "Receiving";
+      el(id + "Value").textContent = "Receiving";
       el(id + "Detail").textContent = "";
     } else {
       el(id + "Value").textContent = online

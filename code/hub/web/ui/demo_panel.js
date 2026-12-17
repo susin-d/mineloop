@@ -352,7 +352,7 @@ export function mountDemoPanel(onUpdate) {
       );
     } else if (tab === "stations") {
       const ntuVal = h("input", { class: "mld-input", type: "number", step: "0.1", placeholder: "NTU (e.g. 14.5)", value: "14.5" });
-      const ntuBatch = h("input", { class: "mld-input", type: "text", placeholder: "Batch (e.g. DEMO-1)", value: "DEMO-1" });
+      const ntuBatch = h("input", { class: "mld-input", type: "text", placeholder: "Batch (e.g. B-105)", value: "B-105" });
       const ntuJar = h(
         "select",
         { class: "mld-select" },

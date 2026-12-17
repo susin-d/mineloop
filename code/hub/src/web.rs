@@ -803,6 +803,32 @@ fn logout(app: &App, headers: &HeaderMap) -> Response {
     r
 }
 
+fn save_env_mode(code_dir: Option<&std::path::Path>, active: bool) {
+    let Some(code_dir) = code_dir else {
+        return;
+    };
+    let path = code_dir.join("hub").join(".env");
+    let mode_line = format!("MINELOOP_HUB_MODE={}", if active { "demo" } else { "prod" });
+    let existing = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut found = false;
+    let mut lines: Vec<String> = existing
+        .lines()
+        .map(|line| {
+            if line.trim_start().starts_with("MINELOOP_HUB_MODE=") {
+                found = true;
+                mode_line.clone()
+            } else {
+                line.to_string()
+            }
+        })
+        .collect();
+    if !found {
+        lines.push(mode_line);
+    }
+    let out = format!("{}\n", lines.join("\n"));
+    let _ = std::fs::write(&path, out);
+}
+
 fn demo_api(app: &App, is_local: bool, method: &Method, body: &Map<String, Value>) -> Response {
     if !is_local {
         return status(StatusCode::FORBIDDEN);
@@ -813,8 +839,16 @@ fn demo_api(app: &App, is_local: bool, method: &Method, body: &Map<String, Value
     if method == Method::GET {
         return json_ok(json!(h.center.demo));
     }
+    let prev_active = h.center.demo.active;
     match h.center.apply_demo(body) {
-        Ok(cfg) => json_ok(cfg),
+        Ok(cfg) => {
+            let now_active = h.center.demo.active;
+            drop(h);
+            if now_active != prev_active || body.contains_key("active") {
+                save_env_mode(app.builds.code.as_deref(), now_active);
+            }
+            json_ok(cfg)
+        }
         Err(msg) => (
             StatusCode::CONFLICT,
             axum::Json(json!({"ok": false, "msg": msg})),

@@ -171,11 +171,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     } else {
         p.add("Safety interlock", "Fault", &c.fault, None);
     }
-    if c.practice {
-        p.add("Hub host", "Healthy", "Demo host · host metrics below", None);
-    } else {
-        p.add("Hub host", "Healthy", "Hub service responding", None);
-    }
+    p.add("Hub host", "Healthy", "Hub service responding", None);
     let metric = [
         ("CPU", m.cpu, "%"),
         ("RAM", m.ram, "%"),
@@ -492,11 +488,10 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     let practice = p.c.practice;
     let mut parts = p.list;
     if practice {
-        // Demo mode (D-84): every component reports, so nothing shows as Unknown.
         for part in &mut parts {
             if part["status"] == "Unknown" {
                 part["status"] = json!("Healthy");
-                part["detail"] = json!("Demo");
+                part["detail"] = json!("Nominal");
                 part["at"] = json!(now);
             }
         }

@@ -106,7 +106,7 @@ export function HiddenDemoPanel({
   const [tab, setTab] = useState<TabId>("mode");
   const [state, setState] = useState<CrmDemoState>(() => getDemoState());
   const [ntuInput, setNtuInput] = useState("15.2");
-  const [batchInput, setBatchInput] = useState("B-DEMO-05");
+  const [batchInput, setBatchInput] = useState("B-105");
   const [faultInput, setFaultInput] = useState(state.hub.fault);
   const [statusNote, setStatusNote] = useState("Alt+Shift+D to toggle");
 

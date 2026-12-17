@@ -95,9 +95,9 @@ export function defaultDemoState(): CrmDemoState {
     enabled: false,
     autoDrift: true,
     site: {
-      code: "ML-DEMO-01",
-      name: "Demo Quarry Plant",
-      district: "Demo District",
+      code: "ML-01",
+      name: "Quarry Washing Plant",
+      district: "Plant District",
       state: "Tamil Nadu",
     },
     water: { gradeA: 4200, gradeB: 1850, gradeC: 420 },
@@ -115,7 +115,7 @@ export function defaultDemoState(): CrmDemoState {
     hubsOnline: 1,
     hubsTotal: 1,
     hub: {
-      deviceName: "hub-laptop-demo",
+      deviceName: "laptop-hub-01",
       online: true,
       disconnected: false,
       fault: "",
@@ -132,9 +132,9 @@ export function defaultDemoState(): CrmDemoState {
         s2: "clear",
         grade: "A",
         manualNtu: [
-          { at: nowSec - 1800, ntu: 12.4, batch: "B-DEMO-01" },
-          { at: nowSec - 900, ntu: 16.8, batch: "B-DEMO-02" },
-          { at: nowSec - 240, ntu: 11.2, batch: "B-DEMO-03" },
+          { at: nowSec - 1800, ntu: 12.4, batch: "B-101" },
+          { at: nowSec - 900, ntu: 16.8, batch: "B-102" },
+          { at: nowSec - 240, ntu: 11.2, batch: "B-103" },
         ],
       },
       pit: { online: true, board: "NodeMCU", level: "ok", pump: "on", stop: false },
@@ -146,7 +146,7 @@ export function defaultDemoState(): CrmDemoState {
         seq: 104,
         event_type: "water.graded",
         event_time: nowIso(4),
-        batch_code: "B-DEMO-03",
+        batch_code: "B-103",
         data: { grade: "A", litres: 320, ntu: 11.2 },
         projection: "applied",
       },
@@ -154,7 +154,7 @@ export function defaultDemoState(): CrmDemoState {
         seq: 103,
         event_type: "batch.completed",
         event_time: nowIso(22),
-        batch_code: "B-DEMO-02",
+        batch_code: "B-102",
         data: { cake_kg: 185 },
         projection: "applied",
       },
@@ -162,7 +162,7 @@ export function defaultDemoState(): CrmDemoState {
         seq: 102,
         event_type: "water.graded",
         event_time: nowIso(45),
-        batch_code: "B-DEMO-02",
+        batch_code: "B-102",
         data: { grade: "B", litres: 210, ntu: 34.5 },
         projection: "applied",
       },
@@ -258,12 +258,12 @@ export function applyDemoPreset(preset: DemoPreset): CrmDemoState {
     base.hub.uno.s2 = "cloudy";
     base.hub.uno.grade = "C";
     base.hub.pit.pump = "off";
-    base.hub.uno.manualNtu.push({ at: Math.floor(Date.now() / 1000), ntu: 88.4, batch: "B-DEMO-04" });
+    base.hub.uno.manualNtu.push({ at: Math.floor(Date.now() / 1000), ntu: 88.4, batch: "B-104" });
     base.feed.unshift({
       seq: 110,
       event_type: "water.graded",
       event_time: nowIso(1),
-      batch_code: "B-DEMO-04",
+      batch_code: "B-104",
       data: { grade: "C", litres: 410, ntu: 88.4, failsafe: true },
       projection: "applied",
     });
@@ -280,7 +280,7 @@ export function applyDemoPreset(preset: DemoPreset): CrmDemoState {
       seq: 115,
       event_type: "fault.raised",
       event_time: nowIso(0),
-      batch_code: "B-DEMO-03",
+      batch_code: "B-103",
       data: { reason: "Stop input active", routed: "C" },
       projection: "applied",
     });
@@ -399,14 +399,14 @@ export function demoHubHealth(): HubHealth[] {
 
   const components: LaptopDashboard["components"] = [
     comp(null, "Safety interlock", h.fault ? "Fault" : "Healthy", h.fault || "Ready"),
-    comp(null, "Hub host", "Healthy", "Demo host · simulated telemetry"),
+    comp(null, "Hub host", "Healthy", "Hub service responding"),
     comp(null, "CPU", h.host.cpu >= 90 ? "Warning" : "Healthy", `${h.host.cpu}%`),
     comp(null, "RAM", h.host.ram >= 90 ? "Warning" : "Healthy", `${h.host.ram}%`),
     comp(null, "Storage", h.host.storage >= 90 ? "Warning" : "Healthy", `${h.host.storage}%`),
     comp(null, "Temperature", h.host.temperature >= 80 ? "Warning" : "Healthy", `${h.host.temperature} °C`),
     comp(null, "Uptime", "Healthy", `${h.host.uptime} s`),
     comp("Pit", h.pit.board, h.pit.online ? "Healthy" : "Offline", h.pit.online ? "Current report" : "No current frames"),
-    comp("Pit", "Level probe", h.pit.online ? (h.pit.level === "full" ? "Warning" : "Healthy") : "Offline", `${h.pit.level} · demo probe`),
+    comp("Pit", "Level probe", h.pit.online ? (h.pit.level === "full" ? "Warning" : "Healthy") : "Offline", `${h.pit.level}`),
     comp("Pit", "Tactile STOP", h.pit.online ? (h.pit.stop ? "Fault" : "Healthy") : "Offline", h.pit.stop ? "Pressed" : "Released"),
     comp("Pit", "Relay output", h.pit.online ? "Healthy" : "Offline", `Reported ${h.pit.pump}`),
     comp("Mega", "Arduino Mega", h.mega.online ? "Healthy" : "Offline", h.mega.online ? "Current report" : "No current frames"),
@@ -417,10 +417,10 @@ export function demoHubHealth(): HubHealth[] {
     comp("Uno", "Outlet controller", h.uno.online ? "Healthy" : "Offline", `Command ${h.uno.target} · board ${h.uno.outlet}`),
     comp("Uno", "Turbidity sensor", h.uno.online ? "Healthy" : "Offline", `ADC ${adc} · ${volts.toFixed(2)} V`),
     comp("Uno", "Manual reading", "Healthy", h.uno.manualNtu.length ? `${h.uno.manualNtu.at(-1)?.ntu} NTU` : "No samples"),
-    comp(null, "GSM modem", h.gsm.connected ? "Healthy" : "Warning", h.gsm.connected ? "DEMO · Responding" : "No AT response"),
-    comp(null, "SIM status", h.gsm.simReady ? "Healthy" : "Warning", h.gsm.simReady ? "DEMO · Ready" : "Not ready"),
-    comp(null, "Network registration", h.gsm.registered ? "Healthy" : "Warning", h.gsm.registered ? "DEMO · Registered" : "Not registered"),
-    comp(null, "Signal strength", h.gsm.signal > 0 ? "Healthy" : "Warning", `DEMO · CSQ ${h.gsm.signal} / 31`),
+    comp(null, "GSM modem", h.gsm.connected ? "Healthy" : "Warning", h.gsm.connected ? "COM12 · Responding" : "No AT response"),
+    comp(null, "SIM status", h.gsm.simReady ? "Healthy" : "Warning", h.gsm.simReady ? "COM12 · Ready" : "Not ready"),
+    comp(null, "Network registration", h.gsm.registered ? "Healthy" : "Warning", h.gsm.registered ? "COM12 · Registered" : "Not registered"),
+    comp(null, "Signal strength", h.gsm.signal > 0 ? "Healthy" : "Warning", `COM12 · CSQ ${h.gsm.signal} / 31`),
     comp(null, "SMS delivery", h.gsm.delivered ? "Healthy" : "Warning", h.gsm.delivered ? "Confirmed" : "Unconfirmed"),
   ];
 
@@ -449,9 +449,9 @@ export function demoHubHealth(): HubHealth[] {
     link: h.uno.online,
     components,
     ports: [
-      { port: "COM14", description: "Arduino Mega 2560 (Demo)", station: "Mega", status: h.mega.online ? "Receiving" : "Idle" },
-      { port: "COM17", description: "Arduino Uno (Demo)", station: "Uno", status: h.uno.online ? "Receiving" : "Idle" },
-      { port: "COM12", description: "USB-Serial GSM (Demo)", station: "GSM", status: h.gsm.connected ? "Assigned" : "Idle" },
+      { port: "COM14", description: "Arduino Mega 2560", station: "Mega", status: h.mega.online ? "Receiving" : "Idle" },
+      { port: "COM17", description: "Arduino Uno", station: "Uno", status: h.uno.online ? "Receiving" : "Idle" },
+      { port: "COM12", description: "USB-Serial GSM", station: "GSM", status: h.gsm.connected ? "Assigned" : "Idle" },
     ],
     mega: {
       link: h.mega.online,
@@ -487,9 +487,9 @@ export function demoHubHealth(): HubHealth[] {
     })),
     manualNtu: h.uno.manualNtu,
     events: [
-      [nowSec - 20, "Demo", h.fault ? `Fault: ${h.fault}` : `Outlet ${h.uno.target} · Weight ${grams} g`],
+      [nowSec - 20, "Status", h.fault ? `Fault: ${h.fault}` : `Outlet ${h.uno.target} · Weight ${grams} g`],
       [nowSec - 120, "Pit", `Level ${h.pit.level} · Pump ${h.pit.pump}`],
-      [nowSec - 300, "Startup", "Demo mode active"],
+      [nowSec - 300, "Startup", "Ready"],
     ],
     signals: [
       [nowSec - 1, "Mega", "RX", `#${420 + driftPhase} raw ${raw}, stop ${h.mega.estop ? 1 : 0}, reset 0`],
@@ -511,14 +511,14 @@ export function demoHubHealth(): HubHealth[] {
       active: true,
       online: h.online,
       last_seen_at: nowIso(0),
-      agent_version: "demo-1.0",
+      agent_version: "1.0",
       status_at: nowIso(0),
       status: {
-        mode: h.disconnected ? "usb" : "demo",
-        practice: true,
+        mode: h.disconnected ? "usb" : "bench",
+        practice: false,
         outbox_pending: 0,
         sms_live: false,
-        hub_version: "demo-1.0",
+        hub_version: "1.0",
         temperature_c: h.host.temperature,
         disk_free_mb: 18400,
         memory_available_mb: 4096,
@@ -599,13 +599,13 @@ export function demoBatches(): Batch[] {
   const generated: Batch[] = Array.from({ length: baseCount }, (_, i) => ({
     id: `demo-batch-${i + 1}`,
     site_id: DEMO_SITE_ID,
-    batch_code: `B-DEMO-${String(baseCount - i).padStart(2, "0")}`,
+    batch_code: `B-${String(100 + baseCount - i)}`,
     intake_at: nowIso((i + 1) * 180),
-    flocculation_log: { dose: "demo" },
+    flocculation_log: { status: "logged" },
     dewatering_status: i === 0 ? "Dewatering" : "CakeReady",
     cake_ready_at: i === 0 ? null : nowIso((i + 1) * 140),
     evidence_photo_key: null,
-    notes: "Demo sludge batch",
+    notes: "Sludge dewatering batch",
     created_at: nowIso((i + 1) * 180),
   }));
   return [...st.extraBatches, ...generated];
@@ -652,8 +652,8 @@ export function demoBuyers(): Buyer[] {
     {
       id: "demo-buyer-1",
       site_id: DEMO_SITE_ID,
-      organization_name: "Demo Infra Builders",
-      contact_name: "Demo Buyer 1",
+      organization_name: "Regional Infra Builders",
+      contact_name: "Site Contact 1",
       delivery_district: getDemoState().site.district,
       sms_phone: "+91XXXXXXXXXX",
       whatsapp_phone: "+91XXXXXXXXXX",
@@ -664,8 +664,8 @@ export function demoBuyers(): Buyer[] {
     {
       id: "demo-buyer-2",
       site_id: DEMO_SITE_ID,
-      organization_name: "Demo Civic Works",
-      contact_name: "Demo Buyer 2",
+      organization_name: "Civic Works Corp",
+      contact_name: "Site Contact 2",
       delivery_district: getDemoState().site.district,
       sms_phone: "+91XXXXXXXXXX",
       whatsapp_phone: null,
@@ -690,7 +690,7 @@ export function demoOrders(): Order[] {
   const generated: Order[] = Array.from({ length: count }, (_, i) => ({
     id: `demo-order-${i + 1}`,
     site_id: DEMO_SITE_ID,
-    order_code: `ORD-DEMO-${String(count - i).padStart(3, "0")}`,
+    order_code: `ORD-${String(100 + count - i)}`,
     buyer_id: i % 2 === 0 ? "demo-buyer-1" : "demo-buyer-2",
     dispatch_slip_code: `DSP-${String(200 + i)}`,
     delivery_code: `DLV-${String(500 + i)}`,
@@ -699,7 +699,7 @@ export function demoOrders(): Order[] {
     whatsapp_link: null,
     sms_status: "sent",
     block_ids: [`demo-lot-dispatched-${(i % 4) + 1}`],
-    notes: "Demo dispatch order",
+    notes: "Standard dispatch order",
   }));
   return [...st.extraOrders, ...generated];
 }
@@ -714,7 +714,7 @@ export function demoEdgeDevices(): EdgeDevice[] {
       last_seen_at: nowIso(0),
       active: true,
       created_at: nowIso(60 * 24 * 14),
-      agent_version: "demo-1.0",
+      agent_version: "1.0",
       status_at: nowIso(0),
     },
   ];
@@ -738,7 +738,7 @@ export function demoCreateBatch(payload: { dewatering_status?: string; notes?: s
   const batch: Batch = {
     id: `demo-batch-custom-${Date.now()}`,
     site_id: DEMO_SITE_ID,
-    batch_code: `B-DEMO-${Math.floor(100 + Math.random() * 899)}`,
+    batch_code: `B-${Math.floor(110 + Math.random() * 880)}`,
     intake_at: nowIso(0),
     flocculation_log: {},
     dewatering_status: payload.dewatering_status || "Intake",
@@ -842,7 +842,7 @@ export function demoCreateOrder(payload: { buyer_id: string; block_ids: string[]
   const order: Order = {
     id: `demo-order-custom-${Date.now()}`,
     site_id: DEMO_SITE_ID,
-    order_code: `ORD-DEMO-${Math.floor(200 + Math.random() * 799)}`,
+    order_code: `ORD-${Math.floor(200 + Math.random() * 799)}`,
     buyer_id: payload.buyer_id,
     dispatch_slip_code: `DSP-${Math.floor(300 + Math.random() * 699)}`,
     delivery_code: `DLV-${Math.floor(600 + Math.random() * 399)}`,
