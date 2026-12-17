@@ -128,8 +128,8 @@ def hub(tmp_path: Path):
     # Synthetic test-only limits (NOT bench values; real limits stay in local config, D-25).
     env = {**os.environ, "MINELOOP_OPERATOR_PASSWORD": password, "HUB_LAN": "",
            "MINELOOP_GRADE_A_BELOW": "1", "MINELOOP_GRADE_B_UP_TO": "2"}
-    proc = subprocess.Popen([sys.executable, str(hub_dir / "mineloop_hub.py"), "--port", "none", "--test-simulator",
-                             "--web-port", str(port)], env=env, cwd=hub_dir,
+    proc = subprocess.Popen([sys.executable, str(hub_dir / "mineloop_hub.py"), "--port", "none",
+                             "--test-simulator", "--web-port", str(port)], env=env, cwd=hub_dir,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     try:
