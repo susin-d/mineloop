@@ -89,10 +89,20 @@ Scanning a block's unique QR code resolves a public, read-only passport displayi
 
 ---
 
-## Operator Experience (Planned)
+## Phone operator workflow
 
-- **Voice-first entry with photo proof:** Operators can speak batch and pressing entries and photograph instrument displays as evidence. Browser voice input usually needs internet, so typed entry always remains available.
-- **Buyer matching:** Suggest buyers whose product-class needs match `Released` lots near them.
+Install the updated backend dependencies and run `alembic upgrade head` from `crm/backend` before enabling this build. Run `npm ci` in `crm/frontend` and build the CRM against that API. Open `/operator` over HTTPS in Chrome, sign in, select the site and allow camera and microphone use. Regular phone logins default here. The Tamil / English button remembers the choice on this phone.
+
+- **Lab** — Scan the passport QR or select a testing lot. Aim the rear camera at the instrument display. Tap Speak or use a shutter that sends Enter, Camera, AudioVolumeUp or F9 to the page. Say “Lot 3 cube 2 strength eighteen point five” or “Lot 3 cube 2 weight two point three four”. Confirm the spoken lot, cube, value and unit with “save” or “cancel”. A short number must match the selected lot or identify one testing lot. Tamil examples include “தொகுதி 3 கியூப் 2 வலிமை 18.5”, “சேமி” and “ரத்து”.
+- **Proof and verification** — Voice strength capture takes one photo on confirmation. Check the preview during Undo. Frame only the display. Select a saved strength and class before “Lot 3 released”. This records the verifier’s Pass and publishes that reading and photo on the public QR passport. “Lot 3 hold” records Fail. Only a QA verifier or organization admin can save readings and evaluate lots.
+- **Yard** — Choose batch and binder, say “Blocks twenty”, then mark pressed. Select a lot to start curing or testing. “Bag 2 status” reads the time, weight and estimated hours from a clock-synced `bag.status` event when supplied. Missing estimates stay unknown. The CRM sends no equipment commands.
+- **Dispatch** — Choose a released lot, buyer and due interval. Load queues the lot for that buyer. “Next order” reads the earliest pending load. Send uses the existing dispatch and notification service. Yard and Dispatch retain their existing site permissions.
+
+All changes wait ten seconds before transmission. Undo cancels the pending action. Keep the page open until it reports success. If connectivity drops, refresh and verify before retrying. Chrome recognition can require internet. Use phone dictation or numeric entry, or take a display photo with the phone camera and attach it when back online. No offline write queue is installed. Shutter key delivery and Tamil voice availability depend on the phone. Check both on the intended device.
+
+Run `node --test operator.test.mjs` on a Node version with TypeScript stripping and `python -m pytest` in the backend test environment.
+
+Buyer matching remains planned for the operator view.
 
 ## Planned Analytics
 

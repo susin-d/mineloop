@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CheckCircle2, Droplets, Factory, Leaf, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { PublicPassport } from "@/lib/types";
 import { ReleaseGateBadge } from "@/components/ReleaseGateBadge";
@@ -166,6 +167,20 @@ export default async function PublicPassportPage({
                     </dd>
                   </div>
                 )}
+                {passport.quality_verification.outcome === "Pass" &&
+                  /^Cube [0-9]+ \/ [a-f0-9-]{36}$/.test(passport.quality_verification.proof_ref ?? "") && (
+                    <div>
+                      <dt>Testing machine display</dt>
+                      <dd>
+                        <Image unoptimized width={1440} height={1080}
+                          className="mt-2 h-auto w-full rounded-lg"
+                          loading="lazy"
+                          src={`${process.env.NEXT_PUBLIC_API_URL || (process.env.NEXT_PUBLIC_API_PROXY === "1" ? "" : "http://localhost:8000")}/api/v1/public/passports/${encodeURIComponent(token)}/display`}
+                          alt={`Compression test display, ${passport.quality_verification.compression_mpa} MPa`}
+                        />
+                      </dd>
+                    </div>
+                  )}
                 {passport.quality_verification.proof_ref && (
                   <div className="flex justify-between">
                     <dt className="text-[#6b6b78]">Lab Proof ID</dt>

@@ -4,6 +4,10 @@
 
 ---
 
+## Phone operator workflow (2026-12-17)
+
+Implemented [Lab, Yard and Dispatch](../crm/README.md#phone-operator-workflow) locally under D-82. Backend, command tests and production frontend build passed. Chrome checks used simulated speech, camera and CRM responses. Before rollout, verify repository visibility, apply migration `0004_operator` in staging and test real phone permissions, Tamil speech, shutter keys, QR scans and display framing. Confirm a source for bag-specific reports. ESP32 recorded alerts remain a hardware follow-up. No production migration or hardware action was performed here.
+
 ## Station 2 lab readings (2026-12-17)
 
 [Manual NTU logging](../code/hub/README.md#manual-ntu-in-usb-monitor-mode) is available in local USB monitor mode (D-81). Verified validation, chart updates, restart recovery and responsive layouts using isolated data. The live log remains empty. Next, compare a saved sample with the lab record when a real reading is available.

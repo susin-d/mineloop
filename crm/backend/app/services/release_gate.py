@@ -218,7 +218,7 @@ async def record_quality_test_and_gate(
 ) -> tuple[QualityTest, Block]:
     block = (
         await db.execute(
-            select(Block).where(Block.id == payload.block_id, Block.site_id == site_id)
+            select(Block).where(Block.id == payload.block_id, Block.site_id == site_id).with_for_update()
         )
     ).scalar_one_or_none()
     if block is None:

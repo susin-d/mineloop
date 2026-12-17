@@ -14,8 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import ALL_ROLES, ActorContext, get_current_actor
 from app.core.database import get_db
 from app.core.security import public_rate_limiter
-from app.models.entities import Block, Buyer, CubeReading, DispatchLoad, QualityTest
-from app.schemas.crm import ProductClassType, QualityTestCreate
+from app.models.entities import Block, Buyer, CubeReading, DispatchLoad, HubEvent, QualityTest
+from app.schemas.crm import BlockOut, ProductClassType, QualityTestCreate
 from app.services.release_gate import record_quality_test_and_gate
 
 router = APIRouter()
@@ -185,3 +185,40 @@ async def loads(site_id: UUID, actor: Actor, db: DB):
         .order_by(DispatchLoad.due)
     )
     return [dict(r) for r in rows.mappings()]
+
+
+@router.get("/sites/{site_id}/operator-lots", response_model=list[BlockOut])
+async def active_lots(site_id: UUID, actor: Actor, db: DB):
+    actor.require_site_role(site_id, ALL_ROLES)
+    # Resolve short voice identifiers across all open lots, including older batches.
+    return (
+        await db.scalars(
+            select(Block)
+            .where(Block.site_id == site_id, Block.status != "Dispatched")
+            .order_by(Block.created_at.desc())
+        )
+    ).all()
+
+
+@router.get("/sites/{site_id}/bags/{bag}")
+async def bag_status(site_id: UUID, bag: int, actor: Actor, db: DB):
+    actor.require_site_role(site_id, ALL_ROLES)
+    event = await db.scalar(
+        select(HubEvent)
+        .where(
+            HubEvent.site_id == site_id,
+            HubEvent.event_type == "bag.status",
+            HubEvent.projection == "stored",
+            HubEvent.clock_synced.is_(True),
+            HubEvent.data["bag"].as_integer() == bag,
+        )
+        .order_by(HubEvent.event_time.desc())
+        .limit(1)
+    )
+    if not event:
+        return None
+    return {
+        "event_time": event.event_time,
+        "weight_kg": event.data["weight_kg"],
+        "hours_to_ready": event.data["hours_to_ready"],
+    }

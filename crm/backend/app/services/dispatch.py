@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.models.entities import Block, Buyer, Order, OrderBlock, Site
+from app.models.entities import Block, Buyer, DispatchLoad, Order, OrderBlock, Site
 from app.schemas.crm import OrderCreate
 from app.services.notifications import notify_order_dispatch
 from app.services.release_gate import append_stage_record
@@ -39,7 +39,7 @@ async def create_dispatch_order(
     unique_ids = list(dict.fromkeys(payload.block_ids))
     blocks = (
         await db.execute(
-            select(Block).where(Block.site_id == site.id, Block.id.in_(unique_ids))
+            select(Block).where(Block.site_id == site.id, Block.id.in_(unique_ids)).with_for_update()
         )
     ).scalars().all()
 
@@ -59,6 +59,14 @@ async def create_dispatch_order(
                 f"Blocked lots: {', '.join(non_released)}"
             ),
         )
+
+    mismatch = await db.scalar(
+        select(DispatchLoad.block_id).where(
+            DispatchLoad.block_id.in_(unique_ids), DispatchLoad.buyer_id != buyer.id
+        )
+    )
+    if mismatch:
+        raise HTTPException(409, "A loaded lot belongs to another buyer.")
 
     now = datetime.now(UTC)
     date_part = now.strftime("%y%m%d")

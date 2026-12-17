@@ -1,0 +1,185 @@
+.op {
+  max-width: 580px;
+  margin: auto;
+  padding: 18px 16px 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  color: #142e2c;
+  font:
+    500 17px/1.45 Poppins,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.op header,
+.op .row,
+.op nav {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.op header {
+  justify-content: space-between;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+.op button,
+.op select,
+.op input,
+.op .file {
+  background: white;
+  color: inherit;
+  border: 1px solid #c9d4d1;
+  border-radius: 12px;
+  min-height: 56px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+.op input,
+.op select {
+  margin-top: 5px;
+  font-size: 19px;
+}
+.op .language,
+.op .row > button[aria-label] {
+  width: auto;
+  padding: 10px 18px;
+}
+.op .row > label {
+  flex: 1;
+  min-width: 0;
+}
+.op button:active {
+  transform: scale(0.98);
+}
+.op button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.op button[aria-pressed="true"] {
+  background: #e0f3ee;
+  border: 2px solid #12665d;
+  color: #104f47;
+}
+.op nav {
+  border-bottom: 1px solid #d2dbd8;
+  padding-bottom: 14px;
+  align-items: stretch;
+}
+.op nav button {
+  flex-direction: column;
+  padding: 10px 2px;
+  font-size: 15px;
+}
+.op nav button[aria-pressed="true"],
+.op .primary {
+  background: #104d46;
+  color: #fff;
+  border-color: #104d46;
+}
+.op .primary {
+  min-height: 64px;
+  font-size: 18px;
+}
+.op .lots {
+  display: grid;
+  gap: 7px;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.op .lots button {
+  justify-content: space-between;
+  text-align: left;
+  font-size: 14px;
+}
+.op span[data-stage] {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #e8edf1;
+  color: #263948;
+}
+.op span[data-stage="Released"],
+.op .release {
+  background: #d5f6df;
+  color: #125a2c;
+}
+.op span[data-stage="Held"],
+.op .hold {
+  background: #ffe3e0;
+  color: #981e19;
+}
+.op span[data-stage="Curing"],
+.op span[data-stage="PendingTest"],
+.op .undo {
+  background: #ffecbf;
+  color: #713c00;
+}
+.op .undo {
+  position: sticky;
+  bottom: 12px;
+  font-size: 21px;
+}
+.op section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  background: white;
+  border: 1px solid #d6dfdc;
+  border-radius: 18px;
+  padding: 16px;
+}
+.op h2 {
+  font-weight: 600;
+  font-size: 19px;
+}
+.op [role="status"]:empty,
+.op video[hidden] {
+  display: none;
+}
+.op [role="status"]:not(:empty) {
+  background: #e2ecea;
+  padding: 12px;
+  border-radius: 10px;
+}
+.op .wrap {
+  flex-wrap: wrap;
+}
+.op .wrap button {
+  flex: 1 1 100px;
+  font-size: 14px;
+}
+.op .file {
+  position: relative;
+  font-weight: 500;
+  border-style: dashed;
+}
+.op .file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.op .file:focus-within {
+  outline: 2px solid;
+}
+.op video,
+.op img {
+  width: 100%;
+  max-height: 36dvh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.op p {
+  font-size: 14px;
+}
