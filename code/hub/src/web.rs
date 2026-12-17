@@ -36,7 +36,7 @@ const COMMANDS: [&str; 10] = [
     "grade", "simulate", "safe", "pit/run", "pit/stop", "stop", "reset", "ack", "diagnose", "clear",
 ];
 const SESSION_SECONDS: f64 = 1800.0;
-const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'";
+const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; frame-ancestors 'none'";
 
 /// Whether a listener serves TLS.
 #[derive(Clone, Copy)]
