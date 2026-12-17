@@ -107,12 +107,14 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* App frame: the large rounded glass panel that holds the workspace */
+/* Keep the viewport as the scroll container for sticky workspace navigation. */
+body:has(.ml-workspace) {
+  overflow-x: clip;
+}
+
+/* App frame: the full-screen glass panel that holds the workspace */
 @utility ml-frame {
   background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 32px;
-  box-shadow: 0 30px 80px rgba(60, 40, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }

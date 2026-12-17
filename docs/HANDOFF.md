@@ -15,6 +15,8 @@ D-76 adds chat to localhost and signed-in CRM pages. CRM tests and type checking
 
 ## CRM layout (2026-12-17)
 
+D-79 removes vertical gutters. Isolated browser checks passed for frame height and sticky navigation. Next, verify the signed-in layout after deployment.
+
 The workspace spans the viewport on tablets and desktops (D-77). Next, check the signed-in dashboard on a wide display after deployment.
 
 ## Firmware actions (2026-12-17)
