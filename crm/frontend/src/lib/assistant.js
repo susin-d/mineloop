@@ -98,6 +98,7 @@ export function mountAssistant(ask, page, voice = null) {
   let history = "";
   let autoSpeak = false;
   let busy = false;
+  let pendingVoiceSubmit = false;
   let recorder = null;
   let mediaStream = null;
   let recChunks = [];
@@ -375,6 +376,8 @@ export function mountAssistant(ask, page, voice = null) {
   async function submitQuestion(question, fromVoice = false) {
     const trimmed = question.trim();
     if (!trimmed || busy) return;
+    const spokenTurn = fromVoice || pendingVoiceSubmit;
+    pendingVoiceSubmit = false;
     stopPlayback();
     input.value = "";
     setControlsDisabled(true);
@@ -386,12 +389,15 @@ export function mountAssistant(ask, page, voice = null) {
       reply.replaceChildren(renderMarkdown(answer));
       const speakBtn = attachSpeakButton(reply, answer);
       history = (history + "User: " + trimmed + "\nAssistant: " + answer + "\n").slice(-1700);
-      if (hasTts && (fromVoice || autoSpeak)) {
+      if (hasTts && (spokenTurn || autoSpeak)) {
         speakText(answer, speakBtn);
       }
     } catch (error) {
       reply.textContent = error.message || "Unable to connect. Try again.";
-      if (!input.value) input.value = trimmed;
+      if (!input.value) {
+        input.value = trimmed;
+        pendingVoiceSubmit = spokenTurn;
+      }
     } finally {
       setControlsDisabled(false);
       log.scrollTop = log.scrollHeight;
@@ -446,14 +452,20 @@ export function mountAssistant(ask, page, voice = null) {
         try {
           const result = await voice.stt(blob);
           const transcript = String(result?.transcript ?? "").trim();
-          setVoiceStatus("");
           if (!transcript) {
             setVoiceStatus("Didn't catch any speech. Try speaking closer to the mic.", "err");
             setControlsDisabled(false);
             return;
           }
+          const existing = input.value.trim();
+          const combined = existing ? existing + " " + transcript : transcript;
+          const maxLen = input.maxLength > 0 ? input.maxLength : 850;
+          input.value = combined.slice(0, maxLen);
+          pendingVoiceSubmit = true;
           setControlsDisabled(false);
-          await submitQuestion(transcript, true);
+          setVoiceStatus("Transcript added — edit or press Send.");
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
         } catch (error) {
           setControlsDisabled(false);
           setVoiceStatus(error.message || "Deepgram STT unavailable.", "err");
@@ -463,11 +475,11 @@ export function mountAssistant(ask, page, voice = null) {
       recorder.start();
       micBtn.classList.add("recording");
       micBtn.textContent = "⏹ Stop";
-      micBtn.setAttribute("aria-label", "Stop voice recording and send");
+      micBtn.setAttribute("aria-label", "Stop voice recording");
       const updateTimer = () => {
         const mins = Math.floor(recSeconds / 60);
         const secs = String(recSeconds % 60).padStart(2, "0");
-        setVoiceStatus(`Recording ${mins}:${secs} — click Stop to send`, "rec");
+        setVoiceStatus(`Recording ${mins}:${secs} — click Stop to transcribe`, "rec");
       };
       updateTimer();
       recTimer = setInterval(() => {
@@ -497,6 +509,7 @@ export function mountAssistant(ask, page, voice = null) {
   clear.onclick = () => {
     stopPlayback();
     if (recorder && recorder.state === "recording") recorder.stop();
+    pendingVoiceSubmit = false;
     setVoiceStatus("");
     history = "";
     log.replaceChildren();
@@ -528,6 +541,9 @@ export function mountAssistant(ask, page, voice = null) {
   root.addEventListener("keydown", event => {
     if (event.key === "Escape") toggle(false);
   });
+  input.oninput = () => {
+    if (!input.value.trim()) pendingVoiceSubmit = false;
+  };
   input.onkeydown = event => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
