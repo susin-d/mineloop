@@ -383,6 +383,49 @@ impl Center {
         self.issued = self.run;
     }
 
+    /// The answer a pit board gets after each frame: `run` only while the
+    /// operator's run request stands and nothing has tripped.
+    pub fn pit_permit(&self) -> &'static str {
+        if self.run && self.fault.is_empty() {
+            "run"
+        } else {
+            "stop"
+        }
+    }
+
+    /// One line from the Uno backup pit board over USB (D-65).
+    /// `PIT <boot> <seq> <full 0/1> <pump 0/1>` returns the permit to send back.
+    /// Other lines (start-up banner, `LEVEL … PUMP …` status) carry no state
+    /// and are ignored; a malformed `PIT` line is a link fault.
+    pub fn pit_line(&mut self, line: &str) -> Result<Option<&'static str>, BadFrame> {
+        let Some(rest) = line.strip_prefix("PIT ") else {
+            return Ok(None);
+        };
+        let fields: Vec<&str> = rest.split(' ').collect();
+        let [boot, n, full, running] = fields[..] else {
+            return Err(BadFrame);
+        };
+        let hex = |s: &str| {
+            (1..=16).contains(&s.len())
+                && s.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        };
+        let flag = |s: &str| match s {
+            "0" => Ok(false),
+            "1" => Ok(true),
+            _ => Err(BadFrame),
+        };
+        if !hex(boot) || n.is_empty() || n.len() > 10 || !n.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(BadFrame);
+        }
+        let n: u64 = n.parse().map_err(|_| BadFrame)?;
+        let (full, running) = (flag(full)?, flag(running)?);
+        self.pit("Uno", boot, n, full, running, false);
+        let reply = self.pit_permit();
+        self.signal("Pit", "TX", reply);
+        Ok(Some(reply))
+    }
+
     pub fn mega(&mut self, n: u64, raw: i64, estop: u8, reset: u8) -> Result<(), BadFrame> {
         if !self.frame("Mega", n) {
             return Ok(());

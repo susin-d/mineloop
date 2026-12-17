@@ -26,8 +26,8 @@ For the Pi, build on the Pi itself with the same commands (Raspberry Pi OS 64-bi
 | Mode | Command | What it does |
 | :--- | :--- | :--- |
 | USB monitor | `mineloop-hub --port none` or double-click [`start_hub.bat`](start_hub.bat) | Read-only. Scans USB serial ports every 2 s and shows what each board reports. Sends nothing to any board. |
-| Bench | `mineloop-hub --port COM17 --mega COM14` | Controls Station 2 and the pit pump. Needs local grade limits, `MINELOOP_OPERATOR_PASSWORD` (12+ characters) and `PIT_KEY`. Starts locked; reset at the hub. |
-| Firmware check | `mineloop-hub --check-firmware all` | Compile-checks the Mega, Uno and NodeMCU sketches with `arduino-cli` and exits. Never uploads. |
+| Bench | `mineloop-hub --port COM17 --mega COM14` | Controls Station 2 and the pit pump. Needs local grade limits, `MINELOOP_OPERATOR_PASSWORD` (12+ characters) and `PIT_KEY`. Starts locked; reset at the hub. Add `--pit-uno <port>` to run the pit through the [Uno backup](../station3/README.md#uno-backup--if-the-nodemcu-is-not-working) over USB instead of the NodeMCU. |
+| Firmware check | `mineloop-hub --check-firmware all` | Compile-checks the Mega, Uno, NodeMCU and Uno pit backup sketches with `arduino-cli` and exits. Never uploads. |
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). From the same machine the dashboard opens without signing in, read-only. Hardware commands and exports need the operator password. Other machines on the LAN can connect only when `HUB_LAN` (a private IPv4 address with prefix, for example `192.168.1.20/24`), `HUB_CERT` and `HUB_TLS_KEY` are set; they get HTTPS and must sign in. The pit node posts to port 5001 on the same LAN address.
 
@@ -64,6 +64,7 @@ The grade limits are bench working values and stay out of the repository ([AGENT
 - Uno (9600 baud): hub sends `A`, `B`, `C` and the heartbeat `H` every second; the Uno answers `READY`, `OUTLET X`, `LINK <n> X` and `FAULT LINK_LOST`. See [Uno](../station2/README.md).
 - Mega (115200 baud): the Mega sends `seq,raw,stop,reset` every 250 ms; the hub sends `H`. See [Mega](../station1/README.md).
 - NodeMCU: signed `POST /node/pit` on port 5001 in hub mode; `LEVEL … PUMP …` lines over USB. See [Pit](../station3/README.md).
+- Uno backup pit (115200 baud, `--pit-uno`): the Uno sends `PIT <boot> <seq> <full> <pump>` every second; the hub answers each frame with `R` or `S`. See [Pit](../station3/README.md#uno-backup--if-the-nodemcu-is-not-working).
 
 ## Source map
 

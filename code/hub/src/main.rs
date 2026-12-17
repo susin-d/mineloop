@@ -84,6 +84,9 @@ struct Cli {
     /// Mega serial port
     #[arg(long, env = "MEGA_PORT")]
     mega: Option<String>,
+    /// Uno backup pit board on USB (`uno_pit`), in place of the NodeMCU (D-65)
+    #[arg(long, env = "PIT_UNO_PORT")]
+    pit_uno: Option<String>,
     /// Run without the Uno
     #[arg(long)]
     no_uno: bool,
@@ -99,7 +102,7 @@ struct Cli {
     /// The repository's `code/` folder (sketches for firmware checks)
     #[arg(long, env = "MINELOOP_CODE_DIR")]
     code_dir: Option<PathBuf>,
-    /// Compile-check firmware (`mega`, `uno`, `nodemcu` or `all`) and exit
+    /// Compile-check firmware (`mega`, `uno`, `nodemcu`, `unopit` or `all`) and exit
     #[arg(long, value_name = "TARGET")]
     check_firmware: Option<String>,
     /// Simulated boards for automated tests only (requires --port none)
@@ -160,8 +163,13 @@ fn load_limits(dirs: &[PathBuf]) -> Result<(f64, f64), String> {
     Ok((a, b))
 }
 
-fn pick_uno(ports: &[usb::PortInfo]) -> Result<Option<String>, String> {
-    let found: Vec<&usb::PortInfo> = ports.iter().filter(|p| usb::identify(p) == "Uno").collect();
+/// The Station 2 Uno, leaving out the port given to the Uno backup pit board.
+fn pick_uno(ports: &[usb::PortInfo], pit: Option<&str>) -> Result<Option<String>, String> {
+    let found: Vec<&usb::PortInfo> = ports
+        .iter()
+        .filter(|p| usb::identify(p) == "Uno")
+        .filter(|p| pit.is_none_or(|q| !p.device.eq_ignore_ascii_case(q)))
+        .collect();
     match found.len() {
         0 => Ok(None),
         1 => Ok(Some(found[0].device.clone())),
@@ -193,7 +201,9 @@ fn watch(app: Arc<App>) {
 }
 
 /// Bench mode: read one board's frames and send its heartbeat once a second
-/// (and at once when the requested grade changes). Any error drops the link.
+/// (and at once when the requested grade changes). The Uno backup pit board
+/// gets no heartbeat: it gets `R` or `S` in answer to each `PIT` frame, as the
+/// NodeMCU gets a signed answer to each poll. Any error drops the link.
 fn serial_worker(app: Arc<App>, name: &'static str, port: String) {
     loop {
         let result = (|| -> Result<(), String> {
@@ -228,6 +238,14 @@ fn serial_worker(app: Arc<App>, name: &'static str, port: String) {
                     if text.is_empty() {
                         continue;
                     }
+                    if name == "Pit" {
+                        let permit = c.pit_line(&text).map_err(|_| "invalid frame")?;
+                        if let Some(permit) = permit {
+                            let tx = if permit == "run" { "R\n" } else { "S\n" };
+                            usb.write_all(tx.as_bytes()).map_err(|e| e.to_string())?;
+                        }
+                        continue;
+                    }
                     let frame = if name == "Uno" {
                         c.uno(&text)
                     } else {
@@ -236,6 +254,9 @@ fn serial_worker(app: Arc<App>, name: &'static str, port: String) {
                     frame.map_err(|_| "invalid frame")?;
                 }
                 c.guard();
+                if name == "Pit" {
+                    continue;
+                }
                 let now = mono();
                 if now >= next_send || previous != Some(c.target) {
                     previous = Some(c.target);
@@ -284,7 +305,7 @@ fn main() -> ExitCode {
         } else if firmware::target(which).is_some() {
             vec![which]
         } else {
-            eprintln!("Unknown target {which}: use mega, uno, nodemcu or all");
+            eprintln!("Unknown target {which}: use mega, uno, nodemcu, unopit or all");
             return ExitCode::from(2);
         };
         let mut failed = false;
@@ -321,7 +342,7 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
     let mut lan = None;
     let (mut password, mut key) = (Vec::new(), Vec::new());
     let mut configured: BTreeMap<String, Option<String>> = BTreeMap::new();
-    let mut ports = (None, None);
+    let mut ports = (None, None, None);
 
     let center = if monitor_only && !practice {
         // Read-only USB monitor: ignore every live setting.
@@ -356,17 +377,25 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
         }
         let mut uno = if cli.no_uno { None } else { cli.port.clone() };
         if !practice && !cli.no_uno && uno.is_none() {
-            uno = pick_uno(&usb::list_ports().unwrap_or_default())?;
+            uno = pick_uno(
+                &usb::list_ports().unwrap_or_default(),
+                cli.pit_uno.as_deref(),
+            )?;
         }
-        if let (Some(u), Some(m)) = (&uno, &cli.mega)
-            && u.eq_ignore_ascii_case(m)
-        {
-            return Err("Use distinct serial devices".into());
+        let given: Vec<&String> = [&uno, &cli.mega, &cli.pit_uno]
+            .into_iter()
+            .flatten()
+            .collect();
+        for (i, a) in given.iter().enumerate() {
+            if given[i + 1..].iter().any(|b| a.eq_ignore_ascii_case(b)) {
+                return Err("Use distinct serial devices".into());
+            }
         }
-        let ready = lan.is_some()
+        // The pit answers either over USB (Uno backup) or signed over the LAN (NodeMCU).
+        let pit_ready = cli.pit_uno.is_some() || (lan.is_some() && key.len() >= 32);
+        let ready = pit_ready
             && uno.is_some()
             && cli.mega.is_some()
-            && key.len() >= 32
             && std::env::var("CUTOFF_VERIFIED").as_deref() == Ok("yes");
         let limits = if practice {
             println!("Using synthetic practice limits only. No site calibration loaded.");
@@ -380,7 +409,10 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
         };
         configured.insert("Mega".into(), cli.mega.clone());
         configured.insert("Uno".into(), uno.clone());
-        ports = (uno, cli.mega.clone());
+        if cli.pit_uno.is_some() {
+            configured.insert("Pit".into(), cli.pit_uno.clone());
+        }
+        ports = (uno, cli.mega.clone(), cli.pit_uno.clone());
         Center::new(
             root,
             practice,
@@ -414,7 +446,11 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
         std::thread::spawn(move || usb::run(&a.hub, &usb::open_serial));
     }
     if !monitor_only {
-        for (name, port) in [("Uno", ports.0.clone()), ("Mega", ports.1.clone())] {
+        for (name, port) in [
+            ("Uno", ports.0.clone()),
+            ("Mega", ports.1.clone()),
+            ("Pit", ports.2.clone()),
+        ] {
             if let Some(port) = port {
                 let a = app.clone();
                 std::thread::spawn(move || serial_worker(a, name, port));
@@ -450,7 +486,8 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
                     eprintln!("LAN dashboard stopped: {e}");
                 }
             });
-            if !practice {
+            // With the Uno backup on USB, nothing answers pit polls on the LAN.
+            if !practice && ports.2.is_none() {
                 let node_addr = SocketAddr::from((lan.ip, 5001));
                 let node = Router::new()
                     .fallback(web::pit_node)

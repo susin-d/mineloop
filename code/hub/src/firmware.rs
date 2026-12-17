@@ -21,7 +21,7 @@ pub struct Target {
     pub fqbn: &'static str,
 }
 
-pub const TARGETS: [Target; 3] = [
+pub const TARGETS: [Target; 4] = [
     Target {
         key: "mega",
         label: "Mega 2560",
@@ -39,6 +39,12 @@ pub const TARGETS: [Target; 3] = [
         label: "NodeMCU",
         folder: "station3/pit_node",
         fqbn: "esp8266:esp8266:nodemcuv2",
+    },
+    Target {
+        key: "unopit",
+        label: "Uno pit (backup)",
+        folder: "station3/uno_pit",
+        fqbn: "arduino:avr:uno",
     },
 ];
 

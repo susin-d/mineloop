@@ -17,7 +17,7 @@ Over USB the node prints `LEVEL <full|ok>  PUMP <on|off>` lines, which the hub's
 
 ## Uno backup — if the NodeMCU is not working
 
-[`uno_pit`](uno_pit/uno_pit.ino) runs the same pump relay and level probe on an Arduino Uno ([D-64](../../docs/DECISIONS.md)). The Uno has no Wi-Fi, so it cannot get signed run permits from the hub: it works in **TEST mode only**.
+[`uno_pit`](uno_pit/uno_pit.ino) runs the same pump relay and level probe on an Arduino Uno ([D-64](../../docs/DECISIONS.md), [D-65](../../docs/DECISIONS.md)). It talks to the hub over USB instead of Wi-Fi.
 
 | Uno pin | Connects to |
 | --- | --- |
@@ -26,10 +26,12 @@ Over USB the node prints `LEVEL <full|ok>  PUMP <on|off>` lines, which the hub's
 | D2 and GND | Level-probe screws |
 | D13 (on-board LED) | Lit while the pump runs |
 
-- Serial Monitor at **115200 baud**, *Newline* line ending: type `run` or `stop`.
-- The pump is off at power-up and after every reset. It stops at once on the first wet probe reading, will not start while the probe is wet, and stops by itself after 60 s (`TEST_RUN_MAX_S`). The pump power still goes through the normally-closed e-stop.
-- It prints the same `LEVEL … PUMP …` line as the NodeMCU each second. The hub's USB monitor identifies any genuine Uno as Station 2, so set this port to **Pit** on the Overview page (and keep the Station 2 Uno on its own port). The hub cannot run the pump through it in bench mode.
+- **Hub mode:** start the hub with `--pit-uno <port>` (or `PIT_UNO_PORT`). Every second the Uno sends `PIT <boot> <seq> <full 0/1> <pump 0/1>` at 115200 baud and the hub answers `R` (run) or `S` (stop), using the same rules as the NodeMCU's signed answer. The pump runs only while the latest answer is `R`; no answer for 3 s turns it off. With `--pit-uno` set, the hub does not serve the NodeMCU endpoint on port 5001 and does not need `PIT_KEY` or `HUB_LAN` for the pit.
+- **Test mode:** before the hub answers, type `run` or `stop` in the Serial Monitor (115200 baud, *Newline*). A run stops by itself after 60 s (`TEST_RUN_MAX_S`). Once the hub has answered, typed commands are refused until the Uno is reset.
+- In both modes the pump is off at power-up and after every reset, stops at once on a wet probe and will not start while wet. The pump power still goes through the normally-closed e-stop.
+- It also prints the `LEVEL … PUMP …` status line each second. In the read-only USB monitor the hub identifies any genuine Uno as Station 2, so set this port to **Pit** on the Overview page.
 
 ```sh
 arduino-cli compile --fqbn arduino:avr:uno code/station3/uno_pit
+mineloop-hub --port COM17 --mega COM14 --pit-uno COM18     # example ports
 ```

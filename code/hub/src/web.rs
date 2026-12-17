@@ -647,11 +647,7 @@ pub async fn pit_node(
     let f: Vec<&str> = text.split(',').collect();
     let n = f[2].parse().unwrap_or(0);
     c.pit(f[0], f[1], n, f[3] == "1", f[4] == "1", f[5] == "1");
-    let reply = if c.run && c.fault.is_empty() {
-        "run"
-    } else {
-        "stop"
-    };
+    let reply = c.pit_permit();
     c.signal("Pit", "TX", reply);
     let mut signed = data.to_vec();
     signed.extend_from_slice(format!(",{reply}").as_bytes());
