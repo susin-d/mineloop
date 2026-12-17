@@ -1,4 +1,4 @@
-"""GSM 03.38 single-part SMS validation aligned with code/send_sms.py."""
+"""GSM 03.38 single-part SMS validation aligned with code/gsm/src/encode.rs."""
 
 from __future__ import annotations
 

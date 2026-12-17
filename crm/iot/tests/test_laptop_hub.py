@@ -1,52 +1,44 @@
-"""The hub on a laptop (D-53): picking the Uno's port, modem lock and clock check."""
+"""The hub on a laptop (D-53): SMS through mineloop-sms, modem lock and clock check.
+Uno port selection is tested with the Rust hub (code/hub)."""
 
 from __future__ import annotations
 
-import importlib.util
+import subprocess
 from types import SimpleNamespace
 
 import pytest
 from hub_agent import clock, sms
-from hub_agent.config import REPO_ROOT
-
-pytest.importorskip("flask")
 
 
-@pytest.fixture(scope="module")
-def hub():
-    spec = importlib.util.spec_from_file_location(
-        "mineloop_hub", REPO_ROOT / "code" / "bench" / "hub" / "mineloop_hub.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def _cfg():
+    return SimpleNamespace(sms_port="COM12", sms_baud=9600, sms_timeout_s=60.0)
 
 
-def port(device: str, vid=None, pid=None):
-    return SimpleNamespace(device=device, vid=vid, pid=pid, description=device)
+@pytest.mark.parametrize("code, status", [(0, "sent"), (1, "failed"), (3, "failed"),
+                                          (4, "uncertain"), (5, "failed")])
+def test_sms_tool_exit_codes(monkeypatch, tmp_path, code: int, status: str) -> None:
+    monkeypatch.setenv("MINELOOP_SMS_BIN", str(tmp_path / "mineloop-sms"))
+    seen = {}
+
+    def run(cmd, **kwargs):
+        seen["cmd"] = cmd
+        out = "[t] ERROR: Not registered on the network: +911234560001\n" if code else ""
+        return subprocess.CompletedProcess(cmd, code, stdout=out, stderr="")
+
+    monkeypatch.setattr(sms.subprocess, "run", run)
+    result, detail = sms.modem_sender(_cfg())("+911234560001", "Pump stopped")
+    assert result == status
+    assert seen["cmd"][1:6] == ["--port", "COM12", "--baud", "9600", "send"]
+    assert "1234560001" not in detail  # number masked in what the agent logs and reports
+    if code == 3:
+        assert detail.startswith("message rejected before sending")
 
 
-UNO = port("COM5", 0x2341, 0x0043)
-MEGA = port("COM6", 0x2341, 0x0042)
-CH340_A = port("COM7", 0x1A86, 0x7523)  # clone board or USB-serial adapter: same chip
-CH340_B = port("COM8", 0x1A86, 0x7523)
-BUILT_IN = port("COM1")
-
-
-def test_uno_is_found_among_the_other_usb_devices(hub) -> None:
-    assert hub.pick_uno([BUILT_IN, MEGA, CH340_A, UNO]) == "COM5"
-    # D-58: a clone board shares its chip with USB-serial adapters, so it stays unassigned.
-    assert hub.pick_uno([BUILT_IN, CH340_A]) is None
-    assert hub.pick_uno([MEGA, CH340_A]) is None
-
-
-def test_hub_waits_rather_than_opening_the_wrong_device(hub) -> None:
-    assert hub.pick_uno([]) is None
-    assert hub.pick_uno([BUILT_IN, MEGA]) is None
-
-
-def test_hub_refuses_to_guess(hub) -> None:
-    with pytest.raises(SystemExit, match="--port"):
-        hub.pick_uno([UNO, port("COM9", 0x2341, 0x0043)])
+def test_sms_tool_missing(monkeypatch) -> None:
+    monkeypatch.delenv("MINELOOP_SMS_BIN", raising=False)
+    monkeypatch.setattr(sms, "REPO_ROOT", sms.Path("/nonexistent"))
+    with pytest.raises(RuntimeError, match="cargo build"):
+        sms.modem_sender(_cfg())
 
 
 def test_modem_lock_allows_one_user_at_a_time(tmp_path, monkeypatch) -> None:

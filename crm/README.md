@@ -83,7 +83,7 @@ Scanning a block's unique QR code resolves a public, read-only passport displayi
 1. **Inbound hub events (`code/` → `crm/iot/` → `crm/backend/`):** the hub agent on the hub laptop keeps every batch, grading, water, pump, fault and status event in an append-only SQLite outbox and pushes it to `POST /api/v1/edge/events` when the site is online. The backend stores each event once, replies with the highest gap-free sequence number it holds, and builds `Batches`, `WaterTelemetry`, SMS job status and the read-only hub registry from the events. Nothing is lost or doubled through internet outages.
 2. **Outbound buyer messages (`crm/` → buyers):**
    - **WhatsApp** (Cloud API, or a `wa.me` link) when online ([D-34](../docs/DECISIONS.md)).
-   - **SMS** through the site's GSM modem: the backend adds a job; the hub agent fetches it from `GET /api/v1/edge/sms-jobs`, sends it with [`send_sms.py`](../code/send_sms.py) and reports the result as an `sms.status` event. Live sending is off until the team switches it on.
+   - **SMS** through the site's GSM modem: the backend adds a job; the hub agent fetches it from `GET /api/v1/edge/sms-jobs`, sends it with [`mineloop-sms`](../code/gsm/README.md) and reports the result as an `sms.status` event. Live sending is off until the team switches it on.
    - **Fault alerts** are sent on site by the hub itself, so they work with no internet; the CRM does not send its own late copy.
 3. **No commands to hardware ([D-27](../docs/DECISIONS.md)):** the CRM's hub screens are read-only. Pumps and outlets answer only to the hub and the operator on site.
 
@@ -111,4 +111,4 @@ Deferred until enough paired production and test data exist ([D-19](../docs/DECI
 | `schema/` | **Active** | Canonical PostgreSQL DDL (`001_initial_schema.sql`) with Quality Release Gate and hash-chain triggers. |
 | `backend/` | **Active** | Production FastAPI (Python) API, Alembic migrations, RBAC, hash-chain verification, notifications, and `pytest` suite. |
 | `frontend/` | **Active** | Production Next.js (App Router, TypeScript) CRM UI and public SSR QR Block Passport viewer. |
-| `integrations/hub_sync/` | **Active** | Hub offline SQLite telemetry uploader and GSM SMS Outbox poller (`code/send_sms.py` bridge). |
+| `integrations/hub_sync/` | **Active** | Hub offline SQLite telemetry uploader and GSM SMS Outbox poller (`mineloop-sms` bridge). |

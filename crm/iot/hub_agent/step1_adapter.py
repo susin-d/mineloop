@@ -1,4 +1,4 @@
-"""Feeds today's hub (code/bench/hub/mineloop_hub.py, step 1) into the outbox.
+"""Feeds today's hub (the Rust hub in code/hub, step 1) into the outbox.
 
 Hub step 1 keeps its own CSV logs and does not know about the CRM. This adapter
 reads only what the hub already writes, so the hub's safety logic is untouched and

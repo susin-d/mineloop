@@ -19,7 +19,7 @@ Always align new code, diagrams, and documentation with the current system archi
 
 - **Main Edge Controller:** **Site hub, run on a laptop** ([D-53](docs/DECISIONS.md); the Raspberry Pi is no longer used) (process orchestration, local live dashboard, telemetry logging, CRM sync, and cellular **GSM SMS** alerts & buyer updates).
 - **Backup & Field Controllers:** **ESP32** (redundant failover controller + distributed IoT station nodes for level shutoff, load-cell dewatering & flowless water volume accounting, inline optical turbidity sensing, fail-safe diverter, and E-stop monitoring).
-- **Offline Communications:** Direct cellular **GSM SMS** via Neoway M590 serial modem (`code/send_sms.py`) for remote quarry alerts and offline-capable buyer updates.
+- **Offline Communications:** Direct cellular **GSM SMS** via Neoway M590 serial modem (`mineloop-sms`, [`code/gsm`](code/gsm/README.md)) for remote quarry alerts and offline-capable buyer updates.
 - **CRM & Traceability:** **Custom MineLoop CRM** (`crm/`, three parts: `frontend/` Next.js, `backend/` FastAPI + Postgres, `iot/` hub agent on the hub laptop — D-31, D-35) with QR Block Passports, Quality Release Gating (`Pressed → Curing → PendingTest → Released / Held → Dispatched`), and **SMS + WhatsApp** buyer notifications.
 - **Bench Prototype:** Laptop hub + NodeMCU or ESP32-C6 pit node + Arduino Mega (Station 1) + Arduino Uno (Station 2), using parts in hand. Documented as a draft in `code/BENCH-WIRING.md`; ESP32 remains the field target (see `docs/DECISIONS.md`, D-12).
 - **Scale Policy:** Keep documentation **scale-agnostic** until plant/batch sizing is formally finalized and verified.
@@ -52,7 +52,7 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 ### 0. Source of Truth — GitHub First
 - **This repository is the single source of truth.** `github.com/susin-d/mineloop` (branch `main`) holds the authoritative design, decisions, components, wiring, test plan, code and evidence. Chat transcripts, Claude Docs, drive files and slides are working drafts: when they disagree with this repository, the repository wins.
 - **Update as you go.** Any session (human or AI) that changes a decision, design, component, wiring, test, CRM spec or program must commit that change here in the same session, directly on `main` ([D-60](docs/DECISIONS.md)). A change that exists only in a chat, an attachment or an external doc is not done.
-- **Code lives here.** Every program that runs on the hub or a station board goes under `code/` (bench programs under `code/bench/`) with setup notes in its README.
+- **Code lives here.** Every program that runs on the hub or a station board goes under `code/`, in its part's folder (`code/hub`, `code/uno`, `code/mega`, `code/pit`, `code/gsm`; [D-61](docs/DECISIONS.md)), with setup notes in that folder's README.
 - **Start and finish with the repo.** Begin each session by pulling `main` and reading this file and `docs/HANDOFF.md`; end it by updating the status and next tasks in `docs/HANDOFF.md`.
 - **Exceptions are held, not lost.** Material barred by section 3 (privacy) stays in the team's private drive; record in `docs/HANDOFF.md` only that it exists and where, never its content. Move it in once the restriction is lifted (for example, after the patent filing is confirmed or the repository is made private).
 - **External copies point back here.** Drafts that reuse repository content state "Source: github.com/susin-d/mineloop" and are refreshed from the repository, never the other way round.
@@ -64,12 +64,12 @@ Unless explicitly requested by the user with verified updates, **never** reintro
 
 ### 2. IoT Safety & Hardware Guardrails
 - **Fail-safe default:** Any optical sensor fault, disconnection, frozen telemetry, timeout, or emergency stop must force water routing to **Grade C** recirculation, halt sludge feed pumping, and require manual operator reset.
-- **No unsolicited hardware commands:** Never execute live SMS transmissions (`code/send_sms.py`) or serial commands against physical modems/controllers without explicit user confirmation.
-- **Python SMS dependency:** `code/send_sms.py` targets Python 3 + `pyserial` and enforces the GSM 03.38 160-septet single-part SMS limit.
+- **No unsolicited hardware commands:** Never execute live SMS transmissions (`mineloop-sms send`) or serial commands against physical modems/controllers without explicit user confirmation.
+- **SMS tool:** `mineloop-sms` ([`code/gsm`](code/gsm/README.md), Rust) enforces the GSM 03.38 160-septet single-part SMS limit. `mineloop-sms status` sends AT queries to the modem, so it also needs the go-ahead on real hardware.
 
 ### 3. Privacy & Security
 - **No secrets or personal identifiers:** Never place real phone numbers, SIM PINs, Wi-Fi passwords, API keys, or unredacted quarry identities into documentation, examples, or new source files. Use placeholders (e.g., `+91XXXXXXXXXX`) in docs and environment variables/untracked config in code.
-- **Respect existing code scope:** Do not modify existing code files (such as `code/send_sms.py`) unless explicitly requested.
+- **Respect existing code scope:** Do not modify existing code files (such as `code/gsm`) unless explicitly requested.
 
 ### 4. Decisions & Patent Caution
 - **Decision log:** Record each architecture, process or product decision as a new `D-XX` entry in `docs/DECISIONS.md`; supersede rather than edit old entries.

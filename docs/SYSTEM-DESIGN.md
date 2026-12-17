@@ -1,6 +1,6 @@
 # MineLoop — System Design
 
-[← Handoff](HANDOFF.md) · [Root README](../README.md) · [Decision Log](DECISIONS.md) · [CRM Spec](../crm/README.md) · [Code](../code/README.md) · [Bench Wiring](../code/BENCH-WIRING.md) · [Bench Programs](../code/bench/README.md)
+[← Handoff](HANDOFF.md) · [Root README](../README.md) · [Decision Log](DECISIONS.md) · [CRM Spec](../crm/README.md) · [Code](../code/README.md) · [Bench Wiring](../code/BENCH-WIRING.md) · [Hub](../code/hub/README.md)
 
 ---
 
@@ -143,7 +143,7 @@ All links are plain text or JSON so they can be read in a serial monitor or brow
 
 ### 5.1 Hub ↔ Station 2 (Uno) — implemented
 
-USB serial, 9600 baud. Hub sends one character: `A`, `B` or `C` to move the outlet, `H` as a heartbeat every second. The Uno answers `READY`, `OUTLET X`, `LINK OK` and `FAULT LINK_LOST`, and moves to Grade C on its own after 5 s without any message. Full table: [`code/bench/README.md`](../code/bench/README.md#hub--uno-serial-protocol-uno_graderino).
+USB serial, 9600 baud. Hub sends one character: `A`, `B` or `C` to move the outlet, `H` as a heartbeat every second. The Uno answers `READY`, `OUTLET X`, `LINK OK` and `FAULT LINK_LOST`, and moves to Grade C on its own after 5 s without any message. Full table: [`code/bench/README.md`](../code/hub/README.md#serial-protocols).
 
 When a turbidity sensor is fitted, the Uno will also send `NTU <value> <status>` once a second, and the hub will make the grade decision from that instead of the operator's entry. The outlet commands stay the same.
 
@@ -167,11 +167,11 @@ The node is the client so the hub never needs to find it on the network. Every s
 
 ### 5.4 Hub → GSM modem
 
-UART AT commands, using the logic in [`code/send_sms.py`](../code/send_sms.py) (pre-flight checks, GSM 03.38 single-part text). Messages to send come from the hub's alert rules and from the CRM's SMS job list (section 10.5). No live SMS is sent during development without explicit approval ([`AGENTS.md`](../AGENTS.md)).
+UART AT commands, using [`mineloop-sms`](../code/gsm/README.md) (pre-flight checks, GSM 03.38 single-part text). Messages to send come from the hub's alert rules and from the CRM's SMS job list (section 10.5). No live SMS is sent during development without explicit approval ([`AGENTS.md`](../AGENTS.md)).
 
 ### 5.5 Hub ↔ operator
 
-A web dashboard served by the hub on the site hotspot (implemented for Station 2 in [`code/bench/hub/`](../code/bench/hub/mineloop_hub.py)). It works with no internet. It will grow to show the batch state, weight curve, water per grade, faults, and the buttons for each batch step.
+A web dashboard served by the hub on the site hotspot (implemented for Station 2 in [`code/hub/`](../code/hub/README.md)). It works with no internet. It will grow to show the batch state, weight curve, water per grade, faults, and the buttons for each batch step.
 
 ---
 
@@ -400,12 +400,11 @@ The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolve
 
 | Part | State | Where |
 | :--- | :--- | :--- |
-| Station 2 outlet control (Uno), manual grading | Written; tested in practice mode | [`code/bench/uno_station2/`](../code/bench/uno_station2/) |
-| Hub step 1: dashboard, grading, heartbeat, CSV log, autostart | Written; tested in practice mode | [`code/bench/hub/`](../code/bench/hub/) |
-| Laptop-only dashboard (Web Serial) | Written; tested in practice mode | [`code/bench/laptop/`](../code/bench/laptop/) |
-| GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
+| Station 2 outlet control (Uno), manual grading | Written; tested in practice mode | [`code/uno/`](../code/uno/README.md) |
+| Hub step 1: dashboard, grading, heartbeat, CSV log, autostart (Rust, laptop and Pi, D-61) | Written; automated tests pass, USB monitor checked on the laptop | [`code/hub/`](../code/hub/README.md) |
+| GSM SMS tool and modem status (Rust, D-62) | Written; offline tests pass, not yet run on the modem | [`code/gsm/`](../code/gsm/README.md) |
 | Station 1 node (Mega): load cells, button, e-stop sense | Planned (section 5.2) | — |
-| Pit node (NodeMCU): pump relay, level probe; hub Run/Stop, level stop, fill timeout | Written; hub side tested in simulation, sketch not yet on hardware | [`code/bench/pit_node/`](../code/bench/pit_node/) |
+| Pit node (NodeMCU): pump relay, level probe; hub Run/Stop, level stop, fill timeout | Written; hub side tested in simulation, sketch not yet on hardware | [`code/pit/`](../code/pit/README.md) |
 | Hub step 2: batch state machine, water accounting, SQLite outbox, alerts | Planned (sections 6–9) | — |
 | Turbidity sensor mode | Planned; needs a sensor (O-03) and calibration (T-02) | — |
 | CRM backend: schema, release gate, passport, event ingest and SMS-job endpoints | Written and tested (SQLite tests; migrations checked on PostgreSQL 16); not yet deployed | [`crm/backend/`](../crm/backend/) |

@@ -67,7 +67,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
          "clock NOT synchronised: events are flagged clock_synced=false (fine offline)", warn=True)
     hub = step1_adapter.fetch_hub_state(cfg.hub_url)
     line(hub is not None, f"hub {cfg.hub_url}/state " + ("answers" if hub else "not answering "
-         "(start code/bench/hub/mineloop_hub.py; the agent keeps working without it)"),
+         "(start code/hub with start_hub.bat or mineloop-hub; the agent keeps working without it)"),
          warn=True)
     if not probs:
         try:
@@ -78,7 +78,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         except Offline as exc:
             line(False, f"CRM not reachable now ({exc}); events will wait in the outbox", warn=True)
     if cfg.sms_live:
-        line(sms.python_has_pyserial(), "pyserial installed (needed for live SMS)")
+        line(sms.sms_binary() is not None, "mineloop-sms built (code/gsm, needed for live SMS)")
         line(sms.modem_port_present(cfg.sms_port), f"modem port {cfg.sms_port} is connected")
     else:
         line(True, "SMS dry-run (MINELOOP_SMS_LIVE=false): jobs are shown, never sent")

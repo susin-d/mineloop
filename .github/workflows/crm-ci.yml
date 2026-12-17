@@ -4,15 +4,40 @@ on:
   pull_request:
     paths:
       - "crm/**"
-      - "code/bench/hub/**"
+      - "code/**"
       - ".github/workflows/crm-ci.yml"
   push:
     branches: [main, feat/crm-production]
     paths:
       - "crm/**"
-      - "code/bench/hub/**"
+      - "code/**"
 
 jobs:
+  rust:
+    name: Rust Hub + GSM (fmt, clippy, test) (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests (no serial ports, radios or SMS)
+        run: cargo test --workspace
+
   backend:
     name: FastAPI Backend (Lint + Pytest)
     runs-on: ubuntu-latest
@@ -47,7 +72,7 @@ jobs:
           PYTHONPATH=crm/integrations/hub_sync pytest crm/integrations/hub_sync/test_hub_sync.py -v
 
   laptop-hub:
-    name: Laptop Hub + Agent Tests (${{ matrix.os }})
+    name: Rust Hub + Agent Tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -58,9 +83,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code
+      - name: Build the hub and SMS tool
+        working-directory: code
+        run: cargo build -p mineloop-hub -p mineloop-gsm
       - name: Install dependencies
         run: |
-          python -m pip install flask pyserial ruff -e "crm/backend[dev]"
+          python -m pip install ruff -e "crm/backend[dev]"
       - name: Ruff lint
         run: ruff check --config crm/iot/pyproject.toml crm/iot
       - name: Hub and agent tests (practice mode, no hardware, no SMS)

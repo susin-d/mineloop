@@ -1,6 +1,6 @@
 # MineLoop CRM — IoT Part (site hub ↔ CRM)
 
-[← CRM](../README.md) · [Backend](../backend/) · [Frontend](../frontend/) · [System Design §10](../../docs/SYSTEM-DESIGN.md#10-crm-integration) · [Bench code](../../code/bench/README.md)
+[← CRM](../README.md) · [Backend](../backend/) · [Frontend](../frontend/) · [System Design §10](../../docs/SYSTEM-DESIGN.md#10-crm-integration) · [Hub](../../code/hub/README.md)
 
 ---
 
@@ -19,7 +19,7 @@ The IoT part is the only piece of the CRM that runs on site. It talks to the bac
 ```mermaid
 flowchart LR
     subgraph SITE["On site (works with no internet)"]
-        NODES["Station boards<br/>Uno · NodeMCU · Mega"] <--> HUB["Hub program<br/>code/bench/hub"]
+        NODES["Station boards<br/>Uno · NodeMCU · Mega"] <--> HUB["Hub program<br/>code/hub"]
         HUB -->|"CSV logs + GET /state<br/>(read only)"| AGENT["Hub agent<br/>crm/iot/hub_agent"]
         AGENT --> OUTBOX[("outbox.db<br/>SQLite on the hub")]
         AGENT -->|"AT commands"| MODEM["GSM modem"]
@@ -35,7 +35,7 @@ flowchart LR
 2. **Nothing is lost offline** ([D-26](../../docs/DECISIONS.md)). Every event goes into `outbox.db` first (SQLite, `synchronous=FULL`, so a power cut does not lose it). Events are never edited or deleted, even after sending; database triggers block that.
 3. **Nothing is counted twice.** Each event has a UUID; the backend stores each one once. A resend after a lost reply is harmless.
 4. **No live SMS without a go-ahead** ([`AGENTS.md`](../../AGENTS.md)). `MINELOOP_SMS_LIVE=false` is the default: SMS jobs are shown in the log and left untouched. A job that was already sent is never sent again; a send whose result is uncertain is not retried.
-5. **No phone numbers on the hub's disk or logs** ([System Design §10.7](../../docs/SYSTEM-DESIGN.md#107-security-and-privacy)). The ledger stores job IDs only; `send_sms.py`'s printout (which shows the number) is captured, and the log shows `+**********0001`.
+5. **No phone numbers on the hub's disk or logs** ([System Design §10.7](../../docs/SYSTEM-DESIGN.md#107-security-and-privacy)). The ledger stores job IDs only; `mineloop-sms` masks the number in its own output, that output is captured, and the log shows `+**********0001`.
 6. **No secrets in the repo.** The hub key lives in `config/hub.env` (gitignored, `chmod 600`). The site is a short code, never a quarry name.
 
 ## How the hub and the CRM stay in step
@@ -62,7 +62,7 @@ Field details, required fields and allowed values: [`contract/hub_events.schema.
 
 ## What works today with hub step 1
 
-Hub step 1 ([`code/bench/hub/mineloop_hub.py`](../../code/bench/hub/mineloop_hub.py)) does not know about the CRM. The agent's **step-1 adapter** reads what it already writes:
+Hub step 1 (the Rust hub, [`code/hub`](../../code/hub/README.md)) does not know about the CRM. The agent's **step-1 adapter** reads what it already writes:
 
 | Hub writes | Agent sends |
 | :--- | :--- |
@@ -76,7 +76,7 @@ Batch steps, litres per grade and weight samples start flowing when hub step 2 w
 
 ## Set it up on the laptop (bench)
 
-You need: this repository on the laptop, hub step 1 already working ([bench README](../../code/bench/README.md)), and someone with **OrgAdmin** access to the CRM. Commands are for Windows; on Linux use `python3` in place of `py`.
+You need: this repository on the laptop, hub step 1 already working ([hub README](../../code/hub/README.md)), and someone with **OrgAdmin** access to the CRM. Commands are for Windows; on Linux use `python3` in place of `py`.
 
 1. **Get a hub key.** In the CRM go to *Settings → Site Hubs*, type a hub name such as `laptop-bench`, press *Mint Key* and copy the key (shown once).
 2. **Make the config.** Double-click `crm/iot/start_agent.bat`. The first run creates `config/hub.env` and `config/site_devices.json` and opens `hub.env`. Set `MINELOOP_CRM_URL`, `MINELOOP_EDGE_DEVICE_KEY` (the key), `MINELOOP_SITE_ID` (the site code shown in the CRM) and `MINELOOP_HUB_ID` (exactly the hub name from step 1). Leave `MINELOOP_SMS_LIVE=false`. In `site_devices.json`, set the same site and hub id and mark boards that are not connected as `"enabled": false`.
@@ -94,7 +94,7 @@ You need: this repository on the laptop, hub step 1 already working ([bench READ
 
 **Testing with a CRM on the same laptop:** run the backend there, set `MINELOOP_CRM_URL=http://localhost:8000` and `MINELOOP_ALLOW_HTTP=true`. Plain HTTP is accepted only in `bench` mode or for `localhost`; the field always uses HTTPS.
 
-**SMS port:** set `MINELOOP_SMS_PORT` to the USB-serial adapter's COM port. It is used only when live SMS is on.
+**SMS port:** set `MINELOOP_SMS_PORT` to the USB-serial adapter's COM port. It is used only when live SMS is on, and needs `mineloop-sms` built (`cargo build --release -p mineloop-gsm` in `code/`) or `MINELOOP_SMS_BIN`.
 
 ## Commands
 
@@ -120,7 +120,7 @@ Run from `crm/iot/`:
 | [`hub_agent/agent.py`](hub_agent/agent.py) | The loop: read hub, push, SMS, status, back-off |
 | [`hub_agent/step1_adapter.py`](hub_agent/step1_adapter.py) | Hub step 1 CSV logs and `/state` → events |
 | [`hub_agent/status.py`](hub_agent/status.py) | `hub.status` and link faults |
-| [`hub_agent/sms.py`](hub_agent/sms.py) | SMS jobs → `code/send_sms.py`, dry-run default, modem lock, masking |
+| [`hub_agent/sms.py`](hub_agent/sms.py) | SMS jobs → `mineloop-sms send` (exit codes 0 sent, 3 rejected, 4 uncertain), dry-run default, modem lock, masking |
 | [`hub_agent/crm_client.py`](hub_agent/crm_client.py) | HTTPS client; *offline* vs *refused* |
 | [`hub_agent/contract.py`](hub_agent/contract.py) · [`config.py`](hub_agent/config.py) · [`clock.py`](hub_agent/clock.py) | Contract checks, settings, time and NTP flag |
 | [`config/hub.env.example`](config/hub.env.example) | Settings template (copy to `hub.env`, never commit it) |

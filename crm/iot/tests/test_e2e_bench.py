@@ -1,8 +1,8 @@
-"""End to end on one machine: hub step 1 (practice mode) -> agent -> real CRM backend.
+"""End to end on one machine: Rust hub (test simulator) -> agent -> real CRM backend.
 
-Skipped unless the CRM backend (crm/backend, with uvicorn + aiosqlite) and Flask are
-installed. CI runs it in the `laptop-hub` job. Nothing touches real hardware: the hub runs
-with --port none (FakeUno) and SMS stays in dry-run.
+Skipped unless the CRM backend (crm/backend, with uvicorn + aiosqlite) is installed and
+the Rust hub is built (code/hub). CI runs it in the `laptop-hub` job. Nothing touches real
+hardware: the hub runs with --port none --test-simulator and SMS stays in dry-run.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ import asyncio
 import json
 import os
 import secrets
-import shutil
 import socket
 import subprocess
 import sys
@@ -26,8 +25,19 @@ import pytest
 IOT = Path(__file__).resolve().parents[1]
 REPO = IOT.parents[1]
 BACKEND = REPO / "crm" / "backend"
+HUB_EXE = "mineloop-hub.exe" if os.name == "nt" else "mineloop-hub"
 
-pytest.importorskip("flask")
+
+def _hub_binary() -> Path | None:
+    """The Rust hub (code/hub): MINELOOP_HUB_BIN, else a cargo build."""
+    if os.environ.get("MINELOOP_HUB_BIN"):
+        return Path(os.environ["MINELOOP_HUB_BIN"])
+    for profile in ("debug", "release"):
+        path = REPO / "code" / "target" / profile / HUB_EXE
+        if path.is_file():
+            return path
+    return None
+
 pytest.importorskip("uvicorn")
 pytest.importorskip("aiosqlite")
 
@@ -118,18 +128,19 @@ def crm(tmp_path: Path, monkeypatch):
 
 @pytest.fixture
 def hub(tmp_path: Path):
-    """Hub step 1 copied to a temp folder (its CSV logs land there, not in the repo)."""
+    """The Rust hub with a temporary data folder (its CSV logs land there, not in the repo)."""
+    binary = _hub_binary()
+    if binary is None:
+        pytest.skip("Rust hub not built: run `cargo build -p mineloop-hub` in code/")
     hub_dir = tmp_path / "hub"
     hub_dir.mkdir()
-    for file in (REPO / "code" / "bench" / "hub").glob("*.py"):
-        shutil.copy(file, hub_dir)
     password = secrets.token_hex(16)
     port = _free_port()
     # Synthetic test-only limits (NOT bench values; real limits stay in local config, D-25).
     env = {**os.environ, "MINELOOP_OPERATOR_PASSWORD": password, "HUB_LAN": "",
            "MINELOOP_GRADE_A_BELOW": "1", "MINELOOP_GRADE_B_UP_TO": "2"}
-    proc = subprocess.Popen([sys.executable, str(hub_dir / "mineloop_hub.py"), "--port", "none",
-                             "--test-simulator", "--web-port", str(port)], env=env, cwd=hub_dir,
+    proc = subprocess.Popen([str(binary), "--port", "none", "--test-simulator",
+                             "--web-port", str(port), "--data-dir", str(hub_dir)], env=env, cwd=hub_dir,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     try:

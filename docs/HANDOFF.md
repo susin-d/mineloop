@@ -4,21 +4,27 @@
 
 ---
 
+## Code split into five parts; Rust hub and GSM tool (2026-12-17)
+
+`code/` is now split into [hub](../code/hub/README.md), [uno](../code/uno/README.md), [mega](../code/mega/README.md), [pit](../code/pit/README.md) and [gsm](../code/gsm/README.md) ([D-61](DECISIONS.md), [D-62](DECISIONS.md)). The Python hub is rewritten in Rust (`mineloop-hub`) for the laptop and the Raspberry Pi, with the same pages, `/state` shape, log columns and safety rules; `code/bench/` and `code/send_sms.py` are gone (still in Git history). The GSM tool is the Rust `mineloop-sms`, whose `status` command writes the `modem.json` the hub's health page reads. The CRM agent and sync daemon now call `mineloop-sms`; CI builds and tests the Rust workspace on Linux and Windows. Only the NodeMCU pit node is kept; the ESP32-C6 sketch and the stand-alone laptop page are dropped.
+
+Checked on the laptop: `cargo test` (hub 20, GSM 9), clippy clean, CRM agent tests 46 passed including the end-to-end test against the Rust hub. The Rust hub in USB monitor mode found the Mega on COM14 and the Uno on COM17; COM12 (CH340, GSM) was set to Ignore from the dashboard. Mega, Uno and NodeMCU sketches compile from their new folders. Not yet done: `mineloop-sms status` on the real modem (needs a go-ahead), bench mode with heartbeats, a Pi build and run.
+
 ## Commit on main and station cards (2026-12-17)
 
 Work now goes straight to `main` ([D-60](DECISIONS.md)); topic branches and pull requests are used only on request. The Overview station cards in the USB monitor are fixed: a `.tiles a` rule had squeezed each card's name, port, reading and detail onto one line, so they now stack in a card with the name and arrow on top. Checked at desktop and phone widths; hub tests pass. On the bench, Windows sees the Mega (COM14), Uno (COM17) and the GSM modem's CH340 adapter (COM12). The Mega and Uno sent no reports while monitored, so they likely run older sketches: upload `mega_station1` and `uno_station2/uno_grader`. Set COM12 to Ignore after each hub start. Nothing writes the `modem.json` status the Health page reads, so GSM shows Unknown until a modem status reporter is added.
 
 ## USB monitoring (2026-12-16)
 
-D-58 supersedes the disconnected launcher below. [USB monitoring](../code/bench/README.md#usb-monitoring) lists ports and listens to identifiable devices without transmitting commands. Opening USB can reset a board. No hardware installation or live station verification took place. Next, review the Uno and ESP32-C6 reporting changes, then verify port identification, live reports, removal and watchdog behavior on an isolated bench under supervision.
+D-58 supersedes the disconnected launcher below. [USB monitoring](../code/hub/README.md#usb-monitor) lists ports and listens to identifiable devices without transmitting commands. Opening USB can reset a board. No hardware installation or live station verification took place. Next, review the Uno and ESP32-C6 reporting changes, then verify port identification, live reports, removal and watchdog behavior on an isolated bench under supervision.
 
 ## Disconnected dashboard (2026-12-16)
 
-D-57 supersedes the practice launch instructions below. Double-clicking the launcher or using `--port none` opens the [disconnected console](../code/bench/README.md#disconnected-dashboard). Station pages wait for real hardware reports. Firmware checks remain available. Automated simulation runs separately without dashboard pages. Next, verify real reports during supervised commissioning.
+D-57 supersedes the practice launch instructions below. Double-clicking the launcher or using `--port none` opens the [disconnected console](../code/hub/README.md#run). Station pages wait for real hardware reports. Firmware checks remain available. Automated simulation runs separately without dashboard pages. Next, verify real reports during supervised commissioning.
 
 ## Station pages and firmware review (2026-12-16)
 
-D-56 adds station pages, practice inputs and signal monitoring. [Firmware checks](../code/bench/README.md#station-pages-and-firmware-checks) cover the Mega, Uno and both pit variants. Local compile checks passed with example pit settings. Next, review the site configuration, supervise installation separately and verify actual board responses and interlocks before operation. No hardware was exercised.
+D-56 adds station pages, practice inputs and signal monitoring. [Firmware checks](../code/hub/README.md#run) cover the Mega, Uno and both pit variants. Local compile checks passed with example pit settings. Next, review the site configuration, supervise installation separately and verify actual board responses and interlocks before operation. No hardware was exercised.
 
 ## Local dashboard access (2026-12-16)
 
@@ -30,7 +36,7 @@ The CRM's public page (`/`) is redesigned in the team's chosen reference style (
 
 ## Laptop Control Center (2026-12-16)
 
-[Practice instructions](../code/bench/README.md#practice) cover the pit, Mega and Uno. Component status flows to the CRM for monitoring only. Practice checks cover simulated faults, reset and a local CRM. The Mega reports raw counts. Physical interlocks, actual flow and position, calibration, live alerts and automated batches remain unverified. Commission each board under supervision before integrated hardware tests. The project owner confirmed patent filing and authorized public integration on 2026-12-16.
+[Practice instructions](../code/hub/README.md) cover the pit, Mega and Uno. Component status flows to the CRM for monitoring only. Practice checks cover simulated faults, reset and a local CRM. The Mega reports raw counts. Physical interlocks, actual flow and position, calibration, live alerts and automated batches remain unverified. Commission each board under supervision before integrated hardware tests. The project owner confirmed patent filing and authorized public integration on 2026-12-16.
 
 ## Laptop hub replaces the Raspberry Pi (2026-12-16)
 
@@ -64,8 +70,8 @@ This page tells a new team member (or an AI agent) where MineLoop stands, what i
 | Whole-system design (stations, controllers, hub, CRM integration, messages, fail-safes) | Draft, 2026-12-11 | [`docs/SYSTEM-DESIGN.md`](SYSTEM-DESIGN.md) |
 | Decision log | Started (D-01 onward) | [`docs/DECISIONS.md`](DECISIONS.md) |
 | Bench prototype wiring | Draft — assumptions to confirm. Breadboard build sheets, whole-bench drawing and one combined circuit added 2026-12-14 (drawings only, not yet checked on the parts) | [`code/BENCH-WIRING.md`](../code/BENCH-WIRING.md), [`code/diagrams/bench/`](../code/diagrams/bench/README.md) |
-| Bench control programs (hub + 3 station boards) | Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega wiring updated for a single 4-wire load cell ([D-30](DECISIONS.md)); Mega firmware integrated under D-54, hardware checks pending. 2026-12-14: ESP32-C6 Super Mini pit node with tactile STOP ([D-38](DECISIONS.md), [D-40](DECISIONS.md)) and Uno IR-threshold demo grader ([D-39](DECISIONS.md)) written, not yet run on hardware. | [`code/bench/README.md`](../code/bench/README.md) |
-| GSM SMS utility | Available | [`code/send_sms.py`](../code/send_sms.py) |
+| Bench control programs (hub + 3 station boards) | Hub rewritten in Rust for laptop and Pi, code split into parts on 2026-12-17 ([D-61](DECISIONS.md)); ESP32-C6 node and laptop page dropped. Earlier: Station 2 grader in manual grading mode ([D-24](DECISIONS.md)), laptop dashboard and hub step 1 **committed** and tested in practice mode only; grade limits kept in local config ([D-25](DECISIONS.md)). NodeMCU pit node and its hub panel written 2026-12-11 ([D-29](DECISIONS.md)), not yet run on hardware. Mega wiring updated for a single 4-wire load cell ([D-30](DECISIONS.md)); Mega firmware integrated under D-54, hardware checks pending. 2026-12-14: ESP32-C6 Super Mini pit node with tactile STOP ([D-38](DECISIONS.md), [D-40](DECISIONS.md)) and Uno IR-threshold demo grader ([D-39](DECISIONS.md)) written, not yet run on hardware. | [`code/hub`](../code/hub/README.md), [`code/uno`](../code/uno/README.md), [`code/mega`](../code/mega/README.md), [`code/pit`](../code/pit/README.md) |
+| GSM SMS tool (Rust `mineloop-sms`, [D-62](DECISIONS.md)) | Written, offline tests pass; not yet run on the modem | [`code/gsm/`](../code/gsm/README.md) |
 | Custom CRM | Production architecture & implementation (`Next.js` + `FastAPI` + `Neon`) | [`crm/README.md`](../crm/README.md) |
 | Component inventory | Updated with bench parts and geopolymer consumables | [`components/README.md`](../components/README.md) |
 | Evidence & proofs | No `Verified` proofs yet; backlog listed | [`research/README.md`](../research/README.md) |
@@ -104,12 +110,12 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 
 ## Next Tasks
 
-1. **Bring up the ESP32-C6 pit node** ([`code/bench/README.md`](../code/bench/README.md#esp32-c6-pit-node-alternative-to-the-nodemcu)): relay click test (note whether the relay switches on HIGH or LOW), probe dry/wet, fill stop, STOP button; record as T-04. Add a 3 A+ rocker or mushroom e-stop in the 12 V + wire before the demo ([D-40](DECISIONS.md)).
+1. **Check the GSM modem with `mineloop-sms status`** ([`code/gsm`](../code/gsm/README.md)) once the team gives the go-ahead (it sends AT queries, no SMS): confirm SIM, registration and signal, and that the hub's Health page shows the modem. Fix the adapter's power first if COM12 drops out again. Add a 3 A+ rocker or mushroom e-stop in the pump's 12 V + wire before the demo ([D-40](DECISIONS.md)).
 2. **Calibrate the HW-201 IR sensor(s)** against lab-nephelometer samples and test `uno_ir_grader.ino` (A/C with one sensor, A/B/C with two); log the samples used as a `PRF-XXX` entry ([D-39](DECISIONS.md)).
 3. **Fit the one-way valve** in the pump-to-feed-jar hose and test with clean water first ([D-41](DECISIONS.md)).
 4. **Fix the decision log:** `DECISIONS.md` on `main` lists D-01–D-25, but other files cite D-26–D-37 (CRM and bench decisions from earlier pull requests). Restore those rows from the earlier branches; new rows start at D-38.
-5. **Build and test the NodeMCU pit node** (if used instead of the ESP32-C6) (TEST mode, then HUB mode) following [`code/bench/README.md`](../code/bench/README.md#build-the-pit-node-nodemcu); record the level-stop and watchdog checks (T-04).
-6. **Bring up hub step 1 on the bench laptop with the real Uno** ([`code/bench/README.md`](../code/bench/README.md)): set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04).
+5. **Build and test the NodeMCU pit node** (TEST mode, then HUB mode) following [`code/pit`](../code/pit/README.md); record the level-stop and watchdog checks (T-04).
+6. **Bring up the Rust hub in bench mode with the real Uno and Mega** ([`code/hub`](../code/hub/README.md)): flash the current `uno_grader` and `mega_station1` sketches (the boards sent no frames on 2026-12-17, so they likely run older sketches), set local grade limits, run the quick test and the fail-safe test, and record them (T-03, T-04). Then build and run the hub on a Raspberry Pi.
 7. **Write the Station 1 (Mega) program** using the message format in [System Design §5.2](SYSTEM-DESIGN.md#52-hub--station-1-mega--planned); confirm or revise the Mega part of [D-28](DECISIONS.md).
 8. **Hub step 2:** batch state machine, weight-based water accounting, SQLite event outbox and SMS alerts ([System Design §6–10](SYSTEM-DESIGN.md#6-batch-lifecycle-on-the-hub)).
 9. **Run the calibrations** in [`TEST-PLAN.md`](TEST-PLAN.md) (load cells; turbidity sensor once one is available) and register each as a `PRF-XXX` entry. Record the jar-test and grading results the team already ran.
@@ -128,5 +134,5 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 - Log every design choice in [`DECISIONS.md`](DECISIONS.md) with a new `D-XX` number; never renumber old entries.
 - Put measured numbers only in `research/` with a `PRF-XXX` ID; reports cite those IDs.
 - No phone numbers, SIM PINs, Wi-Fi passwords, quarry names or personal contacts in tracked files. Use `.env` (gitignored) and placeholders such as `+91XXXXXXXXXX`.
-- Do not run `code/send_sms.py` or send serial commands to real hardware without the user's explicit go-ahead.
+- Do not run `mineloop-sms` (`code/gsm`) or send serial commands to real hardware without the user's explicit go-ahead.
 - After adding or moving Markdown files, check that relative links still resolve.

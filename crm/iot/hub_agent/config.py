@@ -68,7 +68,7 @@ class AgentConfig:
     mode: str = "bench"
     outbox_db: Path = IOT_DIR / "data" / "outbox.db"
     hub_url: str = "http://127.0.0.1:5000"
-    hub_log_dir: Path = REPO_ROOT / "code" / "bench" / "hub"
+    hub_log_dir: Path = REPO_ROOT / "code" / "hub" / "data"
     devices_file: Path = DEFAULT_DEVICES_FILE
     push_interval_s: float = 10.0
     sms_poll_s: float = 60.0
@@ -101,7 +101,7 @@ class AgentConfig:
             mode=get("MINELOOP_MODE", "bench") or "bench",
             outbox_db=_resolve(get("MINELOOP_OUTBOX_DB", str(IOT_DIR / "data" / "outbox.db"))),
             hub_url=(get("MINELOOP_HUB_URL", "http://127.0.0.1:5000") or "").rstrip("/"),
-            hub_log_dir=_resolve(get("MINELOOP_HUB_LOG_DIR", "code/bench/hub")),
+            hub_log_dir=_resolve(get("MINELOOP_HUB_LOG_DIR", "code/hub/data")),
             devices_file=_resolve(get("MINELOOP_DEVICES_FILE", str(DEFAULT_DEVICES_FILE))),
             push_interval_s=float(get("MINELOOP_PUSH_INTERVAL_S", "10")),
             sms_poll_s=float(get("MINELOOP_SMS_POLL_S", "60")),
@@ -214,5 +214,5 @@ class SiteDevices:
             for lc in n.local_config:
                 if not (REPO_ROOT / lc).exists():
                     out.append(f"Node {n.node_id!r}: local config {lc} is missing (copy its "
-                               ".example file and fill in the site's values; see code/bench/README.md).")
+                               ".example file and fill in the site's values; see code/hub/README.md).")
         return out

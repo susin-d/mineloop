@@ -1,9 +1,9 @@
 """MineLoop Hub Offline Sync & GSM SMS Outbox Daemon (D-23, D-25).
 
-Runs alongside the laptop hub (code/bench/hub/):
+Runs alongside the hub (code/hub/):
 1. Buffers telemetry rows into a local SQLite WAL queue (survives power/network loss).
 2. Flushes queued rows in idempotent batches to POST /api/v1/edge/telemetry/sync.
-3. Polls GET /api/v1/edge/sms-outbox and dispatches GSM SMS via code/send_sms.py
+3. Polls GET /api/v1/edge/sms-outbox and dispatches GSM SMS via mineloop-sms (code/gsm)
    ONLY when MINELOOP_CRM_SMS_LIVE=true (defaults to safe dry-run mode).
 """
 
@@ -15,7 +15,6 @@ import json
 import os
 import sqlite3
 import subprocess
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -24,7 +23,13 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SEND_SMS_SCRIPT = REPO_ROOT / "code" / "send_sms.py"
+SMS_EXE = "mineloop-sms.exe" if os.name == "nt" else "mineloop-sms"
+
+
+def sms_binary() -> Path:
+    """The Rust `mineloop-sms` tool: MINELOOP_SMS_BIN, else the cargo release build."""
+    given = os.getenv("MINELOOP_SMS_BIN")
+    return Path(given) if given else REPO_ROOT / "code" / "target" / "release" / SMS_EXE
 
 
 @dataclass(frozen=True)
@@ -51,7 +56,7 @@ class SyncConfig:
             log_dir=Path(
                 os.getenv(
                     "MINELOOP_SYNC_LOG_DIR",
-                    str(REPO_ROOT / "code" / "bench" / "hub" / "logs"),
+                    str(REPO_ROOT / "code" / "hub" / "data"),
                 )
             ),
             sms_live=os.getenv("MINELOOP_CRM_SMS_LIVE", "false").lower() == "true",
@@ -206,8 +211,8 @@ def process_sms_outbox_once(cfg: SyncConfig) -> int:
         else:
             res = subprocess.run(
                 [
-                    sys.executable,
-                    str(SEND_SMS_SCRIPT),
+                    str(sms_binary()),
+                    "send",
                     "--to",
                     job["recipient_phone"],
                     "--message",
@@ -221,7 +226,7 @@ def process_sms_outbox_once(cfg: SyncConfig) -> int:
             )
             if res.returncode != 0:
                 status_out = "Failed"
-                err_detail = (res.stderr or res.stdout or "send_sms failed")[:300]
+                err_detail = (res.stderr or res.stdout or "mineloop-sms failed")[-300:]
 
         _http_json(
             f"{cfg.api_url}/api/v1/edge/sms-outbox/{job['id']}/ack",

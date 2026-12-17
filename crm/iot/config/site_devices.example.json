@@ -10,8 +10,8 @@
       "board": "NodeMCU ESP8266",
       "link": "Wi-Fi, signed POST /node/pit every 1 s (D-46)",
       "enabled": true,
-      "firmware": "code/bench/pit_node/pit_node.ino",
-      "local_config": ["code/bench/pit_node/pit_config.h"],
+      "firmware": "code/pit/pit_node/pit_node.ino",
+      "local_config": ["code/pit/pit_node/pit_config.h"],
       "state_key": "pit.link"
     },
     {
@@ -20,8 +20,8 @@
       "board": "Arduino Uno",
       "link": "USB serial 9600, A/B/C/H (System Design 5.1)",
       "enabled": true,
-      "firmware": "code/bench/uno_station2/uno_grader/uno_grader.ino",
-      "local_config": ["code/bench/hub/grade_limits.json"],
+      "firmware": "code/uno/uno_grader/uno_grader.ino",
+      "local_config": ["code/hub/data/grade_limits.json"],
       "state_key": "link"
     },
     {
@@ -30,7 +30,7 @@
       "board": "Arduino Mega",
       "link": "USB serial, sequence/raw/estop/reset",
       "enabled": true,
-      "firmware": "code/bench/mega_station1/mega_station1.ino",
+      "firmware": "code/mega/mega_station1/mega_station1.ino",
       "local_config": [],
       "state_key": "mega.link"
     },
@@ -38,7 +38,7 @@
       "node_id": "modem",
       "kind": "modem",
       "board": "Neoway M590E",
-      "link": "USB-serial adapter, AT commands (code/send_sms.py)",
+      "link": "USB-serial adapter, AT commands (mineloop-sms, code/gsm)",
       "enabled": true,
       "firmware": null,
       "local_config": [],

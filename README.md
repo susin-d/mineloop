@@ -116,8 +116,11 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 ├── code/        # IoT edge & microcontroller code (site hub, ESP32 nodes, GSM SMS utility)
 │   ├── README.md
 │   ├── BENCH-WIRING.md  # Bench prototype wiring (draft)
-│   ├── bench/        # Bench programs (laptop hub, station boards)
-│   └── send_sms.py   # Python GSM SMS utility (Neoway M590 serial modem)
+│   ├── hub/          # Rust hub for the laptop and Raspberry Pi
+│   ├── uno/          # Station 2 Arduino Uno sketches
+│   ├── mega/         # Station 1 Arduino Mega sketch
+│   ├── pit/          # NodeMCU (ESP8266) pit node
+│   └── gsm/          # Rust GSM SMS tool (Neoway M590 serial modem)
 ├── components/  # Hardware, sensor, actuator, and process component inventory & roles
 │   └── README.md
 ├── crm/         # Custom MineLoop CRM design (data model, QR Passports, Release Gate, SMS/WhatsApp)
@@ -137,11 +140,11 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 
 | Folder | Documentation | Scope |
 | :--- | :--- | :--- |
-| `code/` | [`code/README.md`](code/README.md) | IoT control architecture (site hub + ESP32) and `send_sms.py` GSM SMS CLI usage |
+| `code/` | [`code/README.md`](code/README.md) | IoT control architecture (site hub + ESP32) and the hub, Uno, Mega, pit and GSM parts |
 | `components/` | [`components/README.md`](components/README.md) | Authoritative list of hardware, sensor, actuator, and process components and their roles |
 | `docs/` | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current status, open decisions, next tasks, [system design](docs/SYSTEM-DESIGN.md), [decision log](docs/DECISIONS.md), [test plan](docs/TEST-PLAN.md) and [glossary](docs/GLOSSARY.md) |
 | `crm/` | [`crm/README.md`](crm/README.md) | Custom MineLoop CRM design, data entities, QR Block Passport, and Quality Release Gate |
 | `report/` | [`report/README.md`](report/README.md) | Final report index, claim-to-proof citation rules (`../research/`), and pre-publish checklist |
 | `research/` | [`research/README.md`](research/README.md) | Research & evidence rules, proof tracks, and Master Proof Index (`PRF-XXX`) |
 
-> **Note on GSM SMS Utility:** [`code/send_sms.py`](code/send_sms.py) provides a standalone serial AT-command interface for sending GSM-03.38 SMS alerts through a Neoway M590 cellular modem (`pyserial`), supporting offline quarry fault notifications and buyer dispatch updates from the site hub.
+> **Note on GSM SMS:** [`mineloop-sms`](code/gsm/README.md) (Rust) provides a serial AT-command interface for sending GSM-03.38 SMS alerts through a Neoway M590 cellular modem, supporting offline quarry fault notifications and buyer dispatch updates from the site hub.
