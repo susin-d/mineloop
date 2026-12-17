@@ -78,13 +78,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const logoClicks = useRef<number[]>([]);
 
+  const updateDemoOpen = (updater: boolean | ((prev: boolean) => boolean)) => {
+    setDemoOpen((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      try {
+        window.sessionStorage.setItem("mineloop_crm_demo_panel_open", next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
   useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("mineloop_crm_demo_panel_open") === "1") {
+        setDemoOpen(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey && e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
-        setDemoOpen((v) => !v);
+        updateDemoOpen((v) => !v);
       } else if (e.key === "Escape") {
-        setDemoOpen(false);
+        updateDemoOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -100,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
     if (logoClicks.current.length >= 5) {
       logoClicks.current = [];
-      setDemoOpen((v) => !v);
+      updateDemoOpen((v) => !v);
     }
   };
 
@@ -322,7 +341,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
-      <HiddenDemoPanel open={demoOpen} onClose={() => setDemoOpen(false)} />
+      <HiddenDemoPanel open={demoOpen} onClose={() => updateDemoOpen(false)} />
     </div>
   );
 }

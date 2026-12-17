@@ -149,8 +149,10 @@ export function mountDemoPanel(onUpdate) {
   drawer.hidden = true;
   document.body.append(drawer);
 
+  const OPEN_KEY = "ml_demo_panel_open";
+  const TAB_KEY = "ml_demo_panel_tab";
   let open = false;
-  let tab = "mode";
+  let tab = sessionStorage.getItem(TAB_KEY) || "mode";
   let cfg = null;
   let statusText = "Ready · Alt+Shift+D to toggle";
 
@@ -180,14 +182,27 @@ export function mountDemoPanel(onUpdate) {
     }
   }
 
-  function setOpen(next) {
+  function setOpen(next, immediate = false) {
     open = next;
+    try {
+      sessionStorage.setItem(OPEN_KEY, open ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
     drawer.hidden = false;
-    requestAnimationFrame(() => drawer.classList.toggle("open", open));
+    if (immediate) {
+      drawer.style.transition = "none";
+      drawer.classList.toggle("open", open);
+      requestAnimationFrame(() => {
+        drawer.style.transition = "";
+      });
+    } else {
+      requestAnimationFrame(() => drawer.classList.toggle("open", open));
+    }
     if (open) {
       apiDemo()
         .then(() => {
-          statusText = cfg.active ? "Demo mode active" : "Live USB monitor mode";
+          statusText = cfg.active ? "Active" : "Live USB monitor";
           render();
         })
         .catch((err) => {
@@ -199,6 +214,10 @@ export function mountDemoPanel(onUpdate) {
         if (!open) drawer.hidden = true;
       }, 220);
     }
+  }
+
+  if (sessionStorage.getItem(OPEN_KEY) === "1") {
+    setOpen(true, true);
   }
 
   // Secret trigger 1: Alt+Shift+D (avoids Chrome's Ctrl+Shift+D bookmark shortcut)
@@ -305,6 +324,11 @@ export function mountDemoPanel(onUpdate) {
             type: "button",
             onclick: () => {
               tab = id;
+              try {
+                sessionStorage.setItem(TAB_KEY, id);
+              } catch {
+                // ignore storage errors
+              }
               render();
             },
           },

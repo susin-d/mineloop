@@ -103,7 +103,19 @@ export function HiddenDemoPanel({
   open: boolean;
   onClose: () => void;
 }) {
-  const [tab, setTab] = useState<TabId>("mode");
+  const [tab, setTab] = useState<TabId>(() => {
+    if (typeof window === "undefined") return "mode";
+    const saved = window.sessionStorage.getItem("mineloop_crm_demo_panel_tab");
+    return saved === "crm" || saved === "hub" || saved === "health" ? saved : "mode";
+  });
+  const selectTab = (next: TabId) => {
+    setTab(next);
+    try {
+      window.sessionStorage.setItem("mineloop_crm_demo_panel_tab", next);
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [state, setState] = useState<CrmDemoState>(() => getDemoState());
   const [ntuInput, setNtuInput] = useState("15.2");
   const [batchInput, setBatchInput] = useState("B-105");
@@ -177,7 +189,7 @@ export function HiddenDemoPanel({
           <button
             key={id}
             type="button"
-            onClick={() => setTab(id)}
+            onClick={() => selectTab(id)}
             className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
               tab === id ? "bg-[#e9ddfb] text-[#1b1b24]" : "bg-white/5 text-[#c8c6d8] hover:bg-white/10"
             }`}
