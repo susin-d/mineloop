@@ -13,8 +13,8 @@ export function mountAssistant(ask, page, voice = null) {
       button,textarea{font:inherit;border:0;border-radius:12px;padding:10px 14px}
       button{background:#08645b;color:white;font-weight:600;cursor:pointer;transition:background .15s,opacity .15s}
       button:disabled{opacity:.55;cursor:wait}
-      #open,section{position:fixed;bottom:22px;right:18px;z-index:48;box-shadow:0 8px 36px #142e3730}
-      #open{border-radius:30px;padding:12px 18px}
+      #open,section{position:fixed;bottom:16px;right:16px;z-index:48;box-shadow:0 8px 36px #142e3730}
+      #open{border-radius:30px;padding:10px 16px;font-size:13px}
       section{background:white;border:1px solid #dae6e5;border-radius:20px;width:min(400px,95vw);height:min(620px,86dvh);overflow:hidden}
       section:not([hidden]){display:flex;flex-direction:column}
       header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}

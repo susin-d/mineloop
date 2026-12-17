@@ -187,21 +187,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="ml-workspace min-h-screen max-md:pb-24">
       <div className="px-3 md:px-0">
         <div className="md:ml-frame md:flex md:gap-5 md:pr-5 print:block">
-          <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:mx-0 md:h-dvh md:min-h-[400px] md:w-20 md:shrink-0 md:flex-col md:justify-start md:border-r md:border-[#ebe8f0] md:bg-transparent md:py-5 md:backdrop-blur-none lg:w-48 lg:px-4">
-            <Link href="/dashboard" aria-label="MineLoop" onClick={handleBrandClick} className="flex min-h-[44px] shrink-0 items-center gap-2.5">
-              <MineLoopMark />
-              <span className="md:max-lg:hidden text-xl font-medium tracking-tight">MineLoop</span>
+          <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:mx-0 md:h-dvh md:min-h-[400px] md:w-20 md:shrink-0 md:flex-col md:justify-start md:border-r md:border-[#ebe8f0] md:bg-transparent md:py-4 md:backdrop-blur-none lg:w-48 lg:px-3.5">
+            <Link href="/dashboard" aria-label="MineLoop" onClick={handleBrandClick} className="flex min-h-[40px] shrink-0 items-center gap-2.5 px-1">
+              <MineLoopMark className="h-8 w-8" />
+              <span className="md:max-lg:hidden text-lg font-semibold tracking-tight">MineLoop</span>
             </Link>
 
-            <nav aria-label="Workspace navigation" className="hidden w-full flex-1 flex-col gap-1 overflow-y-auto pt-4 md:flex">
+            <nav aria-label="Workspace navigation" className="ml-scroll-thin hidden w-full flex-1 flex-col gap-1 overflow-y-auto pb-2 pt-3 md:flex">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
                 if (item.href === "/hubs")
                   return (
-                    <div key={item.href} role="group" aria-label={item.label} className="mt-3 grid gap-1">
-                      <span className="flex items-center gap-2 px-[13px] pb-1 text-xs font-semibold uppercase tracking-wide text-[#6b6b78] max-lg:justify-center">
-                        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    <div key={item.href} role="group" aria-label={item.label} className="mt-2.5 grid gap-0.5">
+                      <span className="flex items-center gap-2 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b78] max-lg:justify-center">
+                        <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                         <span className="hidden lg:inline">{item.label}</span>
                       </span>
                       {HUB_VIEWS.map((view, i) => (
@@ -211,11 +211,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           aria-current={pathname === view.href ? "page" : undefined}
                           aria-label={`Site hubs · ${view.label}`}
                           title={view.label}
-                          className="ml-nav-item group"
+                          className="ml-nav-item ml-nav-subitem group"
                         >
                           <i
                             aria-hidden="true"
-                            className="font-mono-code text-xs font-semibold not-italic opacity-75 group-aria-[current=page]:text-[#c8bcff] group-aria-[current=page]:opacity-100"
+                            className="font-mono-code text-[11px] font-semibold not-italic opacity-70 group-aria-[current=page]:text-[#c8bcff] group-aria-[current=page]:opacity-100"
                           >
                             {String(i + 1).padStart(2, "0")}
                           </i>
@@ -233,14 +233,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     title={item.label}
                     className="ml-nav-item"
                   >
-                    <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={1.75} />
+                    <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
                     <span className="hidden lg:inline">{item.label}</span>
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2 md:max-lg:flex-col">
+            <div className="flex shrink-0 items-center gap-2 md:w-full md:justify-center md:border-t md:border-[#ebe8f0]/80 md:pt-3 md:max-lg:flex-col">
               <Link
                 href="/hubs"
                 className="ml-icon-btn relative"
@@ -310,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main id="main-content" className="min-w-0 flex-1 pt-3 md:py-6">
+          <main id="main-content" className="min-w-0 flex-1 pt-3 md:py-5 md:pb-20">
             {children}
           </main>
         </div>

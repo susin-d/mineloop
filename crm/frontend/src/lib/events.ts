@@ -46,6 +46,8 @@ export function describeEvent(e: EventLike): string {
       return `Cake is ready to press${batch}.`;
     case "batch.closed":
       return `Batch closed (${String(d.end_reason).replace("_", " ")})${batch}.`;
+    case "batch.completed":
+      return `Batch completed${d.cake_kg != null ? ` (${Number(d.cake_kg).toLocaleString()} kg cake)` : ""}${batch}.`;
     case "weight.sample":
       return `Bag weight ${Number(d.grams).toLocaleString()} g${batch}.`;
     case "pump.changed":

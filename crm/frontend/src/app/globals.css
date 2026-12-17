@@ -227,16 +227,23 @@ body:has(.ml-workspace) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 11px;
   flex-shrink: 0;
-  height: 46px;
-  min-width: 46px;
-  padding: 0 13px;
-  border-radius: 14px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
   color: #3b3b46;
   font-size: 0.875rem;
   font-weight: 500;
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.ml-nav-subitem {
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
+  font-size: 0.8125rem;
 }
 
 @media (min-width: 64rem) {
@@ -251,6 +258,30 @@ body:has(.ml-workspace) {
   background: #252337;
   color: white;
   box-shadow: 0 2px 8px rgba(40, 30, 80, 0.1);
+}
+
+/* Subtle scrollbar for sidebar and feed containers */
+.ml-scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 107, 120, 0.25) transparent;
+}
+
+.ml-scroll-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.ml-scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ml-scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(107, 107, 120, 0.22);
+  border-radius: 999px;
+}
+
+.ml-scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 107, 120, 0.4);
 }
 
 /* Inputs share one look */

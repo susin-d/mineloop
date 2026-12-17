@@ -60,7 +60,7 @@ export function SiteFeed({
   }, [items.length]);
 
   return (
-    <section className="ml-card-soft relative flex h-full min-h-[560px] flex-col overflow-hidden" aria-label="Site feed">
+    <section className="ml-card-soft relative flex h-full min-h-[420px] flex-col overflow-hidden" aria-label="Site feed">
       <div className="flex items-center gap-3 px-5 pt-5">
         <button
           type="button"
@@ -85,7 +85,7 @@ export function SiteFeed({
         </Link>
       </div>
 
-      <div className="relative flex-1 overflow-y-auto px-5 pb-28 pt-6" role="log" aria-live="polite">
+      <div className="ml-scroll-thin relative flex-1 overflow-y-auto px-5 pb-24 pt-5" role="log" aria-live="polite">
         {items.length === 0 && (
           <div className="mt-10 flex flex-col items-center gap-3 text-center">
             <span className="ml-orb h-14 w-14 rounded-full" />

@@ -50,9 +50,9 @@ export function MiniDailyBars({ days }: { days: WaterDay[] }) {
   const vals = days.map((d) => d.grade_a_litres + d.grade_b_litres);
   const max = Math.max(...vals, 0);
   return (
-    <div className="flex h-[84px] items-end gap-[6px]" aria-hidden="true">
+    <div className="flex h-[68px] items-end gap-[6px]" aria-hidden="true">
       {days.map((d, i) => {
-        const h = max > 0 ? Math.max(4, (vals[i] / max) * 84) : 4;
+        const h = max > 0 ? Math.max(4, (vals[i] / max) * 68) : 4;
         const today = i === days.length - 1;
         return (
           <div key={d.date} className="flex flex-1 flex-col items-center gap-1">
@@ -78,8 +78,8 @@ export function PassBar({ pass, fail }: { pass: number; fail: number }) {
   const total = pass + fail;
   const pct = total ? (pass / total) * 100 : 0;
   return (
-    <div className="pt-6" aria-hidden="true">
-      <div className="relative h-11 w-full overflow-visible rounded-[12px] ml-hatch">
+    <div className="pt-3" aria-hidden="true">
+      <div className="relative h-10 w-full overflow-visible rounded-[12px] ml-hatch">
         <div
           className="h-full rounded-[12px]"
           style={{
@@ -87,10 +87,10 @@ export function PassBar({ pass, fail }: { pass: number; fail: number }) {
             background: "linear-gradient(90deg, #cfe2fb 0%, #8fbcef 100%)",
           }}
         />
-        {total > 0 && (
+        {total > 0 && pct < 100 && (
           <div
-            className="absolute -top-3 h-4 w-3 -translate-x-1/2 rounded-[3px] bg-[#1b1b22]"
-            style={{ left: `${pct}%` }}
+            className="absolute top-1/2 h-7 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1b1b22] ring-2 ring-white"
+            style={{ left: `${Math.min(Math.max(pct, 3), 97)}%` }}
           />
         )}
       </div>
@@ -102,10 +102,10 @@ export function PassBar({ pass, fail }: { pass: number; fail: number }) {
 export function StageSteps({ counts }: { counts: Record<BlockStatus, number> }) {
   const max = Math.max(...STAGES.map((s) => counts[s.key] ?? 0), 0);
   return (
-    <div className="flex h-[84px] items-end gap-[6px]" aria-hidden="true">
+    <div className="flex h-[68px] items-end gap-[6px]" aria-hidden="true">
       {STAGES.map((s) => {
         const v = counts[s.key] ?? 0;
-        const h = max > 0 ? Math.max(10, (v / max) * 80) : 10;
+        const h = max > 0 ? Math.max(10, (v / max) * 64) : 10;
         return (
           <div
             key={s.key}
@@ -121,9 +121,9 @@ export function StageSteps({ counts }: { counts: Record<BlockStatus, number> }) 
 
 /* ------------------------------------------------------------ Water this week */
 
-const CH = 300; // chart height px
+const CH = 248; // chart height px
 const AXIS = 24; // day-label strip px
-const PLOT = (CH - AXIS) * 0.9; // tallest bar px
+const PLOT = (CH - AXIS) * 0.84; // tallest bar px (leaves headroom for selected-bar pill)
 
 export function WaterWeekChart({ days }: { days: WaterDay[] }) {
   const [sel, setSel] = useState(days.length - 1);
@@ -135,15 +135,20 @@ export function WaterWeekChart({ days }: { days: WaterDay[] }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6b6b78]">
-        {(["A", "B", "C"] as const).map((g) => (
-          <span key={g} className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: GRADE_COLORS[g] }} />
-            {GRADE_LABEL[g]}
-          </span>
-        ))}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#6b6b78]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {(["A", "B", "C"] as const).map((g) => (
+            <span key={g} className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: GRADE_COLORS[g] }} />
+              {GRADE_LABEL[g]}
+            </span>
+          ))}
+        </div>
         {d && !empty && (
-          <span className="ml-auto text-[#3b3b46]" aria-live="polite">
+          <span
+            className="shrink-0 rounded-full bg-[#f4f2f7] px-2.5 py-0.5 text-[11px] text-[#3b3b46] tabular"
+            aria-live="polite"
+          >
             {d.weekday}: <b className="font-medium">A {fmtL(d.grade_a_litres)}</b> · B{" "}
             {fmtL(d.grade_b_litres)} · C {fmtL(d.grade_c_litres)}
           </span>
@@ -298,7 +303,7 @@ export function PipelineRing({
   const shown = hover ? parts.find((p) => p.key === hover) : null;
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[340px]">
+    <div className="relative mx-auto aspect-square w-full max-w-[260px]">
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full" role="img"
         aria-label={`Lot pipeline: ${STAGES.map((s) => `${s.label} ${counts[s.key] ?? 0}`).join(", ")}`}>
         <defs>

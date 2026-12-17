@@ -48,14 +48,14 @@ function KpiCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="ml-card flex flex-col p-5">
+    <section className="ml-card flex flex-col p-4 sm:p-5">
       <h3 className="flex items-center gap-2 text-sm text-[#3b3b46]">
         <Sparkle className="h-4 w-4 text-[#6b6b78]" strokeWidth={1.75} aria-hidden="true" />
         {title}
       </h3>
-      <p className="mt-2 text-[2rem] font-semibold leading-tight tracking-tight tabular">{value}</p>
+      <p className="mt-1.5 text-[1.85rem] font-semibold leading-tight tracking-tight tabular">{value}</p>
       <p className="text-xs text-[#6b6b78]">{note}</p>
-      <div className="mt-auto pt-4">{children}</div>
+      <div className="mt-auto pt-3">{children}</div>
     </section>
   );
 }
@@ -122,9 +122,9 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(280px,0.34fr)_minmax(0,1fr)]">
-        {/* Left: site feed (hub events), like the reference's assistant panel */}
-        <div className="order-2 xl:order-1">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(280px,0.34fr)_minmax(0,1fr)]">
+        {/* Left: site feed (hub events), pinned to viewport height on desktop */}
+        <div className="order-2 xl:sticky xl:top-5 xl:order-1 xl:h-[calc(100dvh-2.5rem)] xl:max-h-[780px]">
           <SiteFeed
             feed={data?.feed ?? []}
             hubsOnline={data?.hubs_online ?? 0}
@@ -276,7 +276,7 @@ export default function DashboardPage() {
                   {lotsTotal} lot{lotsTotal === 1 ? "" : "s"}
                 </span>
               </div>
-              <div className="flex flex-1 items-center py-4">
+              <div className="flex flex-1 items-center py-2">
                 {data && (
                   <PipelineRing
                     counts={data.lots_by_status}
