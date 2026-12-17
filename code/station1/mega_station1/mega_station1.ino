@@ -137,14 +137,20 @@ void drawStatic() {
   tft.print(" g");
 }
 
-void drawWeight(float grams, bool calibrated) {
+void drawWeight(float grams, bool calibrated, long delta) {
   tft.fillRect(10, 68, W - 20, 80, BLACK);
   tft.setTextColor(WHITE);
   if (!calibrated) {
+    // No grams yet, so show the raw change from zero: a tare visibly
+    // brings it back to about 0.
     tft.setTextSize(2);
-    tft.setCursor(14, 80);
+    tft.setCursor(14, 74);
     tft.print("Not calibrated yet");
-    tft.setCursor(14, 108);
+    tft.setCursor(14, 100);
+    tft.print("Raw: ");
+    tft.print(delta);
+    tft.setTextColor(GREY);
+    tft.setCursor(14, 126);
     tft.print("Serial: t, c500");
     return;
   }
@@ -202,8 +208,19 @@ uint16_t colourFor(int status) {
 }
 
 // ---------- scale ----------
+void showTaring() {
+  tft.fillRect(0, statusY(), W, 35, AMBER);
+  tft.setTextColor(WHITE);
+  tft.setTextSize(2);
+  int16_t x1, y1; uint16_t w, h;
+  tft.getTextBounds("Taring...", 0, 0, &x1, &y1, &w, &h);
+  tft.setCursor((W - w) / 2, statusY() + 10);
+  tft.print("Taring...");
+}
+
 void doTare() {
   Serial.println(F("Taring... keep the tray empty"));
+  showTaring();                // the tare takes about 2 s
   scale.tare(20);
   tareCount++;
   Serial.println(F("Tare done."));
@@ -211,7 +228,8 @@ void doTare() {
     Serial.print(F("[dbg] new offset = "));
     Serial.println(scale.get_offset());
   }
-  lastShown = -99999;   // force a screen refresh
+  lastShown  = -99999;  // force the weight to redraw
+  lastStatus = -1;      // and the status strip, to clear "Taring..."
 }
 
 void setup() {
@@ -334,11 +352,12 @@ void loop() {
     Serial.println(F(" g"));
   }
 
-  // Redraw only what changed, so the screen doesn't flicker
-  long shown = (long)(grams + 0.5);
+  // Redraw only what changed, so the screen doesn't flicker.
+  // Uncalibrated: redraw when the raw change moves by 100 counts or more.
+  long shown = calibrated ? (long)(grams + 0.5) : delta / 100;
   int status = calibrated ? statusFor(grams) : 0;
   if (shown != lastShown || calibrated != lastCalState) {
-    drawWeight(grams, calibrated);
+    drawWeight(grams, calibrated, delta);
     drawBar(calibrated ? grams : 0, colourFor(status));
     lastShown = shown;
     lastCalState = calibrated;
