@@ -113,6 +113,8 @@ function render(s) {
   const bad = s.fault || count("Fault") || count("Offline"),
     warn = count("Warning") || count("Unknown");
   el("summary").className = bad ? "bad" : warn ? "warn" : "";
+  const compact = s.disconnected && !document.body.dataset.page;
+  el("summary").classList.toggle("compact", compact);
   put(
     "title",
     s.disconnected
@@ -130,10 +132,10 @@ function render(s) {
   put(
     "operation",
     s.disconnected
-      ? s.scanError ||
+      ? s.scanError || (compact ? "" :
           (s.ports.length
             ? "USB detection active · only fresh readings are shown."
-            : "Waiting for USB boards. Bluetooth ports are excluded.")
+            : "Waiting for USB boards. Bluetooth ports are excluded."))
       : "Pump request " +
           s.pit.cmd +
           " · Relay " +

@@ -8,6 +8,10 @@
 
 At the owner's request the hub and GSM unit tests are deleted ([D-66](DECISIONS.md)), with their dev-dependencies and the `cargo test` step in CI; CI still runs `cargo fmt --check` and `cargo clippy`. The hub's `--test-simulator` flag is kept for the CRM agent's end-to-end test. Safety interlocks, pit permits (NodeMCU and Uno backup) and the SMS pre-flight now have no automated checks: verify them by hand on the bench.
 
+## USB overview (2026-12-17)
+
+Verified locally that the read-only overview starts with the station cards (D-67). Next, check the scan error display when a USB scan fails.
+
 ## Uno backup for the Station 3 pit node (2026-12-17)
 
 [`code/station3/uno_pit`](../code/station3/README.md#uno-backup--if-the-nodemcu-is-not-working) runs the pit pump relay (D7) and level probe (D2) on an Arduino Uno when the NodeMCU is not working ([D-64](DECISIONS.md)). The hub drives it over USB with `--pit-uno <port>` ([D-65](DECISIONS.md)): the Uno sends a `PIT` frame each second and the hub answers `R` or `S` under the same permit and fault rules as the NodeMCU; the Uno stops the pump after 3 s without an answer. Before the hub answers, it also works in TEST mode (`run` / `stop`, 60 s limit). The sketch compiles for the Uno (6.0 KB) and the hub type-checks (`cargo check`). Not done: nothing has been run on hardware.

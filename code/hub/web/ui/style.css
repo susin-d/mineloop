@@ -387,6 +387,9 @@ nav a[aria-current] i {
   cursor: pointer;
   font-weight: 600;
 }
+#summary.compact > .row:has(button[hidden]),
+#summary.compact #updated,
+#summary.compact:not(:has(p:not(:empty), #feedback:not(:empty), button:not([hidden]))),
 #feedback:empty {
   display: none;
 }
