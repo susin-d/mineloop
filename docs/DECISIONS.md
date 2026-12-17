@@ -61,3 +61,4 @@ Each decision gets the next `D-XX` number and is never renumbered. To change a d
 | D-68 | 2026-12-17 | Reserve the routine summary for the bench overview. Show load trends, lab samples and pump inputs on their respective station pages. Keep alarms and Safe stop available. | Avoid repeated status panels and link to filtered Signals for details. | Accepted |
 | D-69 | 2026-12-17 | Keep USB connections and port assignments on Overview only. | Signals and Health can focus on traffic and diagnostics. | Accepted |
 | D-70 | 2026-12-17 | Allow one session-only GSM adapter on the local USB monitor after explicit confirmation. Use the GSM library and shared modem lock for status queries. Show SIM, network and signal on Health. | Keep station ports receive-only and SMS delivery configuration separate. | Accepted |
+| D-71 | 2026-12-17 | Hide the routine USB read-only badge. | Keep the header clear while preserving GSM and bench status. | Accepted |

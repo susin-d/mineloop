@@ -4,6 +4,10 @@
 
 ---
 
+## Dashboard header (2026-12-17)
+
+Removed the USB read-only badge (D-71). Next, check the header after restarting the rebuilt hub.
+
 ## GSM status (2026-12-17)
 
 Overview supports a confirmed GSM assignment for a generic USB adapter (D-70). Verified the dropdown and Health fields locally and simulated assignment, status and release. No live AT queries or SMS were sent. Next, after operator confirmation, check the actual modem using the [USB monitor instructions](../code/hub/README.md#usb-monitor).

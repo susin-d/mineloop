@@ -113,7 +113,9 @@ function render(s) {
   put("notice", "");
   const live = [s.link, s.mega.link, s.pit.link].filter(Boolean).length;
   const gsm = s.ports.some((port) => port.station === "GSM");
-  put("mode", s.disconnected ? (gsm ? "USB · GSM STATUS" : "USB · READ ONLY") : "BENCH · LOCAL");
+  const mode = s.disconnected ? (gsm ? "USB · GSM STATUS" : "") : "BENCH · LOCAL";
+  el("mode").hidden = !mode;
+  put("mode", mode);
   const count = (k) => s.components.filter((x) => x.status === k).length;
   const bad = s.fault || count("Fault") || count("Offline"),
     warn = count("Warning") || count("Unknown");
