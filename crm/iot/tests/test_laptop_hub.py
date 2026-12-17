@@ -34,8 +34,9 @@ BUILT_IN = port("COM1")
 
 def test_uno_is_found_among_the_other_usb_devices(hub) -> None:
     assert hub.pick_uno([BUILT_IN, MEGA, CH340_A, UNO]) == "COM5"
-    assert hub.pick_uno([BUILT_IN, CH340_A]) == "COM7"  # a clone Uno on its own
-    assert hub.pick_uno([MEGA, CH340_A]) == "COM7"
+    # D-58: a clone board shares its chip with USB-serial adapters, so it stays unassigned.
+    assert hub.pick_uno([BUILT_IN, CH340_A]) is None
+    assert hub.pick_uno([MEGA, CH340_A]) is None
 
 
 def test_hub_waits_rather_than_opening_the_wrong_device(hub) -> None:
@@ -45,7 +46,7 @@ def test_hub_waits_rather_than_opening_the_wrong_device(hub) -> None:
 
 def test_hub_refuses_to_guess(hub) -> None:
     with pytest.raises(SystemExit, match="--port"):
-        hub.pick_uno([CH340_A, CH340_B])
+        hub.pick_uno([UNO, port("COM9", 0x2341, 0x0043)])
 
 
 def test_modem_lock_allows_one_user_at_a_time(tmp_path, monkeypatch) -> None:

@@ -1,0 +1,309 @@
+import { stations, bindInputs } from "./stations.js";
+import { tools } from "./tools.js";
+
+const el = (id) => document.getElementById(id),
+  put = (id, v) => (el(id).textContent = v);
+const clock = (t) => new Date(t * 1000).toLocaleTimeString();
+let state,
+  active = true,
+  busy = false,
+  last = Date.now();
+function make(tag, text, cls = "") {
+  let n = document.createElement(tag);
+  n.textContent = text;
+  n.className = cls;
+  return n;
+}
+
+function access(view, control, disconnected) {
+  active = view;
+  el("panel").hidden = !view;
+  el("login").hidden = control || disconnected;
+  el("logout").hidden = !control || disconnected;
+  document.querySelector("nav").hidden = !view;
+  document
+    .querySelectorAll("[data-control],[data-act=stop]")
+    .forEach((n) => (n.hidden = !control));
+  document
+    .querySelectorAll("[data-disconnected]")
+    .forEach((n) => (n.hidden = !disconnected));
+  if (!view) state = null;
+}
+function parts() {
+  if (!state) return;
+  const list = state.components.filter(
+    (c) => !el("filter").value || c.status === el("filter").value,
+  );
+  el("parts").replaceChildren(
+    ...list.map((c) => {
+      let box = make("article", ""),
+        row = make("div", "", "row");
+      row.append(
+        make("strong", c.name),
+        make("b", c.status, "tag push " + c.status),
+      );
+      box.append(
+        row,
+        make("p", c.detail),
+        make("small", c.at ? "Last report " + clock(c.at) : "No sample"),
+      );
+      return box;
+    }),
+  );
+  if (!list.length) put("parts", "No matching components");
+}
+if (el("filter")) el("filter").onchange = parts;
+function chart(name, vals) {
+  let box = make("article", "");
+  box.append(make("strong", name), make("output", vals.at(-1) ?? "—"));
+  let valid = vals.filter(Number.isFinite);
+  if (!valid.length) {
+    box.append(make("p", "Awaiting readings"));
+    return box;
+  }
+  let lo = Math.min(...valid),
+    hi = Math.max(...valid);
+  let svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 240 80");
+  let line = document.createElementNS(svg.namespaceURI, "path"),
+    d = "",
+    pen = false;
+  vals.forEach((v, i) => {
+    if (!Number.isFinite(v)) {
+      pen = false;
+      return;
+    }
+    d +=
+      (pen ? "L" : "M") +
+      (3 + (234 * i) / Math.max(1, vals.length - 1)) +
+      " " +
+      (hi === lo ? 40 : 74 - (68 * (v - lo)) / (hi - lo)) +
+      " l.1 0 ";
+    pen = true;
+  });
+  line.setAttribute("d", d);
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "#257de0");
+  line.setAttribute("stroke-width", "3");
+  line.setAttribute("stroke-linecap", "round");
+  svg.append(line);
+  box.append(
+    svg,
+    make(
+      "small",
+      "Range " + lo + " – " + hi + " · " + valid.length + " samples",
+    ),
+  );
+  return box;
+}
+function render(s) {
+  if (
+    !state ||
+    state.canControl !== s.canControl ||
+    state.disconnected !== s.disconnected
+  )
+    access(true, s.canControl, s.disconnected);
+  state = s;
+  last = Date.now();
+  document.body.classList.remove("stale");
+  put("notice", "");
+  const live = [s.link, s.mega.link, s.pit.link].filter(Boolean).length;
+  put("mode", s.disconnected ? "USB · READ ONLY" : "BENCH · LOCAL");
+  const count = (k) => s.components.filter((x) => x.status === k).length;
+  const bad = s.fault || count("Fault") || count("Offline"),
+    warn = count("Warning") || count("Unknown");
+  el("summary").className = bad ? "bad" : warn ? "warn" : "";
+  put(
+    "title",
+    s.disconnected
+      ? live
+        ? live + " of 3 stations reporting"
+        : "No station reports"
+      : s.fault
+        ? "Safety lock active"
+        : bad
+          ? "Fault or offline component"
+          : warn
+            ? "Checks need attention"
+            : "All checks passed",
+  );
+  put(
+    "operation",
+    s.disconnected
+      ? s.scanError ||
+          (s.ports.length
+            ? "USB detection active · only fresh readings are shown."
+            : "Waiting for USB boards. Bluetooth ports are excluded.")
+      : "Pump request " +
+          s.pit.cmd +
+          " · Relay " +
+          (s.pit.pump ?? "unknown") +
+          " · Grade request " +
+          s.target +
+          " · Uno report " +
+          (s.outlet ?? "unknown"),
+  );
+  put(
+    "issues",
+    s.disconnected
+      ? ""
+      : s.components
+          .filter((c) => ["Fault", "Offline"].includes(c.status))
+          .map((c) => c.name + " · " + c.status)
+          .join(" / "),
+  );
+  put(
+    "alarm",
+    [
+      s.fault,
+      s.ack ? "Acknowledged" : "",
+      s.resetPending ? "Press Mega D4 now" : "",
+      !s.disconnected && !s.commissioned ? "Commissioning required" : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  put(
+    "updated",
+    "Updated " +
+      clock(s.at) +
+      " · " +
+      ["Healthy", "Warning", "Fault", "Offline", "Unknown"]
+        .map((x) => count(x) + " " + x)
+        .join(" / "),
+  );
+
+  document.querySelectorAll("[data-act]").forEach((b) => (b.disabled = false));
+  stations(s, el, clock);
+  if (el("parts")) parts();
+  if (el("graphs"))
+    el("graphs").replaceChildren(
+      chart(
+        "Manual NTU",
+        s.rows.slice(-60).map((r) => Number(r.entered)),
+      ),
+      ...[
+        ["HX711 counts", "raw"],
+        ["CPU %", "CPU"],
+        ["RAM %", "RAM"],
+      ].map(([n, k]) =>
+        chart(
+          n,
+          s.samples.map((r) => r[k]),
+        ),
+      ),
+    );
+  if (!el("events")) return;
+  el("events").replaceChildren(
+    ...s.events.map(([t, a, d]) =>
+      make("li", clock(t) + " · " + a + " · " + d),
+    ),
+  );
+  el("readings").replaceChildren(
+    ...[...s.rows]
+      .reverse()
+      .map((r) =>
+        make(
+          "li",
+          r.time +
+            " · " +
+            r.entered +
+            " → " +
+            r.jar +
+            " · " +
+            (r.confirmed ? "Board reported" : "Unconfirmed"),
+        ),
+      ),
+  );
+  if (!s.events.length) put("events", "No activity this session");
+  if (!s.rows.length) put("readings", "No readings this session");
+  el("csv").hidden = !s.rows.length;
+}
+async function api(path, body) {
+  let r = await fetch("/" + path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", "X-Control": "local" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(3500),
+  });
+  if (r.status === 401) {
+    if (path !== "login") {
+      access(false, false, false);
+      if (path !== "state") active = true;
+    }
+    throw Error("Sign in required. Check your password.");
+  }
+  if (!r.ok)
+    throw Error(
+      (await r.json().catch(() => ({}))).msg ||
+        "Request rejected (" + r.status + ")",
+    );
+  return r.json();
+}
+async function poll() {
+  if (!active || busy) return;
+  busy = true;
+  try {
+    let data = await api("state");
+    if (active) {
+      render(data);
+      await refresh(data);
+    }
+  } catch (e) {
+    put("notice", e.message);
+  } finally {
+    busy = false;
+  }
+}
+async function act(path, data = {}) {
+  try {
+    put("feedback", "");
+    await api(path, data);
+    if (path === "login" || path === "logout") {
+      active = true;
+      await poll();
+      return;
+    }
+    if (active) {
+      put("feedback", "Request accepted · check board reports");
+      await poll();
+    } else put("notice", "");
+  } catch (e) {
+    put(
+      path === "login" ? "loginError" : !active ? "notice" : "feedback",
+      e.message,
+    );
+  }
+}
+el("login").onsubmit = (e) => {
+  e.preventDefault();
+  put("loginError", "");
+  act("login", { password: el("password").value });
+  el("password").value = "";
+};
+el("logout").onclick = () => act("logout");
+const refresh = tools(el, api, make, clock);
+bindInputs(el, act);
+document
+  .querySelectorAll("[data-act]")
+  .forEach(
+    (b) =>
+      (b.onclick = () =>
+        b.dataset.act === "unreadable"
+          ? act("grade", { ntu: "x", batch: el("batch").value })
+          : act(b.dataset.act)),
+  );
+poll();
+setInterval(() => {
+  if (active && Date.now() - last > 4000) {
+    put("notice", "Connection lost · stale readings · check equipment locally");
+    document.body.classList.add("stale");
+    document
+      .querySelectorAll("#panel button")
+      .forEach(
+        (b) =>
+          (b.disabled = !["stop", "pit/stop", "safe"].includes(b.dataset.act)),
+      );
+  }
+  poll();
+}, 1000);

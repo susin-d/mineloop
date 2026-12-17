@@ -4,6 +4,22 @@
 
 ---
 
+## USB monitoring (2026-12-16)
+
+D-58 supersedes the disconnected launcher below. [USB monitoring](../code/bench/README.md#usb-monitoring) lists ports and listens to identifiable devices without transmitting commands. Opening USB can reset a board. No hardware installation or live station verification took place. Next, review the Uno and ESP32-C6 reporting changes, then verify port identification, live reports, removal and watchdog behavior on an isolated bench under supervision.
+
+## Disconnected dashboard (2026-12-16)
+
+D-57 supersedes the practice launch instructions below. Double-clicking the launcher or using `--port none` opens the [disconnected console](../code/bench/README.md#disconnected-dashboard). Station pages wait for real hardware reports. Firmware checks remain available. Automated simulation runs separately without dashboard pages. Next, verify real reports during supervised commissioning.
+
+## Station pages and firmware review (2026-12-16)
+
+D-56 adds station pages, practice inputs and signal monitoring. [Firmware checks](../code/bench/README.md#station-pages-and-firmware-checks) cover the Mega, Uno and both pit variants. Local compile checks passed with example pit settings. Next, review the site configuration, supervise installation separately and verify actual board responses and interlocks before operation. No hardware was exercised.
+
+## Local dashboard access (2026-12-16)
+
+D-55 opens practice directly with simulated controls. Local bench viewing opens read-only. Operator sign-in still protects bench commands, exports and LAN viewing. Next, verify operator unlock and session expiry on the supervised bench before commissioning.
+
 ## Public landing page (2026-12-16)
 
 The CRM's public page (`/`) is redesigned in the team's chosen reference style ([D-59](DECISIONS.md)): sky hero, feature panel, block-product carousel, "Close the Loop" card, bento grid and footer. Illustrations are original SVG; replace them with real bench and yard photos when available (`crm/frontend/src/components/landing/Illustrations.tsx`). Preview figures are marked Sample. Keep the page free of method details until the patent position allows (D-23).

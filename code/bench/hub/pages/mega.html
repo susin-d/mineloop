@@ -1,0 +1,3 @@
+{% extends "station.html" %}
+{% block controls %}<p>The hub sends an automatic heartbeat. To reset on hardware, request a reset here and press D4 at the station when prompted.</p>
+<div class="row"><button data-act="diagnose">Check diagnostics</button><button id="reset" data-act="reset">Request reset</button></div>{% endblock %}

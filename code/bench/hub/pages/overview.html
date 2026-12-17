@@ -1,0 +1,13 @@
+<div class="tiles">
+{% for key in ["pit","mega","uno"] %}
+<a class="station" href="/{{key}}"><strong>↗</strong>{{pages[key]}}
+<small id="{{key}}Port"></small><div class="metrics" id="{{key}}Value"></div><small id="{{key}}Detail"></small></a>
+{% endfor %}</div>
+{% include "ports.html" %}
+<h2>Recent readings</h2><div class="grid" id="graphs"></div>
+<section><h2>Safety &amp; diagnostics</h2>
+<div class="row" data-control>
+<button data-act="diagnose">Check diagnostics</button>
+<button id="ack" data-act="ack">Acknowledge</button>
+<button id="reset" data-act="reset">Request reset</button></div>
+<p>Safe stop requests pump off and Grade C. Use the physical cutoff for emergencies.</p></section>

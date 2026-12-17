@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import getpass
 import hashlib
 import hmac
 import io
@@ -20,12 +19,18 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from control import Center
+from usb_monitor import Monitor, UNO_IDS
+from firmware import Builds, TARGETS
+from flask import render_template
 from flask import Flask, abort, jsonify, request, send_file, session
 from health import inspect
 from werkzeug.serving import make_server
 
 ROOT = Path(__file__).resolve().parent
-app = Flask(__name__, static_folder=None)
+app = Flask(__name__, static_folder="ui", template_folder="pages")
+builds = Builds(ROOT / "practice/builds")
+pages = {"": "Overview", "pit": "Pit", "mega": "Station 1", "uno": "Station 2",
+         "signals": "Signals", "firmware": "Firmware", "health": "Health", "activity": "Activity"}
 app.config.update(
     SECRET_KEY=secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
@@ -55,6 +60,8 @@ def local():
 @app.before_request
 def protect():
     loop = local()
+    if loop and request.host.split(":")[0] not in ("localhost", "127.0.0.1"):
+        abort(403)
     if not loop and (
         not request.is_secure or request.host.split(":")[0] != str(lan.ip)
     ):
@@ -69,7 +76,13 @@ def protect():
             abort(403)
         if not isinstance(request.get_json(silent=True), dict):
             abort(400)
-    if request.path in ("/", "/login") or (loop and request.path == "/state"):
+    if request.endpoint in ("page", "static", "login") or (loop and request.path in ("/state", "/api/signals")):
+        return
+    if center.disconnected:
+        if loop and request.endpoint in ("firmware", "package", "assign_usb"):
+            return
+        abort(403)
+    if loop and center.practice and request.path != "/logout":
         return
     if not session.get("operator") or session["operator"] not in sessions:
         abort(401)
@@ -81,15 +94,49 @@ def headers(response):
         {
             "Cache-Control": "no-store",
             "X-Frame-Options": "DENY",
-            "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
         }
     )
     return response
 
 
-@app.get("/")
-def page():
-    return send_file(ROOT / "dashboard.html")
+@app.get("/", defaults={"slug": ""})
+@app.get("/<slug>")
+def page(slug):
+    if center.practice:
+        abort(404)
+    if slug not in pages:
+        abort(404)
+    return render_template("shell.html", slug=slug, pages=pages, targets=TARGETS)
+
+
+@app.get("/api/signals")
+def signals():
+    with lock:
+        return jsonify(list(center.signals))
+
+
+@app.route("/api/builds", methods=["GET", "POST"])
+def firmware():
+    if not local() or not (center.disconnected or center.practice):
+        abort(403)
+    if request.method == "POST":
+        name = request.json.get("target")
+        if not isinstance(name, str) or name not in TARGETS:
+            abort(400)
+        if not builds.start(name):
+            return jsonify(msg="Another compile is in progress"), 409
+        return jsonify(ok=True), 202
+    return jsonify({name: builds.status(name) for name in TARGETS})
+
+
+@app.get("/api/package/<target>")
+def package(target):
+    if not local() or not (center.disconnected or center.practice) or target not in TARGETS:
+        abort(403)
+    if builds.status(target)["status"] != "Passed":
+        abort(409)
+    return send_file(builds.output / (target + ".zip"), as_attachment=True)
 
 
 @app.post("/login")
@@ -121,6 +168,20 @@ def logout():
     return jsonify(ok=True)
 
 
+@app.post("/api/usb")
+def assign_usb():
+    if not local() or not center.disconnected:
+        abort(403)
+    if not center.monitor.assign(request.json.get("port"), request.json.get("station")):
+        abort(400)
+    return jsonify(ok=True)
+
+
+def start_monitor(c, configured=None):
+    c.monitor = Monitor(c, lock, configured)
+    threading.Thread(target=c.monitor.run, daemon=True).start()
+
+
 @app.get("/state")
 def snapshot():
     with lock:
@@ -129,13 +190,17 @@ def snapshot():
         return jsonify(
             at=time.time(),
             practice=c.practice,
+            disconnected=c.disconnected,
+            canControl=(local() and c.practice) or session.get("operator") in sessions,
+            ports=c.monitor.snapshot() if hasattr(c, "monitor") else [],
+            scanError=c.monitor.error if hasattr(c, "monitor") else "",
             components=inspect(c),
             fault=c.fault,
             ack=c.ack,
             resetPending=time.monotonic() < c.reset_until,
             commissioned=c.commissioned,
-            outlet=c.outlet,
-            target=c.target,
+            outlet=c.outlet if c.fresh("Uno") else None,
+            target=None if c.disconnected else c.target,
             link=c.fresh("Uno"),
             msg=c.fault,
             rows=list(c.rows),
@@ -143,13 +208,17 @@ def snapshot():
             limit_b=c.limits[1],
             samples=list(c.samples),
             events=list(c.events),
-            mega={"link": c.fresh("Mega"), "raw": c.raw, "estop": c.estop},
+            frames=c.seq.copy(),
+            reported=c.at.copy(),
+            inputs=c.inputs if c.practice else None,
+            mega={"link": c.fresh("Mega"), "raw": c.raw if c.fresh("Mega") else None, "estop": c.estop if c.fresh("Mega") else None},
             pit={
                 "board": c.board,
+                "stop": c.stop if c.fresh("Pit") else None,
                 "link": c.fresh("Pit"),
-                "level": c.level,
-                "pump": c.pump,
-                "cmd": "run" if c.run else "stop",
+                "level": c.level if c.fresh("Pit") else None,
+                "pump": c.pump if c.fresh("Pit") else None,
+                "cmd": None if c.disconnected else "run" if c.run else "stop",
                 "msg": c.fault,
             },
         )
@@ -159,6 +228,7 @@ def snapshot():
 def command(action):
     if action not in {
         "grade",
+        "simulate",
         "safe",
         "pit/run",
         "pit/stop",
@@ -230,7 +300,9 @@ def poll():
             abort(400)
         board, boot, *fields = data.decode().split(",")
         center.pit(board, boot, *map(int, fields))
-        return sign(data + (b",run" if center.run and not center.fault else b",stop"))
+        reply = "run" if center.run and not center.fault else "stop"
+        center.signal("Pit", "TX", reply)
+        return sign(data + b"," + reply.encode())
 
 
 def serial_worker(name, port):
@@ -258,6 +330,7 @@ def serial_worker(name, port):
                             usb.write(
                                 (previous + "H" if name == "Uno" else "H").encode()
                             )
+                            center.signal(name, "TX", previous + "H" if name == "Uno" else "H")
                             next_send = now + 1
         except Exception:  # noqa: BLE001 - drop link and retry even for driver-specific errors
             with lock:
@@ -309,24 +382,11 @@ def load_limits():
     return a, b
 
 
-UNO_IDS = {(0x2341, 0x0001), (0x2341, 0x0043), (0x2341, 0x0243), (0x2A03, 0x0043)}
-MEGA_IDS = {(0x2341, 0x0010), (0x2341, 0x0042), (0x2341, 0x0242), (0x2A03, 0x0010), (0x2A03, 0x0042)}
-
-
 def pick_uno(ports):
-    """The Uno's port name, or None if no candidate is connected.
-
-    The Mega and the GSM modem's USB-serial adapter share the laptop's USB ports with
-    the Uno, so the hub never guesses: if it cannot tell them apart it stops and asks."""
-    usb = [p for p in ports if p.vid is not None]      # skips built-in and Bluetooth ports
-    unos = [p for p in usb if (p.vid, p.pid) in UNO_IDS]
-    found = unos or [p for p in usb if (p.vid, p.pid) not in MEGA_IDS]
-    if len(found) > 1:
-        names = "\n".join(f"  {p.device}  {p.description}" for p in found)
-        raise SystemExit("More than one USB board could be the Uno:\n" + names +
-                         "\nUnplug the Uno to see which name disappears, plug it back in, "
-                         "then start the hub with --port <name>.")
-    return found[0].device if found else None
+    candidates = [p.device for p in ports if (p.vid, p.pid) in UNO_IDS]
+    if len(candidates) > 1:
+        raise SystemExit("Multiple Uno boards. Specify --port explicitly.")
+    return candidates[0] if candidates else None
 
 
 def find_port():
@@ -342,15 +402,24 @@ def main():
     parser.add_argument("--no-uno", action="store_true")
     parser.add_argument("--web-port", type=int, default=5000)
     parser.add_argument("--pump-max-run", type=int, default=120)
+    parser.add_argument("--test-simulator", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    practice = args.port == "none"
+    practice = args.test_simulator
+    if practice and args.port != "none":
+        parser.error("Test simulator requires --port none")
+    if args.port == "none" and not practice:
+        password = key = b""
+        lan = None
+        center = Center(ROOT, False, (None, None), disconnected=True)
+        server = make_server("127.0.0.1", args.web_port, app, threaded=True)
+        start_monitor(center)
+        threading.Thread(target=watch, daemon=True).start()
+        print(f"USB monitor http://127.0.0.1:{args.web_port}", flush=True)
+        server.serve_forever()
+        return
     password = os.getenv("MINELOOP_OPERATOR_PASSWORD", "").encode()
     key = os.getenv("PIT_KEY", "").encode()
-    if practice and not password:
-        password = getpass.getpass(
-            "Choose a practice password (at least 12 characters): "
-        ).encode()
-    if len(password) < 12 or args.pump_max_run <= 0:
+    if (not practice and len(password) < 12) or args.pump_max_run <= 0:
         parser.error(
             "Set MINELOOP_OPERATOR_PASSWORD (12+ characters) and a positive timeout"
         )
@@ -396,6 +465,7 @@ def main():
         if not practice:
             servers.append(make_server(str(lan.ip), 5001, node, threaded=True))
     if not practice:
+        start_monitor(center, {"Mega":args.mega, "Uno":None if args.no_uno else args.port})
         for name, port in (
             ("Uno", None if args.no_uno else args.port),
             ("Mega", args.mega),

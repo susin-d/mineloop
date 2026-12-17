@@ -10,8 +10,9 @@ from pathlib import Path
 
 
 class Center:
-    def __init__(self, root, practice, limits, timeout=120, commissioned=False):
+    def __init__(self, root, practice, limits, timeout=120, commissioned=False, *, disconnected=False):
         self.root = Path(root)
+        self.disconnected = disconnected
         self.practice = practice
         self.limits = limits
         self.timeout = timeout
@@ -30,9 +31,11 @@ class Center:
         self.seq, self.seen, self.at = {}, {}, {}
         self.rows = deque(maxlen=300)
         self.samples = deque(maxlen=120)
+        self.signals = deque(maxlen=160)
+        self.inputs = {"full": False, "estop": False, "raw": None}
         self.events = deque(maxlen=60)
         self.previous = {}
-        self.db = sqlite3.connect(self.root / "history.sqlite", check_same_thread=False)
+        self.db = sqlite3.connect(":memory:" if disconnected else self.root / "history.sqlite", check_same_thread=False)
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS history(at REAL, mode TEXT, action TEXT, detail TEXT)"
         )
@@ -43,6 +46,9 @@ class Center:
                 (self.mode,),
             )
         )
+        if disconnected:
+            self.fault = ""
+            return
         self.record("Startup", self.fault or "Simulation")
         if practice:
             self.simulate()
@@ -124,11 +130,16 @@ class Center:
         return ""
 
     def guard(self):
+        if self.disconnected:
+            return
         reason = self.check()
         if reason:
             self.trip(reason)
         elif self.level == "full":
             self.set_run(False, "level full")
+
+    def signal(self, station, direction, detail):
+        self.signals.appendleft((time.time(), station, direction, detail))
 
     def frame(self, name, n):
         if name in self.seen and not self.fresh(name):
@@ -161,6 +172,7 @@ class Center:
             self.record("Relay report", pump)
         if self.run and not running and getattr(self, "issued", False) and not full:
             self.trip("Pump permit interrupted")
+        self.signal("Pit", "RX", f"#{n} level {self.level}, relay {pump}, stop {stop}")
         self.pump = pump
         self.guard()
         self.issued = self.run
@@ -170,6 +182,7 @@ class Center:
             return
         if estop not in (0, 1) or reset not in (0, 1):
             raise ValueError()
+        self.signal("Mega", "RX", f"#{n} raw {raw}, stop {estop}, reset {reset}")
         self.estop = bool(estop)
         self.raw = raw if -8388608 < raw < 8388607 else None
         if self.estop or self.raw is None:
@@ -191,6 +204,7 @@ class Center:
             raise ValueError()
         if grade != self.outlet or self.pending:
             self.record("Uno report", grade)
+        self.signal("Uno", "RX", line)
         self.outlet = grade
         if self.pending and grade == self.target:
             self.pending["confirmed"] = True
@@ -198,9 +212,14 @@ class Center:
 
     def simulate(self):
         n = max(self.seq.values(), default=0) + 1
-        self.mega(n, round(2400 + 100 * math.sin(n / 12)), 0, 0)
+        raw = self.inputs["raw"]
+        self.signal("Mega", "TX", "H")
+        self.signal("Uno", "TX", self.target + "H")
+        self.mega(n, round(2400 + 100 * math.sin(n / 12)) if raw is None else raw,
+                  int(self.inputs["estop"]), 0)
         self.uno(f"LINK {n} {self.target}")
-        self.pit("ESP32-C6", "simulation", n, False, self.run, False)
+        self.pit("ESP32-C6", "simulation", n, self.inputs["full"], self.run, False)
+        self.signal("Pit", "TX", "run" if self.run else "stop")
 
     def reset(self):
         if (
@@ -216,8 +235,20 @@ class Center:
         self.record("Reset", "Local operator · idle")
 
     def command(self, action, body):
+        if self.disconnected:
+            raise ValueError("Hardware disconnected")
         self.guard()
-        if action == "stop":
+        if action == "simulate" and self.practice:
+            name, value = body.get("name"), body.get("value")
+            if name == "raw":
+                if value is not None and (type(value) is not int or not -8388608 <= value <= 8388607):
+                    raise ValueError("Enter a signed 24-bit count")
+            elif name not in ("full", "estop") or type(value) is not bool:
+                raise ValueError("Invalid practice input")
+            self.inputs[name] = value
+            self.simulate()
+            self.record("Practice input", f"{name} = {value}")
+        elif action == "stop":
             self.trip("Operator safe stop")
         elif action == "pit/stop":
             self.set_run(False, "operator")

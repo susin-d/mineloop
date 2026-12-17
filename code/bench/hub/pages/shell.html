@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{pages[slug]}} · MineLoop</title>
+    <link rel="stylesheet" href="/ui/style.css">
+    <script type="module" src="/ui/app.js"></script>
+  </head>
+  <body data-page="{{ slug }}">
+    <header>
+      <strong
+        ><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <defs>
+            <linearGradient id="ml-mark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#b48ae8" />
+              <stop offset="0.55" stop-color="#6f9fe6" />
+              <stop offset="1" stop-color="#4fc3b0" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="5"
+            y="22"
+            width="30"
+            height="13"
+            rx="4"
+            fill="none"
+            stroke="url(#ml-mark)"
+            stroke-width="3"
+          />
+          <path
+            d="M20 4c4.8 5.6 7.2 9.4 7.2 12.3A7.2 7.2 0 0 1 12.8 16.3C12.8 13.4 15.2 9.6 20 4Z"
+            fill="url(#ml-mark)"
+          />
+          <path
+            d="M12 28.5h16"
+            stroke="url(#ml-mark)"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >MineLoop</strong
+      >
+
+<nav hidden aria-label="Control center">
+{% for key,title in pages.items() %}
+<a href="/{{key}}" {% if key == slug %}aria-current="page"{% endif %}><i aria-hidden="true">{{ "%02d"|format(loop.index) }}</i>{{title}}</a>
+{% endfor %}
+</nav></header>
+<main>
+<div class="row heading"><h1>{{ pages[slug] }}</h1>
+<span id="mode" class="push">LOCAL</span><button id="logout" hidden>Sign out</button></div>
+<div id="notice" role="alert"></div>
+<form id="login" hidden>
+          <h2>Unlock equipment controls</h2>
+          <p>Use the password set on this hub.</p>
+          <label
+            >Password<input
+              required
+              type="password"
+              id="password"
+              autocomplete="current-password"
+          /></label>
+          <button class="go">Sign in</button>
+          <p id="loginError" role="alert"></p>
+        </form>
+<div id="panel" hidden>
+<section id="summary">
+          <div class="row">
+            <h2 id="title"></h2>
+            <button class="danger push" data-act="stop">Safe stop</button>
+          </div>
+          <p id="operation"></p>
+          <p id="issues"></p>
+          <p id="alarm"></p>
+          <small id="updated"></small>
+
+<div id="feedback" role="status"></div>
+</section>
+{% include (slug or "overview") + ".html" %}
+</div></main></body></html>
