@@ -29,19 +29,26 @@ function access(view, control, disconnected) {
     .forEach((n) => (n.hidden = !disconnected));
   if (!view) state = null;
 }
+const healthGroups = {
+  Laptop: ["Hub host", "CPU", "RAM", "Storage", "Temperature", "Uptime"],
+  GSM: ["GSM modem", "SIM status", "Signal strength", "Network registration"],
+};
+
 function parts() {
   if (!state) return;
-  const list = state.components.filter(
-    (c) => !el("filter").value || c.status === el("filter").value,
+  const filter = el("filter").value;
+  const checks = new Map(
+    state.components.filter((c) => !c.station && (!filter || c.status === filter))
+      .map((c) => [c.name, c]),
   );
-  if (state.ports.some((port) => port.station === "GSM")) {
-    const modem = new Set(["GSM modem", "SIM status", "Signal strength", "Network registration"]);
-    list.sort((a, b) => Number(modem.has(b.name)) - Number(modem.has(a.name)));
-  }
-  el("parts").replaceChildren(
-    ...list.map((c) => {
-      let box = make("article", ""),
-        row = make("div", "", "row");
+  const groups = document.createDocumentFragment();
+  for (const [title, names] of Object.entries(healthGroups)) {
+    const grid = make("div", "", "grid");
+    for (const name of names) {
+      const c = checks.get(name);
+      if (!c) continue;
+      const box = make("article", "");
+      const row = make("div", "", "row");
       row.append(
         make("strong", c.name),
         make("b", c.status, "tag push " + c.status),
@@ -51,10 +58,12 @@ function parts() {
         make("p", c.detail),
         make("small", c.at ? "Last report " + clock(c.at) : "No sample"),
       );
-      return box;
-    }),
-  );
-  if (!list.length) put("parts", "No matching components");
+      grid.append(box);
+    }
+    if (grid.childElementCount) groups.append(make("h2", title), grid);
+  }
+  el("parts").replaceChildren(groups);
+  if (!el("parts").childElementCount) put("parts", "No matching checks");
 }
 if (el("filter")) el("filter").onchange = parts;
 function chart(name, vals) {

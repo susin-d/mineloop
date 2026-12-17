@@ -1,35 +1,25 @@
 const inventory = {
-  mega: [
-    ["Weighing tray", "No position feedback"],
-    ["TFT display", "Optional · no display feedback"],
-    ["Tare button", "Optional · no input report"],
-  ],
-  uno: [
-    ["Lab nephelometer", "Read manually by the operator"],
-    ["5 V servo supply", "No voltage telemetry"],
-    ["Servo capacitor", "No electrical monitoring"],
-    ["HW-201 IR sensors", "Optional demo setup · no live input"],
-  ],
+  mega: ["Weighing tray", "TFT display (optional)", "Tare button (optional)"],
+  uno: ["Lab nephelometer", "5 V servo supply", "Servo capacitor", "HW-201 IR sensors (optional)"],
   pit: [],
 };
 
 function stationParts(s, el, clock) {
   const page = document.body.dataset.page;
   const parts = s.components.filter((part) => part.station?.toLowerCase() === page);
-  for (const [name, detail] of inventory[page]) {
-    parts.push({ name, detail, status: "Unknown" });
+  for (const name of inventory[page]) {
+    parts.push({ name, status: "Unknown" });
   }
   const list = el("stationParts");
   for (const [i, part] of parts.entries()) {
     let row = list.children[i];
     if (!row) {
       row = document.createElement("li");
-      for (const tag of ["strong", "span", "b"]) row.append(document.createElement(tag));
+      for (const tag of ["strong", "b"]) row.append(document.createElement(tag));
       list.append(row);
     }
-    const [name, detail, badge] = row.children;
+    const [name, badge] = row.children;
     name.textContent = part.name;
-    detail.textContent = part.detail;
     badge.textContent = part.status;
     badge.className = "tag " + part.status;
   }

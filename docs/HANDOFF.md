@@ -4,6 +4,10 @@
 
 ---
 
+## Health and station lists (2026-12-17)
+
+Verified the laptop and GSM groups, status filter and simplified component lists on all three station pages (D-73). Next, verify physical readings during the authorized bench check.
+
 ## Station component status (2026-12-17)
 
 Each station lists its own components (D-72). Verified offline views in the browser and exercised the renderer with simulator state. Next, compare live board feedback with the component rows during an authorized bench check. Optional hardware is listed for reference only.

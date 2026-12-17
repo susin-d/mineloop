@@ -1,7 +1,6 @@
 <div class="row" id="health">
-          <h2>Component health</h2>
-          <select id="filter" class="push" aria-label="Filter components">
-            <option value="">All components</option>
+          <select id="filter" class="push" aria-label="Filter health checks">
+            <option value="">All statuses</option>
             <option>Fault</option>
             <option>Offline</option>
             <option>Warning</option>
@@ -9,8 +8,4 @@
             <option>Healthy</option>
           </select>
         </div>
-        <p class="muted">
-          Healthy applies to the named check only. Unknown means physical
-          operation has not been verified.
-        </p>
-        <div id="parts" class="grid"></div>
+<div id="parts"></div>
