@@ -29,7 +29,7 @@ function LoginForm() {
     try {
       const { user } = await crmApi.login({ email: email.trim(), password });
       document.cookie = "mineloop_auth_hint=1; Path=/; Max-Age=86400; SameSite=Lax";
-      const home = user.is_super_admin ? "/admin" : "/dashboard";
+      const home = user.is_super_admin ? "/admin" : window.matchMedia("(max-width: 767px)").matches ? "/operator" : "/dashboard";
       router.push(params.has("next") && /^\/[a-z]/i.test(nextPath) ? nextPath : home);
       router.refresh();
     } catch (err) {

@@ -33,6 +33,16 @@
       "properties": {"product": {"type": "string", "maxLength": 80}, "dose": {"type": "string", "maxLength": 80}},
       "crm_effect": "Appended to the batch flocculation log."
     },
+    "bag.status": {
+      "needs_batch": false,
+      "required": ["bag", "weight_kg", "hours_to_ready"],
+      "properties": {
+        "bag": {"type": "integer", "minimum": 1},
+        "weight_kg": {"type": "number", "minimum": 0},
+        "hours_to_ready": {"type": ["number", "null"], "minimum": 0}
+      },
+      "crm_effect": "Read-only operator status, as of event_time."
+    },
     "batch.bag_filled": {
       "needs_batch": true,
       "required": [],

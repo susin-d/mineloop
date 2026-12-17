@@ -35,7 +35,7 @@ MAX_GAPS_REPORTED = 20
 SMS_MAX_ATTEMPTS = 3
 
 # Event types that are only kept in the event store (no CRM record to update).
-STORE_ONLY = {"weight.sample", "pump.changed", "fault.cleared"}
+STORE_ONLY = {"bag.status", "weight.sample", "pump.changed", "fault.cleared"}
 
 _STATUS_RANK = {"Intake": 0, "Dewatering": 1, "CakeReady": 2, "Completed": 3}
 

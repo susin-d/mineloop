@@ -32,6 +32,12 @@ class BatchDosed(_Data):
     dose: str = Field(..., max_length=80)
 
 
+class BagStatus(_Data):
+    bag: int = Field(gt=0)
+    weight_kg: float = Field(ge=0)
+    hours_to_ready: float | None = Field(ge=0)
+
+
 class BatchBagFilled(_Data):
     sludge_mass_g: float | None = None
 
@@ -121,6 +127,7 @@ class HubStatus(_Data):
 EVENT_TYPES: dict[str, tuple[type[_Data], bool]] = {
     "batch.started": (BatchStarted, True),
     "batch.dosed": (BatchDosed, True),
+    "bag.status": (BagStatus, False),
     "batch.bag_filled": (BatchBagFilled, True),
     "water.graded": (WaterGraded, False),
     "water.credited": (WaterCredited, True),

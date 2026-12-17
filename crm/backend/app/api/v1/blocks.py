@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1.operator import router as operator_router
 from app.core.auth import ALL_ROLES, ActorContext, get_current_actor
 from app.core.database import get_db
 from app.models.entities import Block, QualityTest, Site, StageRecord
@@ -26,6 +27,7 @@ from app.services.release_gate import (
 )
 
 router = APIRouter(tags=["blocks"])
+router.include_router(operator_router)
 
 
 @router.get("/sites/{site_id}/blocks", response_model=list[BlockOut])

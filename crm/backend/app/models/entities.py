@@ -431,3 +431,23 @@ class SmsOutbox(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
     )
+
+
+class CubeReading(Base):
+    __tablename__ = "cube_readings"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    block_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("blocks.id"), index=True)
+    actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    cube: Mapped[int]
+    kind: Mapped[str] = mapped_column(Text)
+    value: Mapped[Decimal] = mapped_column(Numeric(10, 3))
+    photo: Mapped[bytes | None]
+    recorded: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DispatchLoad(Base):
+    __tablename__ = "dispatch_loads"
+    block_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("blocks.id"), primary_key=True)
+    buyer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("buyers.id"))
+    actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    due: Mapped[datetime] = mapped_column(DateTime(timezone=True))
