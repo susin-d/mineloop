@@ -4,6 +4,10 @@
 
 ---
 
+## Hub demo/prod mode (2026-12-17)
+
+D-84: `MINELOOP_HUB_MODE=demo|prod` in `code/hub/.env` ([Demo and prod mode](../code/hub/README.md#demo-and-prod-mode)). Laptop set to `prod`. Demo mode not yet opened in a browser.
+
 ## Autostart, NTU edits and Gemini key (2026-12-17)
 
 D-83 adds Edit/Delete for saved Manual NTU samples and a logon task that starts the hub and read-only status sync ([Start at logon](../code/hub/README.md#start-at-logon-windows)). Task registered on the hub laptop; GEMINI_API_KEY set in local gitignored env files only. No tests were run by request. Next: reboot to confirm autostart, try edit/delete on a sample, and add GEMINI_API_KEY to the `mineloop-api` Vercel project (the local Vercel CLI is signed into a different account).

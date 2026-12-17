@@ -104,3 +104,12 @@ Set GEMINI_API_KEY in the laptop process environment and restart the rebuilt hub
 ## Start at logon (Windows)
 
 `powershell -File code\hub\autostart.ps1 -Install` registers the **MineLoop Hub Autostart** task (D-83). At each logon it loads `code\hub\.env` (gitignored, holds `GEMINI_API_KEY`), starts the hub hidden with `--port none` and runs the read-only `crm\iot\status_sync.py` every 30 s. Logs go to `code\hub\data\autostart-*.log`. Remove it with `-Uninstall`.
+
+### Demo and prod mode
+
+Set `MINELOOP_HUB_MODE` in `code\hub\.env` (see [`.env.example`](.env.example)), then restart the hub (D-84):
+
+- `prod` (default): real boards, real data folder.
+- `demo`: simulated boards with synthetic limits and data under `data\practice`. Requires `--port none` (the autostart always passes it). Demo state reports `practice: true`, so the status sync never sends it to the CRM.
+
+The same switch is available as `--mode demo|prod`.

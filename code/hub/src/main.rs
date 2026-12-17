@@ -109,6 +109,9 @@ struct Cli {
     /// Simulated boards for automated tests only (requires --port none)
     #[arg(long, hide = true)]
     test_simulator: bool,
+    /// `demo` runs simulated boards with practice data (needs --port none); `prod` uses real boards
+    #[arg(long, env = "MINELOOP_HUB_MODE", default_value = "prod", value_parser = ["demo", "prod"])]
+    mode: String,
 }
 
 /// The `code/` folder: holds `Cargo.toml`, `hub/`, `uno/`, `mega/` and `pit/`.
@@ -332,10 +335,10 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result<(), String> {
-    let practice = cli.test_simulator;
+    let practice = cli.test_simulator || cli.mode == "demo";
     let monitor_only = cli.port.as_deref() == Some("none");
     if practice && !monitor_only {
-        return Err("Test simulator requires --port none".into());
+        return Err("Demo mode requires --port none".into());
     }
     if cli.pump_max_run == 0 {
         return Err("--pump-max-run must be positive".into());
