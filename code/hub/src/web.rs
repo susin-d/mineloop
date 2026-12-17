@@ -461,6 +461,28 @@ fn ui_file(path: &str) -> Response {
 
 fn save_manual(app: &App, body: &Map<String, Value>) -> Response {
     let error = |code, msg: &str| (code, axum::Json(json!({"msg":msg}))).into_response();
+    // `at` names an existing sample: edit it, or delete it with "delete": true.
+    let at = match body.get("at") {
+        None => None,
+        Some(v) => match v.as_f64().filter(|t| t.is_finite() && *t > 0.0) {
+            Some(t) => Some(t),
+            None => return error(StatusCode::BAD_REQUEST, "Invalid sample time."),
+        },
+    };
+    let delete = body.get("delete").and_then(Value::as_bool) == Some(true);
+    if delete {
+        let Some(at) = at else {
+            return error(StatusCode::BAD_REQUEST, "Choose a sample to delete.");
+        };
+        let Some(mut log) = app.manual.as_ref().and_then(|m| m.lock().ok()) else {
+            return error(StatusCode::SERVICE_UNAVAILABLE, "Manual NTU storage unavailable.");
+        };
+        return match log.rewrite(at, None) {
+            Ok(true) => json_ok(json!({"manualNtu": log.recent})),
+            Ok(false) => error(StatusCode::NOT_FOUND, "Sample not found. Refresh and retry."),
+            Err(_) => error(StatusCode::INTERNAL_SERVER_ERROR, "Could not delete reading. Check local storage."),
+        };
+    }
     let Some(ntu) = body
         .get("ntu")
         .and_then(Value::as_f64)
@@ -490,6 +512,13 @@ fn save_manual(app: &App, body: &Map<String, Value>) -> Response {
             "Manual NTU storage unavailable.",
         );
     };
+    if let Some(at) = at {
+        return match log.rewrite(at, Some((ntu, batch))) {
+            Ok(true) => json_ok(json!({"manualNtu": log.recent})),
+            Ok(false) => error(StatusCode::NOT_FOUND, "Sample not found. Refresh and retry."),
+            Err(_) => error(StatusCode::INTERNAL_SERVER_ERROR, "Could not update reading. Check local storage."),
+        };
+    }
     if log.save(ntu, batch).is_err() {
         return error(
             StatusCode::INTERNAL_SERVER_ERROR,

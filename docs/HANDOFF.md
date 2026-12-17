@@ -4,6 +4,10 @@
 
 ---
 
+## Autostart, NTU edits and Gemini key (2026-12-17)
+
+D-83 adds Edit/Delete for saved Manual NTU samples and a logon task that starts the hub and read-only status sync ([Start at logon](../code/hub/README.md#start-at-logon-windows)). Task registered on the hub laptop; GEMINI_API_KEY set in local gitignored env files only. No tests were run by request. Next: reboot to confirm autostart, try edit/delete on a sample, and add GEMINI_API_KEY to the `mineloop-api` Vercel project (the local Vercel CLI is signed into a different account).
+
 ## Phone operator workflow (2026-12-17)
 
 Implemented [Lab, Yard and Dispatch](../crm/README.md#phone-operator-workflow) locally under D-82. Backend, command tests and production frontend build passed. Chrome checks used simulated speech, camera and CRM responses. Before rollout, verify repository visibility, apply migration `0004_operator` in staging and test real phone permissions, Tamil speech, shutter keys, QR scans and display framing. Confirm a source for bag-specific reports. ESP32 recorded alerts remain a hardware follow-up. No production migration or hardware action was performed here.

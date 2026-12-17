@@ -225,9 +225,19 @@ function render(s) {
   if (el("grades") && s.disconnected) {
     const samples = s.manualNtu ?? [];
     el("grades").replaceChildren(
-      ...samples.slice(-5).reverse().map((r) => make("li",
-        new Date(r.at * 1000).toLocaleString() + " · " + r.ntu + " NTU" +
-        (r.batch ? " · " + r.batch : ""))),
+      ...samples.slice(-5).reverse().map((r) => {
+        const li = make("li",
+          new Date(r.at * 1000).toLocaleString() + " · " + r.ntu + " NTU" +
+          (r.batch ? " · " + r.batch : "") + " ");
+        const edit = make("button", "Edit");
+        edit.type = "button";
+        edit.onclick = () => window.editLab?.(r);
+        const del = make("button", "Delete");
+        del.type = "button";
+        del.onclick = () => window.deleteLab?.(r);
+        li.append(edit, " ", del);
+        return li;
+      }),
     );
     if (!samples.length) put("grades", s.manualNtu ? "No lab readings saved yet." : "Local storage unavailable.");
     el("ntuTrend").replaceChildren(chart("Manual NTU", samples.map((r) => r.ntu)));
@@ -341,18 +351,55 @@ if (el("labEntry")) {
   const form = el("labEntry");
   const save = el("saveLab");
   form.oninput = () => put("labMessage", "");
+  const cancel = el("cancelLab");
+  const endEdit = () => {
+    delete form.dataset.at;
+    save.textContent = "Save reading";
+    cancel.hidden = true;
+    el("labBatch").value = "";
+  };
+  cancel.onclick = () => {
+    endEdit();
+    el("labNtu").value = "";
+    put("labMessage", "Edit cancelled.");
+  };
+  window.editLab = (r) => {
+    form.dataset.at = String(r.at);
+    el("labNtu").value = r.ntu;
+    el("labBatch").value = r.batch ?? "";
+    save.textContent = "Update reading";
+    cancel.hidden = false;
+    put("labMessage", "Editing reading from " + new Date(r.at * 1000).toLocaleString() + ".");
+    el("labNtu").focus();
+  };
+  window.deleteLab = async (r) => {
+    if (!state?.disconnected) return;
+    if (!confirm("Delete the " + r.ntu + " NTU reading from " +
+      new Date(r.at * 1000).toLocaleString() + "? This cannot be undone.")) return;
+    put("labMessage", "Deleting…");
+    try {
+      const result = await api("api/manual-ntu", { at: r.at, delete: true });
+      if (state?.disconnected) render({ ...state, manualNtu: result.manualNtu });
+      if (form.dataset.at === String(r.at)) endEdit();
+      put("labMessage", "Deleted " + r.ntu + " NTU reading.");
+    } catch (e) {
+      put("labMessage", e.message);
+    }
+  };
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (save.disabled || !state?.disconnected || !form.reportValidity()) return;
     const ntu = el("labNtu").valueAsNumber;
     const batch = el("labBatch").value.trim();
+    const at = form.dataset.at ? Number(form.dataset.at) : null;
     save.disabled = true;
-    put("labMessage", "Saving…");
+    put("labMessage", at ? "Updating…" : "Saving…");
     try {
-      const result = await api("api/manual-ntu", { ntu, batch });
+      const result = await api("api/manual-ntu", at ? { at, ntu, batch } : { ntu, batch });
       if (state?.disconnected) render({ ...state, manualNtu: result.manualNtu });
       if (ntu === el("labNtu").valueAsNumber) el("labNtu").value = "";
-      put("labMessage", "Saved " + ntu + " NTU locally.");
+      if (at) endEdit();
+      put("labMessage", (at ? "Updated to " : "Saved ") + ntu + " NTU locally.");
     } catch (e) {
       put("labMessage", e.name === "TimeoutError" ? "Check recent samples before retrying." : e.message);
     } finally {

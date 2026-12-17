@@ -50,7 +50,7 @@ Select **Uno** for the outlet grader or the separate optical test sketches. ADC 
 
 Open Station 2, enter the lab nephelometer reading and optional batch ID, then select **Save reading**. This works without a connected Uno. The laptop timestamps each sample and stores it in `manual_ntu.jsonl` in the hub data folder. The chart shows the latest 60 readings and the list shows the latest five after restart.
 
-Local `POST /api/manual-ntu` accepts a JSON number `ntu` (finite and non-negative) and optional string `batch` (up to 40 characters). The response and local monitor `/state` expose `manualNtu` with the latest samples in time order. These records never request a grade or enter the CRM grading log. Authorized bench grading remains separate.
+Local `POST /api/manual-ntu` accepts a JSON number `ntu` (finite and non-negative) and optional string `batch` (up to 40 characters). The response and local monitor `/state` expose `manualNtu` with the latest samples in time order. Each saved sample has **Edit** and **Delete** buttons (D-83): posting `at` with `ntu`/`batch` replaces that sample, and `at` with `"delete": true` removes it after confirmation. These records never request a grade or enter the CRM grading log. Authorized bench grading remains separate.
 
 ### Supervised firmware upload
 
@@ -100,3 +100,7 @@ The grade limits are bench working values and stay out of the repository ([AGENT
 ## Ask MineLoop
 
 Set GEMINI_API_KEY in the laptop process environment and restart the rebuilt hub. Open the dashboard on localhost. Build from the repository checkout because the binary embeds crm/frontend/src/lib/assistant.js. Gemini 3.1 Flash-Lite needs internet access. Only the page label and recent conversation are sent to Google on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.
+
+## Start at logon (Windows)
+
+`powershell -File code\hub\autostart.ps1 -Install` registers the **MineLoop Hub Autostart** task (D-83). At each logon it loads `code\hub\.env` (gitignored, holds `GEMINI_API_KEY`), starts the hub hidden with `--port none` and runs the read-only `crm\iot\status_sync.py` every 30 s. Logs go to `code\hub\data\autostart-*.log`. Remove it with `-Uninstall`.
