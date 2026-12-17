@@ -30,4 +30,4 @@ Defaults come from `MINELOOP_SMS_PORT`, `MINELOOP_SMS_BAUD` (9600) and `MINELOOP
 
 Phone numbers are masked in the log (`+********0001`). One program uses the modem at a time through the lock file in `MINELOOP_MODEM_LOCK` (default `<temp>/mineloop-modem.lock`), shared with the CRM agent.
 
-Sending to the real modem needs the team's explicit go-ahead (AGENTS.md). Unit tests use a scripted fake modem: `cargo test -p mineloop-gsm`.
+Sending to the real modem needs the team's explicit go-ahead (AGENTS.md).

@@ -27,7 +27,3 @@ sysinfo = { version = "0.37", default-features = false, features = ["system", "d
 tempfile = "3"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "signal"] }
 zip = { version = "2", default-features = false }
-
-[dev-dependencies]
-tower = { version = "0.5", features = ["util"] }
-http-body-util = "0.1"

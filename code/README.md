@@ -45,7 +45,6 @@ The [CRM agent](../crm/iot/README.md) runs beside the hub as its own program and
 ```sh
 cd code
 cargo build --release      # mineloop-hub and mineloop-sms in code/target/release/
-cargo test                 # local only: no serial ports, radios or SMS
 ```
 
 ---

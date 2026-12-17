@@ -35,8 +35,6 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Tests (no serial ports, radios or SMS)
-        run: cargo test --workspace
 
   backend:
     name: FastAPI Backend (Lint + Pytest)

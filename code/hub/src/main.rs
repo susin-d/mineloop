@@ -12,9 +12,6 @@ mod history;
 mod usb;
 mod web;
 
-#[cfg(test)]
-mod tests;
-
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr};

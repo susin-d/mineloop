@@ -748,7 +748,6 @@ dependencies = [
  "getrandom 0.3.4",
  "hex",
  "hmac",
- "http-body-util",
  "minijinja",
  "regex",
  "rustls",
@@ -760,7 +759,6 @@ dependencies = [
  "sysinfo",
  "tempfile",
  "tokio",
- "tower",
  "zip",
 ]
 

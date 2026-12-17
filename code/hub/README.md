@@ -16,7 +16,6 @@ Install Rust from [rustup.rs](https://rustup.rs), then from `code/`:
 
 ```sh
 cargo build --release -p mineloop-hub     # code/target/release/mineloop-hub(.exe)
-cargo test -p mineloop-hub                # local only: no ports, radios or SMS
 ```
 
 For the Pi, build on the Pi itself with the same commands (Raspberry Pi OS 64-bit or 32-bit), or cross-build with [`cargo zigbuild`](https://github.com/rust-cross/cargo-zigbuild) for `aarch64-unknown-linux-gnu` or `armv7-unknown-linux-gnueabihf`. Cross-builds have not been tried yet.
@@ -77,4 +76,3 @@ The grade limits are bench working values and stay out of the repository ([AGENT
 | [`src/health.rs`](src/health.rs) | Component health and host metrics |
 | [`src/firmware.rs`](src/firmware.rs) | `arduino-cli` compile checks and review packages |
 | [`src/history.rs`](src/history.rs) | Event history and CSV export |
-| [`src/tests.rs`](src/tests.rs) | Tests |

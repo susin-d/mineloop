@@ -358,11 +358,6 @@ impl Listener {
         }
     }
 
-    #[cfg(test)]
-    pub fn is_open(&self, port: &str) -> bool {
-        self.opened.contains_key(port)
-    }
-
     pub fn any_open(&self) -> bool {
         !self.opened.is_empty()
     }
