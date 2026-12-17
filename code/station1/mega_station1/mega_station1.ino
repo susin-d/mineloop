@@ -31,6 +31,10 @@ const int BUTTON_PIN = 24;
 // After calibrating once, paste the printed number here and upload again.
 float calibrationFactor = 0;
 
+// Screen orientation: 0/2 = portrait 240 x 320, 1/3 = landscape 320 x 240.
+// 2 = portrait, upside down from 0. The layout adapts to either.
+const uint8_t SCREEN_ROTATION = 2;
+
 // Weight at which the bag counts as full (grams). Adjust for your bag.
 const float BAG_CAPACITY_G = 2000;
 
@@ -46,6 +50,10 @@ const float BAG_CAPACITY_G = 2000;
 
 HX711 scale;
 MCUFRIEND_kbv tft;
+
+int16_t W = 320, H = 240;   // set from the screen after setRotation()
+int16_t barY()    { return H - 82; }   // fill bar frame top
+int16_t statusY() { return H - 35; }   // status strip top
 
 int statusFor(float grams);
 
@@ -83,6 +91,8 @@ void printStatus() {
   Serial.println(F("[dbg] ---- status ----"));
   Serial.print(F("[dbg] uptime_ms   = ")); Serial.println(millis());
   Serial.print(F("[dbg] tft_id      = 0x")); Serial.println(tftId, HEX);
+  Serial.print(F("[dbg] screen      = ")); Serial.print(W); Serial.print('x'); Serial.print(H);
+  Serial.print(F(", rotation ")); Serial.println(SCREEN_ROTATION);
   Serial.print(F("[dbg] hx711_ready = ")); Serial.println(scale.is_ready() ? F("yes") : F("no"));
   Serial.print(F("[dbg] pins        = DT ")); Serial.print(DT_PIN);
   Serial.print(F(", SCK ")); Serial.print(SCK_PIN);
@@ -105,7 +115,7 @@ void printStatus() {
 // ---------- display ----------
 void drawStatic() {
   tft.fillScreen(BLACK);
-  tft.fillRect(0, 0, 320, 34, TEAL);
+  tft.fillRect(0, 0, W, 34, TEAL);
   tft.setTextColor(WHITE);
   tft.setTextSize(2);
   tft.setCursor(10, 9);
@@ -117,25 +127,25 @@ void drawStatic() {
   tft.print("Geotube bag weight");
 
   // Fill bar frame
-  tft.drawRect(18, 158, 284, 28, WHITE);
+  tft.drawRect(18, barY(), W - 36, 28, WHITE);
   tft.setTextSize(1);
   tft.setTextColor(GREY);
-  tft.setCursor(18, 190);
+  tft.setCursor(18, barY() + 32);
   tft.print("0 g");
-  tft.setCursor(255, 190);
+  tft.setCursor(W - 65, barY() + 32);
   tft.print((int)BAG_CAPACITY_G);
   tft.print(" g");
 }
 
 void drawWeight(float grams, bool calibrated) {
-  tft.fillRect(10, 68, 300, 80, BLACK);
+  tft.fillRect(10, 68, W - 20, 80, BLACK);
   tft.setTextColor(WHITE);
   if (!calibrated) {
     tft.setTextSize(2);
     tft.setCursor(14, 80);
     tft.print("Not calibrated yet");
     tft.setCursor(14, 108);
-    tft.print("Serial: t, then c500");
+    tft.print("Serial: t, c500");
     return;
   }
   long g = (long)(grams + (grams >= 0 ? 0.5 : -0.5));
@@ -150,9 +160,10 @@ void drawBar(float grams, uint16_t colour) {
   float frac = grams / BAG_CAPACITY_G;
   if (frac < 0) frac = 0;
   if (frac > 1) frac = 1;
-  int w = (int)(frac * 280);
-  tft.fillRect(20, 160, w, 24, colour);
-  tft.fillRect(20 + w, 160, 280 - w, 24, BLACK);
+  int inner = W - 40;
+  int w = (int)(frac * inner);
+  tft.fillRect(20, barY() + 2, w, 24, colour);
+  tft.fillRect(20 + w, barY() + 2, inner - w, 24, BLACK);
 }
 
 void drawStatus(int status) {
@@ -164,12 +175,18 @@ void drawStatus(int status) {
     case 2:  text = "Nearly full";      bg = AMBER;  break;
     default: text = "BAG FULL!";        bg = RED;    break;
   }
-  tft.fillRect(0, 205, 320, 35, bg);
+  tft.fillRect(0, statusY(), W, 35, bg);
   tft.setTextColor(WHITE);
-  tft.setTextSize(3);
   int16_t x1, y1; uint16_t w, h;
+  uint8_t size = 3;                 // drop to size 2 if it won't fit (portrait)
+  tft.setTextSize(size);
   tft.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
-  tft.setCursor((320 - w) / 2, 211);
+  if (w > W - 8) {
+    size = 2;
+    tft.setTextSize(size);
+    tft.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
+  }
+  tft.setCursor((W - w) / 2, statusY() + (size == 3 ? 6 : 10));
   tft.print(text);
 }
 
@@ -206,7 +223,9 @@ void setup() {
   if (id == 0xD3D3) id = 0x9481;   // write-only shield fallback
   tftId = id;
   tft.begin(id);
-  tft.setRotation(1);              // landscape 320 x 240
+  tft.setRotation(SCREEN_ROTATION);
+  W = tft.width();
+  H = tft.height();
   drawStatic();
   Serial.print(F("TFT ID = 0x"));
   Serial.println(id, HEX);
@@ -216,9 +235,9 @@ void setup() {
   while (!scale.is_ready()) {
     if (millis() - start > 3000) {
       Serial.println(F("HX711 not found: check VCC, GND, DT -> 22, SCK -> 23"));
-      tft.fillRect(0, 205, 320, 35, RED);
+      tft.fillRect(0, statusY(), W, 35, RED);
       tft.setTextColor(WHITE); tft.setTextSize(2);
-      tft.setCursor(10, 214); tft.print("HX711 not found");
+      tft.setCursor(10, statusY() + 9); tft.print("HX711 not found");
       start = millis();
     }
     delay(50);
