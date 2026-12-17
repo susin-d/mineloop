@@ -4,6 +4,10 @@
 
 ---
 
+## Firmware actions (2026-12-17)
+
+Show code and Upload code are available in local USB monitor mode (D-75). Compile checks passed for the local sketches, including the separately edited Mega sketch. Simulated USB and CLI checks passed. No board was flashed. Next, confirm board wiring and compatibility before any authorized [supervised upload](../code/hub/README.md#supervised-firmware-upload).
+
 ## Dashboard readings (2026-12-17)
 
 Verified Overview without Recent readings, live CPU and RAM charts on Health, and empty HX711 and Manual NTU charts on Stations 1 and 2 (D-74). Next, check populated station charts during the authorized bench check.

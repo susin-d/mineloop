@@ -310,6 +310,15 @@ impl Monitor {
             .collect()
     }
 
+    pub fn released(&self, port: &PortInfo) -> bool {
+        self.assignments
+            .get(&port.device)
+            .is_some_and(|s| s == "Ignore")
+            && self.devices.iter().any(|d| {
+                d.port == port.device && d.identity == port.identity() && d.status == "Ignored"
+            })
+    }
+
     fn gsm_target(&self) -> Option<(String, Identity, u64)> {
         self.devices
             .iter()

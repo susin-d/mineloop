@@ -183,6 +183,7 @@ enum Endpoint {
     State,
     Signals,
     Firmware,
+    Sketch,
     Package,
     AssignUsb,
     Command,
@@ -198,6 +199,7 @@ fn route(method: &Method, path: &str) -> Endpoint {
     match path {
         "/state" if get => State,
         "/api/signals" if get => Signals,
+        "/api/source" | "/api/upload" if post => Sketch,
         "/api/builds" if get || post => Firmware,
         "/login" if post => Login,
         "/logout" if post => Logout,
@@ -222,7 +224,7 @@ pub async fn handle(
     with_headers(dispatch(&app, remote.ip(), secure, req).await)
 }
 
-async fn dispatch(app: &App, ip: IpAddr, secure: bool, req: Request) -> Response {
+async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Response {
     let Some(is_local) = local(app, ip) else {
         return status(StatusCode::FORBIDDEN);
     };
@@ -286,7 +288,7 @@ async fn dispatch(app: &App, ip: IpAddr, secure: bool, req: Request) -> Response
             let allowed = is_local
                 && matches!(
                     endpoint,
-                    Endpoint::Firmware | Endpoint::Package | Endpoint::AssignUsb
+                    Endpoint::Sketch | Endpoint::Firmware | Endpoint::Package | Endpoint::AssignUsb
                 );
             if !allowed {
                 return status(StatusCode::FORBIDDEN);
@@ -308,6 +310,8 @@ async fn dispatch(app: &App, ip: IpAddr, secure: bool, req: Request) -> Response
                 .unwrap_or(json!([]));
             json_ok(signals)
         }
+        Endpoint::Sketch if is_local && disconnected && !practice => sketch(app, &path, &payload),
+        Endpoint::Sketch => status(StatusCode::FORBIDDEN),
         Endpoint::Firmware => firmware(app, is_local, disconnected || practice, &method, &payload),
         Endpoint::Package => package(app, is_local, disconnected || practice, &path),
         Endpoint::Login => login(app, ip, &payload),
@@ -318,6 +322,9 @@ async fn dispatch(app: &App, ip: IpAddr, secure: bool, req: Request) -> Response
             };
             if !is_local || !h.center.disconnected {
                 return status(StatusCode::FORBIDDEN);
+            }
+            if app.builds.uploading() {
+                return status(StatusCode::CONFLICT);
             }
             let null = Value::Null;
             if payload.get("station").and_then(Value::as_str) == Some("GSM")
@@ -468,6 +475,76 @@ pub fn state_json(app: &App, is_local: bool, signed: bool) -> Value {
 fn state(app: &App, is_local: bool, headers: &HeaderMap) -> Response {
     let signed = signed_in(app, headers);
     json_ok(state_json(app, is_local, signed))
+}
+
+fn sketch(app: &Arc<App>, path: &str, body: &Map<String, Value>) -> Response {
+    use crate::usb::{identify, list_ports};
+    use sha2::Digest;
+    let field = |name: &str| body.get(name).and_then(Value::as_str).unwrap_or("");
+    let Some(t) = target(field("target")) else {
+        return status(StatusCode::BAD_REQUEST);
+    };
+    let Some(mut preview) = app
+        .builds
+        .code
+        .as_ref()
+        .and_then(|code| crate::firmware::preview(code, t))
+    else {
+        return status(StatusCode::NOT_FOUND);
+    };
+    let ports = list_ports().unwrap_or_default();
+    let Ok(h) = app.hub.lock() else {
+        return status(StatusCode::SERVICE_UNAVAILABLE);
+    };
+    let Some(m) = h.monitor.as_ref() else {
+        return status(StatusCode::FORBIDDEN);
+    };
+    let eligible = ports.into_iter().filter(|p| {
+        m.released(p)
+            && matches!(
+                (t.key, identify(p)),
+                ("mega", "Mega") | ("uno" | "unopit", "Uno") | ("nodemcu", "Pit") | (_, "")
+            )
+    });
+    let token = |p: &crate::usb::PortInfo| {
+        hex::encode(Sha256::digest(format!(
+            "{}:{p:?}:{}",
+            t.key, preview["revision"]
+        )))
+    };
+    if path == "/api/source" {
+        let options: Vec<_> = eligible
+            .map(|p| json!({"name":p.device,"label":p.description,"id":token(&p)}))
+            .collect();
+        preview["ports"] = json!(options);
+        return json_ok(preview);
+    }
+    if body.get("isolated").and_then(Value::as_bool) != Some(true)
+        || field("confirmation") != format!("UPLOAD {} {}", t.key, field("port"))
+    {
+        return status(StatusCode::BAD_REQUEST);
+    }
+    let Some(port) = eligible
+        .into_iter()
+        .find(|p| p.device == field("port") && token(p) == field("id"))
+    else {
+        return (
+            StatusCode::CONFLICT,
+            axum::Json(json!({"msg":"Port or source changed. Reopen Upload code."})),
+        )
+            .into_response();
+    };
+    let shared = app.clone();
+    let expected = port.clone();
+    let recheck = move || {
+        shared.hub.lock().is_ok_and(|h| {
+            h.center.disconnected && h.monitor.as_ref().is_some_and(|m| m.released(&expected))
+        })
+    };
+    match app.builds.start_upload(t, field("revision"), port, recheck) {
+        Ok(()) => (StatusCode::ACCEPTED, axum::Json(json!({"ok":true}))).into_response(),
+        Err(msg) => (StatusCode::CONFLICT, axum::Json(json!({"msg":msg}))).into_response(),
+    }
 }
 
 fn firmware(

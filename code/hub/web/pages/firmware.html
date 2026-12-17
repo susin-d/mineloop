@@ -1,10 +1,31 @@
-<section><h2>Prepare station firmware</h2>
-<p>Compile the current local sketches and download a review package with source, check binary and SHA-256 manifest. Pit checks use the example configuration.</p>
-<small>Check builds only. Configure, rebuild and install separately under supervision. Installed versions are unknown.</small>
-<p id="buildNote"></p></section>
+<section><h2>Station firmware</h2>
+<p>Review local sketches or compile a check package. To upload, isolate equipment power and set the board’s USB port to Ignore on <a href="/">Overview</a>.</p>
+<small>NodeMCU previews and check packages use the example configuration. Uploads use the private local configuration.</small>
+<p id="buildNote" role="status"></p></section>
 <div class="tiles" data-disconnected>{% for key, target in targets|items %}
 <article><h2>{{target[0]}}</h2><small>{{target[2]}}</small>
 <div class="metrics" id="{{key}}Status">Checking…</div>
-<p id="{{key}}Info"></p><button class="go" data-build="{{key}}" disabled>Compile &amp; verify</button>
-<a id="{{key}}Download" hidden href="/api/package/{{key}}">Download ZIP</a></article>
+<p id="{{key}}Info"></p>
+<div class="row">
+<button type="button" data-source="{{key}}">Show code</button>
+<button class="go" data-build="{{key}}" disabled>Compile &amp; verify</button>
+<button type="button" data-upload="{{key}}" disabled>Upload code</button>
+<a id="{{key}}Download" hidden href="/api/package/{{key}}">Download ZIP</a>
+</div></article>
 {% endfor %}</div>
+<dialog id="sketch" aria-labelledby="sketchTitle">
+<div class="row"><h2 id="sketchTitle"></h2><form class="push" method="dialog"><button>Close</button></form></div>
+<p id="sketchNote" role="status"></p>
+<div id="sourceView" hidden>
+<label>Source file <select id="sourceFile"></select></label>
+<pre id="sourceText" tabindex="0"></pre>
+</div>
+<form id="uploadForm" hidden>
+<label>Released USB port <select id="uploadPort" required></select></label>
+<p>Uploading replaces the current firmware and resets the board. A generic USB adapter cannot identify the attached board. Check the physical connection.</p>
+<label><input type="checkbox" id="isolated" required> I verified the board and port, stopped the equipment and physically isolated actuator power.</label>
+<p><label>Type <strong id="uploadPhrase"></strong> to confirm
+<input id="uploadConfirm" required autocomplete="off" spellcheck="false"></label></p>
+<button class="danger" type="submit" id="uploadSubmit" disabled>Upload and verify</button>
+</form>
+</dialog>

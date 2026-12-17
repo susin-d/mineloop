@@ -565,3 +565,27 @@ section .row + form {
     monospace;
   overflow-wrap: anywhere;
 }
+
+#sketch {
+  box-sizing: border-box;
+  width: min(880px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid #dddbe7;
+  border-radius: 18px;
+  padding: 22px;
+  color: inherit;
+}
+#sketch::backdrop { background: rgb(24 22 36 / 45%); }
+#sketch p, #uploadForm { margin: 16px 0; }
+#sourceText {
+  max-height: 58dvh;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 12px;
+  background: #1c2030;
+  color: #f0f2fb;
+  font: 14px/1.55 Consolas, monospace;
+  tab-size: 2;
+}
+#isolated { width: auto; min-height: auto; }
+#uploadConfirm { display: block; margin-top: 8px; }

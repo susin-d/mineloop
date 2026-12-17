@@ -75,6 +75,91 @@ export function tools(el, api, make, clock) {
       el("pause").textContent = paused ? "Resume display" : "Pause display";
     };
   }
+  const dialog = el("sketch");
+  let activeSketch = null;
+  if (dialog) {
+    const form = el("uploadForm");
+    const ports = el("uploadPort");
+    const phrase = el("uploadPhrase");
+    const submit = el("uploadSubmit");
+    const note = el("sketchNote");
+    const file = el("sourceFile");
+    const showFile = () => {
+      el("sourceText").textContent = activeSketch.files[file.value];
+      el("sourceText").scrollTop = 0;
+    };
+    file.onchange = showFile;
+    dialog.onclose = () => {
+      activeSketch = null;
+      el("sourceText").textContent = "";
+      form.reset();
+    };
+    const validate = () => {
+      submit.disabled = !ports.value || !el("isolated").checked ||
+        el("uploadConfirm").value !== phrase.textContent;
+    };
+    ports.onchange = () => {
+      phrase.textContent = ports.value ? "UPLOAD " + activeSketch.key + " " + ports.value : "the phrase shown after selecting a port";
+      el("uploadConfirm").value = "";
+      el("isolated").checked = false;
+      validate();
+    };
+    form.oninput = validate;
+    for (const button of document.querySelectorAll("[data-source], [data-upload]")) {
+      button.onclick = async () => {
+        const key = button.dataset.source || button.dataset.upload;
+        const label = button.closest("article").querySelector("h2").textContent;
+        el("sketchTitle").textContent = button.textContent + " · " + label;
+        form.hidden = el("sourceView").hidden = true;
+        note.textContent = "Reading local sketch…";
+        const selection = { key };
+        activeSketch = selection;
+        dialog.showModal();
+        try {
+          const data = await api("api/source", {target: key});
+          if (activeSketch !== selection) return;
+          Object.assign(selection, data);
+          if (button.dataset.source) {
+            note.textContent = key === "nodemcu" ? "Example configuration only. Private settings are hidden." : "";
+            const names = Object.keys(data.files);
+            file.replaceChildren(...names.map(name => new Option(name, name)));
+            file.value = names.find(name => name.endsWith(".ino"));
+            showFile();
+            el("sourceView").hidden = false;
+          } else if (!data.configured) {
+            note.textContent = "Configure station3/pit_node/pit_config.h locally before uploading.";
+          } else if (!data.ports.length) {
+            note.textContent = "No compatible released port. Set the board to Ignore on Overview, then reopen Upload code.";
+          } else {
+            note.textContent = "Build and upload the local " + label + " sketch · " + data.revision.slice(0,12);
+            ports.replaceChildren(new Option("Choose a port", ""),
+              ...data.ports.map(p => new Option(p.name + " · " + p.label, p.name)));
+            ports.onchange();
+            form.hidden = false;
+          }
+        } catch (e) {
+          if (activeSketch === selection) note.textContent = e.message;
+        }
+      };
+    }
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (submit.disabled || !activeSketch) return;
+      const selection = activeSketch;
+      const port = selection.ports.find(p => p.name === ports.value);
+      submit.disabled = true;
+      form.hidden = true;
+      note.textContent = "Requesting upload…";
+      try {
+        await api("api/upload", {target: selection.key, revision: selection.revision,
+          port: port.name, id: port.id, isolated: el("isolated").checked,
+          confirmation: el("uploadConfirm").value});
+        if (activeSketch === selection) dialog.close();
+      } catch (e) {
+        if (activeSketch === selection) note.textContent = e.message + " Check the board card before retrying.";
+      }
+    };
+  }
   const buttons = [...document.querySelectorAll("[data-build]")];
   for (const b of buttons)
     b.onclick = async () => {
@@ -119,15 +204,16 @@ export function tools(el, api, make, clock) {
     }
     const jobs = await api("api/builds");
     const running = Object.values(jobs).some(
-      (job) => job.status === "Compiling",
+      (job) => ["Compiling", "Uploading"].includes(job.status),
     );
     el("buildNote").textContent = running
-      ? "Compiler running. You can leave this page."
+      ? "Firmware job running. Keep the board connected and equipment isolated."
       : "";
     for (const b of buttons) {
       const key = b.dataset.build,
         job = jobs[key];
       b.disabled = running;
+      el(key + "Status").closest("article").querySelector("[data-upload]").disabled = running;
       el(key + "Status").textContent = job.status;
       el(key + "Info").textContent = job.binary
         ? new Date(job.at * 1000).toLocaleString() +
@@ -135,7 +221,7 @@ export function tools(el, api, make, clock) {
           job.binary.slice(0, 16) +
           "…"
         : job.reason
-          ? job.reason + " · Check the hub terminal."
+          ? job.reason
           : "";
       el(key + "Download").hidden = job.status !== "Passed";
     }

@@ -1,5 +1,5 @@
 //! Offline compile checks with Arduino CLI. Only known source files enter the
-//! temporary workspace; nothing is uploaded to a board.
+//! temporary workspace. Supervised uploads rebuild separately from review ZIPs.
 //! Port of the former `code/bench/hub/firmware.py`.
 
 use std::collections::BTreeMap;
@@ -118,17 +118,18 @@ fn file_name_in_zip(name: &str, sketch: &str) -> String {
     }
 }
 
-pub fn compile_target(
-    code: &Path,
+type Files = BTreeMap<String, Vec<u8>>;
+
+fn compile_files(
     t: &Target,
-    output: &Path,
+    files: &Files,
     compiler: &Compiler,
-) -> Result<Value, String> {
+) -> Result<(tempfile::TempDir, PathBuf), String> {
     let tmp = tempfile::tempdir().map_err(|e| e.to_string())?;
     let root = tmp.path();
     let sketch = sketch_name(t);
-    let files = sources(code, t).map_err(|e| e.to_string())?;
-    for (name, data) in &files {
+
+    for (name, data) in files {
         let path = if name.contains('/') {
             root.join(name)
         } else {
@@ -162,10 +163,64 @@ pub fn compile_target(
         return Err(format!("CompileError: {tail}"));
     }
     let binary_name = format!("{sketch}.ino.{}", ext(t));
-    let binary = std::fs::read(out.join(&binary_name)).map_err(|e| e.to_string())?;
-    if binary.is_empty() {
+    let path = out.join(binary_name);
+    if std::fs::metadata(&path).map_err(|e| e.to_string())?.len() == 0 {
         return Err("Empty build".into());
     }
+    Ok((tmp, path))
+}
+
+/// The private pit header never enters a preview, package or HTTP response.
+pub fn preview(code: &Path, t: &Target) -> Option<Value> {
+    let files = sources(code, t).ok()?;
+    let mut shown = BTreeMap::new();
+    for (name, data) in &files {
+        let label = if name == "pit_config.h" {
+            "pit_config.example.h"
+        } else {
+            name
+        };
+        shown.insert(label, std::str::from_utf8(data).ok()?);
+    }
+    let configured = t.key != "nodemcu" || code.join(t.folder).join("pit_config.h").is_file();
+    Some(json!({"files": shown, "configured": configured, "revision": revision(&files)}))
+}
+
+fn revision(files: &Files) -> String {
+    let mut hash = Sha256::new();
+    for (name, data) in files {
+        hash.update(name.as_bytes());
+        hash.update(Sha256::digest(data));
+    }
+    hex::encode(hash.finalize())
+}
+
+fn upload_files(code: &Path, t: &Target, reviewed: &str) -> Option<Files> {
+    let mut files = sources(code, t).ok()?;
+    if revision(&files) != reviewed {
+        return None;
+    }
+    if t.key == "nodemcu" {
+        let config = std::fs::read(code.join(t.folder).join("pit_config.h")).ok()?;
+        if config.is_empty() || files.get("pit_config.h") == Some(&config) {
+            return None;
+        }
+        files.insert("pit_config.h".into(), config);
+    }
+    Some(files)
+}
+
+pub fn compile_target(
+    code: &Path,
+    t: &Target,
+    output: &Path,
+    compiler: &Compiler,
+) -> Result<Value, String> {
+    let sketch = sketch_name(t);
+    let files = sources(code, t).map_err(|e| e.to_string())?;
+    let (_tmp, path) = compile_files(t, &files, compiler)?;
+    let binary_name = format!("{sketch}.ino.{}", ext(t));
+    let binary = std::fs::read(path).map_err(|e| e.to_string())?;
     let manifest = json!({
         "board": t.label,
         "fqbn": t.fqbn,
@@ -262,6 +317,84 @@ impl Builds {
             }
         });
         true
+    }
+
+    pub fn uploading(&self) -> bool {
+        self.jobs
+            .lock()
+            .map(|jobs| jobs.values().any(|j| j["status"] == "Uploading"))
+            .unwrap_or(true)
+    }
+
+    pub fn start_upload(
+        &self,
+        t: &'static Target,
+        reviewed: &str,
+        port: crate::usb::PortInfo,
+        still_released: impl Fn() -> bool + Send + 'static,
+    ) -> Result<(), &'static str> {
+        let code = self.code.clone().ok_or("Sketch folder unavailable")?;
+        let files = upload_files(&code, t, reviewed)
+            .ok_or("Review the current source and check the local pit configuration.")?;
+        let mut busy = self.busy.lock().map_err(|_| "Build service unavailable")?;
+        if *busy {
+            return Err("Another firmware job is running");
+        }
+        self.jobs
+            .lock()
+            .map_err(|_| "Build service unavailable")?
+            .insert(
+                t.key.into(),
+                json!({"status":"Uploading","reason":"Building for upload"}),
+            );
+        *busy = true;
+        let (flag, jobs, run) = (self.busy.clone(), self.jobs.clone(), self.compiler.clone());
+        let reviewed = reviewed.to_owned();
+        std::thread::spawn(move || {
+            let result = (|| -> Result<(), &'static str> {
+                let (_tmp, path) = compile_files(t, &files, run.as_ref()).map_err(
+                    |_| "Compile failed. Check board cores, libraries and configuration.",
+                )?;
+                if upload_files(&code, t, &reviewed).as_ref() != Some(&files) {
+                    return Err("Source changed. Review again.");
+                }
+                if !crate::usb::list_ports().is_ok_and(|ports| ports.contains(&port))
+                    || !still_released()
+                {
+                    return Err("USB device changed or port no longer released.");
+                }
+                let mut cmd = Command::new(arduino_cli());
+                cmd.args([
+                    "upload",
+                    "--verify",
+                    "--fqbn",
+                    t.fqbn,
+                    "--port",
+                    &port.device,
+                    "--input-file",
+                ])
+                .arg(path);
+                if !run(&mut cmd).is_ok_and(|o| o.status.success()) {
+                    return Err(
+                        "Upload or verification failed. Keep equipment isolated and inspect the board.",
+                    );
+                }
+                Ok(())
+            })();
+            let job = match result {
+                Ok(()) => {
+                    json!({"status":"Uploaded","reason":format!("{} - CLI verification passed. Check board operation before reconnecting equipment.",port.device)})
+                }
+                Err(msg) => json!({"status":"Failed","reason":msg}),
+            };
+            if let Ok(mut jobs) = jobs.lock() {
+                jobs.insert(t.key.into(), job);
+            }
+            if let Ok(mut busy) = flag.lock() {
+                *busy = false;
+            }
+        });
+        Ok(())
     }
 
     /// Run one compile now (command line use).

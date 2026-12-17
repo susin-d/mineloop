@@ -40,6 +40,12 @@ Recognised Uno and Mega USB IDs and boards named NodeMCU are assigned automatica
 
 **GSM status** — Confirm which generic adapter connects to the modem. CH340 identifies the adapter only. Select GSM for that port and confirm to start AT status checks every 15 seconds. Health shows modem response, SIM readiness, network registration and signal strength (CSQ). The hub uses the shared modem lock and the process environment variable `MINELOOP_SMS_BAUD` (default 9600). Only one modem can be selected. Ignore stops future checks. A check already underway may finish. While assigned, this report replaces the external modem.json view. This does not send SMS or configure CRM delivery.
 
+### Supervised firmware upload
+
+In local USB monitor mode, open Firmware and use **Show code** to review a local sketch. Check packages use example settings. For NodeMCU, configure the private station3/pit_node/pit_config.h separately. The viewer never shows that local header.
+
+Stop equipment and physically isolate actuator power. Verify the board and USB cable, especially for generic adapters and the two Uno roles. On Overview choose **Ignore** to release that port. In Firmware select **Upload code**, select the released port, confirm isolation and type the displayed phrase. Arduino CLI builds fresh from local sources and attempts upload with verification. Keep power isolated if the job fails. Inspect board operation before returning to service. Reassign the port on Overview when ready.
+
 ## Data folder
 
 Default `code/hub/data/` (gitignored). It holds:
