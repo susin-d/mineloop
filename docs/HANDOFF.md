@@ -4,6 +4,10 @@
 
 ---
 
+## Station 2 lab readings (2026-12-17)
+
+[Manual NTU logging](../code/hub/README.md#manual-ntu-in-usb-monitor-mode) is available in local USB monitor mode (D-81). Verified validation, chart updates, restart recovery and responsive layouts using isolated data. The live log remains empty. Next, compare a saved sample with the lab record when a real reading is available.
+
 ## CRM Site hubs (2026-12-17)
 
 D-80 adds eight monitoring views. TypeScript, ESLint and mocked navigation passed. Next, verify signed-in site data and laptop links on the hub machine. Station charts use site events across devices. Local-only readings require the laptop dashboard.

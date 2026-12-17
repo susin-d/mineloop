@@ -21,8 +21,10 @@ function stationParts(s, el, clock) {
     }
     const [name, badge] = row.children;
     name.textContent = part.name;
-    badge.textContent = part.status;
-    badge.className = "tag " + part.status;
+    const status = part.name === "Manual reading" && s.disconnected && s.manualNtu?.length
+      ? "Recorded" : part.status;
+    badge.textContent = status;
+    badge.className = "tag " + status;
   }
   while (list.children.length > parts.length) list.lastChild.remove();
   el("componentTime").textContent = (s.practice ? "Simulation · " : "Hub update · ") + clock(s.at);
@@ -30,7 +32,8 @@ function stationParts(s, el, clock) {
 
 function readings(s, el) {
   const page = document.body.dataset.page;
-  const sample = s.rows.at(-1);
+  const sample = s.disconnected ? s.manualNtu?.at(-1) : s.rows.at(-1);
+  const manual = sample?.ntu ?? sample?.entered;
   const scale = s.mega.scale;
   const optics = s.optical;
   const flag = (v, on, off) => v == null ? null : v ? on : off;
@@ -44,7 +47,7 @@ function readings(s, el) {
       ["Reset edge", flag(s.mega.resetEdge, "Detected", "None")],
     ],
     uno: [
-      ["Last manual sample", sample ? (Number.isFinite(Number(sample.entered)) ? unit(sample.entered, "NTU") : "Unreadable") : null],
+      ["Last manual sample", sample ? (Number.isFinite(Number(manual)) ? unit(manual, "NTU") : "Unreadable") : null],
       ["Turbidity ADC", unit(optics?.adc, "counts")],
       ["Sensor voltage", unit(optics?.volts?.toFixed(2), "V")],
       ["IR sensor 1", optics?.s1],

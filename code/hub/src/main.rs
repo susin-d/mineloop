@@ -9,6 +9,7 @@ mod center;
 mod firmware;
 mod health;
 mod history;
+mod manual;
 mod usb;
 mod web;
 
@@ -427,7 +428,18 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
             .map_err(|e| format!("Cannot create {}: {e}", data.display()))?;
     }
 
+    let manual = if monitor_only && !practice {
+        manual::ManualLog::load(&data)
+            .map(Mutex::new)
+            .map_err(|e| {
+                eprintln!("Manual NTU storage unavailable: {e}");
+            })
+            .ok()
+    } else {
+        None
+    };
     let app = Arc::new(App {
+        manual,
         hub: Mutex::new(Hub {
             center,
             monitor: (!practice).then(|| {

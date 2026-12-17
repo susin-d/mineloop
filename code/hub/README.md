@@ -46,6 +46,12 @@ On Overview select **Mega** for normal station frames or **Mega TFT** for a disp
 
 Select **Uno** for the outlet grader or the separate optical test sketches. ADC counts, voltage and IR test grades are diagnostic only and never supply a manual NTU measurement. **Pit** shows the reported probe and relay state. The stop input requires explicit feedback. Missing or stale samples show a dash. Relay status cannot establish pump flow.
 
+### Manual NTU in USB monitor mode
+
+Open Station 2, enter the lab nephelometer reading and optional batch ID, then select **Save reading**. This works without a connected Uno. The laptop timestamps each sample and stores it in `manual_ntu.jsonl` in the hub data folder. The chart shows the latest 60 readings and the list shows the latest five after restart.
+
+Local `POST /api/manual-ntu` accepts a JSON number `ntu` (finite and non-negative) and optional string `batch` (up to 40 characters). The response and local monitor `/state` expose `manualNtu` with the latest samples in time order. These records never request a grade or enter the CRM grading log. Authorized bench grading remains separate.
+
 ### Supervised firmware upload
 
 In local USB monitor mode, open Firmware and use **Show code** to review a local sketch. Check packages use example settings. For NodeMCU, configure the private station3/pit_node/pit_config.h separately. The viewer never shows that local header.

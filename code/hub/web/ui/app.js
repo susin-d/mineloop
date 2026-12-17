@@ -222,7 +222,16 @@ function render(s) {
         metric === "raw" ? sample.raw : sample.scale?.[metric])),
     );
   }
-  if (el("grades")) {
+  if (el("grades") && s.disconnected) {
+    const samples = s.manualNtu ?? [];
+    el("grades").replaceChildren(
+      ...samples.slice(-5).reverse().map((r) => make("li",
+        new Date(r.at * 1000).toLocaleString() + " · " + r.ntu + " NTU" +
+        (r.batch ? " · " + r.batch : ""))),
+    );
+    if (!samples.length) put("grades", s.manualNtu ? "No lab readings saved yet." : "Local storage unavailable.");
+    el("ntuTrend").replaceChildren(chart("Manual NTU", samples.map((r) => r.ntu)));
+  } else if (el("grades")) {
     el("grades").replaceChildren(
       ...s.rows.slice(-5).reverse().map((r) =>
         make("li", r.time + " · " + r.entered + " NTU → " + r.jar +
@@ -231,7 +240,7 @@ function render(s) {
     );
     if (!s.rows.length) put("grades", "No samples graded this session.");
   }
-  if (el("ntuTrend"))
+  if (el("ntuTrend") && !s.disconnected)
     el("ntuTrend").replaceChildren(
       chart("Manual NTU", s.rows.slice(-60).map((r) =>
         r.entered == null || String(r.entered).trim() === "" ? null : Number(r.entered),
@@ -328,6 +337,29 @@ el("login").onsubmit = (e) => {
 el("logout").onclick = () => act("logout");
 const refresh = tools(el, api, make, clock);
 bindInputs(el, act);
+if (el("labEntry")) {
+  const form = el("labEntry");
+  const save = el("saveLab");
+  form.oninput = () => put("labMessage", "");
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (save.disabled || !state?.disconnected || !form.reportValidity()) return;
+    const ntu = el("labNtu").valueAsNumber;
+    const batch = el("labBatch").value.trim();
+    save.disabled = true;
+    put("labMessage", "Saving…");
+    try {
+      const result = await api("api/manual-ntu", { ntu, batch });
+      if (state?.disconnected) render({ ...state, manualNtu: result.manualNtu });
+      if (ntu === el("labNtu").valueAsNumber) el("labNtu").value = "";
+      put("labMessage", "Saved " + ntu + " NTU locally.");
+    } catch (e) {
+      put("labMessage", e.name === "TimeoutError" ? "Check recent samples before retrying." : e.message);
+    } finally {
+      save.disabled = false;
+    }
+  };
+}
 document
   .querySelectorAll("[data-act]")
   .forEach(

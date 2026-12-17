@@ -43,6 +43,7 @@ const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsa
 pub struct Secure(pub bool);
 
 pub struct App {
+    pub manual: Option<Mutex<crate::manual::ManualLog>>,
     pub hub: Mutex<Hub>,
     pub builds: Builds,
     pub password: Vec<u8>,
@@ -188,6 +189,7 @@ enum Endpoint {
     Firmware,
     Sketch,
     Package,
+    ManualNtu,
     AssignUsb,
     Command,
     Grades,
@@ -206,6 +208,7 @@ fn route(method: &Method, path: &str) -> Endpoint {
         "/api/builds" if get || post => Firmware,
         "/login" if post => Login,
         "/logout" if post => Logout,
+        "/api/manual-ntu" if post => ManualNtu,
         "/api/usb" if post => AssignUsb,
         "/log.csv" if get => Grades,
         "/history.csv" if get => Export,
@@ -304,7 +307,11 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
             let allowed = is_local
                 && matches!(
                     endpoint,
-                    Endpoint::Sketch | Endpoint::Firmware | Endpoint::Package | Endpoint::AssignUsb
+                    Endpoint::Sketch
+                        | Endpoint::Firmware
+                        | Endpoint::Package
+                        | Endpoint::AssignUsb
+                        | Endpoint::ManualNtu
                 );
             if !allowed {
                 return status(StatusCode::FORBIDDEN);
@@ -332,6 +339,8 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
         Endpoint::Package => package(app, is_local, disconnected || practice, &path),
         Endpoint::Login => login(app, ip, &payload),
         Endpoint::Logout => logout(app, &headers),
+        Endpoint::ManualNtu if is_local && disconnected && !practice => save_manual(app, &payload),
+        Endpoint::ManualNtu => status(StatusCode::FORBIDDEN),
         Endpoint::AssignUsb => {
             let Ok(mut h) = app.hub.lock() else {
                 return status(StatusCode::SERVICE_UNAVAILABLE);
@@ -450,7 +459,55 @@ fn ui_file(path: &str) -> Response {
     r
 }
 
+fn save_manual(app: &App, body: &Map<String, Value>) -> Response {
+    let error = |code, msg: &str| (code, axum::Json(json!({"msg":msg}))).into_response();
+    let Some(ntu) = body
+        .get("ntu")
+        .and_then(Value::as_f64)
+        .filter(|v| v.is_finite() && *v >= 0.0)
+    else {
+        return error(StatusCode::BAD_REQUEST, "Enter a non-negative NTU reading.");
+    };
+    let batch = match body.get("batch") {
+        None => "",
+        Some(Value::String(s))
+            if s.chars().count() <= 40
+                && !s.chars().any(char::is_control)
+                && !s.trim().starts_with(['=', '+', '-', '@']) =>
+        {
+            s.trim()
+        }
+        _ => {
+            return error(
+                StatusCode::BAD_REQUEST,
+                "Invalid batch ID. Use up to 40 characters.",
+            );
+        }
+    };
+    let Some(mut log) = app.manual.as_ref().and_then(|m| m.lock().ok()) else {
+        return error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Manual NTU storage unavailable.",
+        );
+    };
+    if log.save(ntu, batch).is_err() {
+        return error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Could not save reading. Check local storage.",
+        );
+    }
+    json_ok(json!({"manualNtu": log.recent}))
+}
+
 pub fn state_json(app: &App, is_local: bool, signed: bool) -> Value {
+    let manual = if is_local {
+        app.manual
+            .as_ref()
+            .and_then(|m| m.lock().ok())
+            .map(|log| json!(log.recent))
+    } else {
+        None
+    };
     let Ok(mut h) = app.hub.lock() else {
         return json!({});
     };
@@ -481,6 +538,7 @@ pub fn state_json(app: &App, is_local: bool, signed: bool) -> Value {
         "link": uno,
         "msg": c.fault,
         "rows": c.rows,
+        "manualNtu": manual,
         "limit_a": c.limits.0,
         "limit_b": c.limits.1,
         "samples": c.samples,

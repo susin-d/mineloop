@@ -609,3 +609,19 @@ section .row + form {
 }
 #isolated { width: auto; min-height: auto; }
 #uploadConfirm { display: block; margin-top: 8px; }
+
+#labEntry {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+}
+#labEntry label { min-width: 0; font-weight: 600; }
+#labEntry input { display: block; width: 100%; margin-top: 6px; }
+#labEntry small, #labMessage { grid-column: 1 / -1; }
+#labMessage { font-weight: 600; }
+#labMessage:empty { display: none; }
+@media (max-width: 700px) {
+  #labEntry { grid-template-columns: 1fr; }
+}

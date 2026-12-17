@@ -1,5 +1,12 @@
 {% extends "station.html" %}
 {% block readings %}<p>MANUAL GRADING – operator reads the lab nephelometer</p>
+<form id="labEntry" hidden data-disconnected>
+  <label>Manual NTU<input id="labNtu" type="number" min="0" step="any" inputmode="decimal" required></label>
+  <label>Batch ID (optional)<input id="labBatch" maxlength="40"></label>
+  <button class="go" type="submit" id="saveLab">Save reading</button>
+  <small>Saved on this laptop. No grade or outlet command is issued.</small>
+  <div id="labMessage" role="status"></div>
+</form>
 <div id="ntuTrend" class="grid"></div>
 <h3>Recent lab samples</h3><ul id="grades"></ul>{% endblock %}
 {% block controls %}<p>Enter the lab reading to request a grade. The board report does not verify physical valve position.</p>
