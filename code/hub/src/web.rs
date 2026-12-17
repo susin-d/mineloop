@@ -70,6 +70,9 @@ static PAGE_FILES: [(&str, &str); 11] = embed!(
     "pages/health.html",
     "pages/activity.html"
 );
+#[path = "assistant.rs"]
+mod assistant;
+
 static UI_FILES: [(&str, &str); 4] =
     embed!("ui/app.js", "ui/stations.js", "ui/tools.js", "ui/style.css");
 
@@ -264,7 +267,8 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
         {
             return status(StatusCode::FORBIDDEN);
         }
-        let Ok(bytes) = to_bytes(body, 4096).await else {
+        let limit = if path == "/assistant" { 16384 } else { 4096 };
+        let Ok(bytes) = to_bytes(body, limit).await else {
             return status(StatusCode::PAYLOAD_TOO_LARGE);
         };
         match serde_json::from_slice::<Value>(&bytes) {
@@ -273,6 +277,18 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
         }
     }
 
+    if path == "/assistant" && method == Method::POST {
+        if !is_local {
+            return status(StatusCode::FORBIDDEN);
+        }
+        let open_help = app.hub.lock()
+            .map(|h| h.center.disconnected || h.center.practice)
+            .unwrap_or(false);
+        if !open_help && !signed_in(app, &headers) {
+            return status(StatusCode::UNAUTHORIZED);
+        }
+        return assistant::ask(&payload).await;
+    }
     let endpoint = route(&method, &path);
     let (disconnected, practice) = app
         .hub
@@ -412,6 +428,10 @@ fn page(app: &App, practice: bool, path: &str) -> Response {
 }
 
 fn ui_file(path: &str) -> Response {
+    if path == "/ui/assistant.js" {
+        return ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+            include_str!("../../../crm/frontend/src/lib/assistant.js")).into_response();
+    }
     let name = path.trim_start_matches("/ui/");
     let Some((file, body)) = UI_FILES
         .iter()

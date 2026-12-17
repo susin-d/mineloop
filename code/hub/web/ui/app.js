@@ -1,3 +1,19 @@
+import { mountAssistant } from "./assistant.js";
+
+if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+  mountAssistant(async (message) => {
+    const response = await fetch("/assistant", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-Control": "local"},
+      body: JSON.stringify({ message }),
+    });
+    if (response.status === 401) throw new Error("Sign in to use the assistant.");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.msg);
+    return data;
+  }, "Hub " + document.title);
+}
+
 import { stations, bindInputs } from "./stations.js";
 import { tools } from "./tools.js";
 

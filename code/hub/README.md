@@ -84,3 +84,7 @@ The grade limits are bench working values and stay out of the repository ([AGENT
 | [`src/health.rs`](src/health.rs) | Component health and host metrics |
 | [`src/firmware.rs`](src/firmware.rs) | `arduino-cli` compile checks and review packages |
 | [`src/history.rs`](src/history.rs) | Event history and CSV export |
+
+## Ask MineLoop
+
+Set GEMINI_API_KEY in the laptop process environment and restart the rebuilt hub. Open the dashboard on localhost. Build from the repository checkout because the binary embeds crm/frontend/src/lib/assistant.js. Gemini 3.1 Flash-Lite needs internet access. Only the page label and recent conversation are sent to Google on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.

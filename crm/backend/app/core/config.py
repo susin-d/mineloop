@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     app_name: str = "MineLoop CRM API"
     environment: Literal["development", "staging", "production", "test"] = "development"
+    gemini_api_key: str = Field(default="", repr=False)
     log_level: str = "INFO"
 
     # Neon PostgreSQL (DB only — pooled URL for runtime, direct URL for Alembic migrations)

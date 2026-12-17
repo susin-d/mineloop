@@ -13,6 +13,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { mountAssistant } from "@/lib/assistant";
 import { crmApi } from "@/lib/api";
 
 const NAV_ITEMS = [
@@ -107,11 +108,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.refresh();
   };
 
+  useEffect(() => {
+    if (userName) return mountAssistant(crmApi.ask, "CRM " + (NAV_ITEMS.find(
+      item => pathname === item.href || pathname.startsWith(item.href + "/")
+    )?.label ?? "workspace"));
+  }, [userName, pathname]);
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <div className="min-h-screen pb-24 md:pb-6 md:pt-5">
-      <div className="ml-wrap">
+      <div className="px-3 md:px-0">
         <div className="md:ml-frame md:flex md:gap-5 md:pr-5 print:block">
           <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:top-5 md:mx-0 md:h-[calc(100dvh-2.5rem)] md:min-h-[400px] md:w-20 md:shrink-0 md:flex-col md:justify-start md:border-r md:border-[#ebe8f0] md:bg-transparent md:py-5 md:backdrop-blur-none lg:w-48 lg:px-4">
             <Link href="/dashboard" aria-label="MineLoop" className="flex min-h-[44px] shrink-0 items-center gap-2.5">

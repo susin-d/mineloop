@@ -63,6 +63,9 @@ export interface AuthUser {
 export type ManagedUser = Omit<AuthUser, "is_org_admin"> & { active: boolean };
 
 export const crmApi = {
+  ask: (message: string) => apiFetch<{ answer: string }>("/api/v1/assistant", {
+    method: "POST", body: JSON.stringify({ message }),
+  }),
   users: () => apiFetch<ManagedUser[]>("/api/v1/admin/users"),
   changeAccess: (id: string, change: { active: boolean } | { role: string | null }, site?: string) =>
     apiFetch<void>(`/api/v1/admin/users/${id}${site ? "?site_id=" + site : ""}`, {

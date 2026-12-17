@@ -112,3 +112,7 @@ Deferred until enough paired production and test data exist ([D-19](../docs/DECI
 | `backend/` | **Active** | Production FastAPI (Python) API, Alembic migrations, RBAC, hash-chain verification, notifications, and `pytest` suite. |
 | `frontend/` | **Active** | Production Next.js (App Router, TypeScript) CRM UI and public SSR QR Block Passport viewer. |
 | `integrations/hub_sync/` | **Active** | Hub offline SQLite telemetry uploader and GSM SMS Outbox poller (`mineloop-sms` bridge). |
+
+## Ask MineLoop
+
+Set GEMINI_API_KEY in the backend environment or untracked backend .env and restart the API. Sign in with site access or super-admin access. Never expose the key through NEXT_PUBLIC variables. Gemini 3.1 Flash-Lite needs internet access. Only the page label and recent conversation are sent to Google on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.
