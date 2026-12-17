@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     app_name: str = "MineLoop CRM API"
     environment: Literal["development", "staging", "production", "test"] = "development"
     gemini_api_key: str = Field(default="", repr=False)
+    deepgram_api_key: str = Field(default="", repr=False)
+    deepgram_stt_model: str = Field(default="nova-3")
+    deepgram_tts_model: str = Field(default="aura-2-thalia-en")
     log_level: str = "INFO"
 
     # Neon PostgreSQL (DB only — pooled URL for runtime, direct URL for Alembic migrations)

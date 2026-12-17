@@ -125,4 +125,4 @@ Deferred until enough paired production and test data exist ([D-19](../docs/DECI
 
 ## Ask MineLoop
 
-Set GEMINI_API_KEY in the backend environment or untracked backend .env and restart the API. Sign in with site access or super-admin access. Never expose the key through NEXT_PUBLIC variables. Gemini 3.1 Flash-Lite needs internet access. Only the page label and recent conversation are sent to Google on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.
+Set `GEMINI_API_KEY` (and `DEEPGRAM_API_KEY` for voice STT/TTS; optional `DEEPGRAM_STT_MODEL`, default `nova-3`, and `DEEPGRAM_TTS_MODEL`, default `aura-2-thalia-en`) in the backend environment or untracked backend `.env` and restart the API. Sign in with site access or super-admin access. Never expose keys through `NEXT_PUBLIC` variables. Gemini 3.1 Flash-Lite and Deepgram require internet access. Only the page label, voice audio, and recent conversation are sent on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.

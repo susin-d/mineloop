@@ -99,7 +99,7 @@ The grade limits are bench working values and stay out of the repository ([AGENT
 
 ## Ask MineLoop
 
-Set GEMINI_API_KEY in the laptop process environment and restart the rebuilt hub. Open the dashboard on localhost. Build from the repository checkout because the binary embeds crm/frontend/src/lib/assistant.js. Gemini 3.1 Flash-Lite needs internet access. Only the page label and recent conversation are sent to Google on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.
+Set `GEMINI_API_KEY` (and `DEEPGRAM_API_KEY` for voice STT/TTS; optional `DEEPGRAM_STT_MODEL`, default `nova-3`, and `DEEPGRAM_TTS_MODEL`, default `aura-2-thalia-en`) in the laptop process environment or gitignored `code\hub\.env`, then restart the rebuilt hub. Open the dashboard on localhost. Build from the repository checkout because the binary embeds `crm/frontend/src/lib/assistant.js`. Gemini 3.1 Flash-Lite and Deepgram require internet access. Only the page label, voice audio, and recent conversation are sent on submission. Keep sensitive information out of chat. Clear chat removes local history. The assistant cannot act on equipment or records.
 
 ## Start at logon (Windows)
 

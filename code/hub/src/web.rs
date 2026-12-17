@@ -254,19 +254,7 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
     }
     let mut payload = Map::new();
     if method == Method::POST {
-        let json_type = headers
-            .get(header::CONTENT_TYPE)
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.split(';').next())
-            .map(|v| {
-                let v = v.trim().to_ascii_lowercase();
-                v == "application/json" || (v.starts_with("application/") && v.ends_with("+json"))
-            })
-            .unwrap_or(false);
         let control = headers.get("X-Control").and_then(|v| v.to_str().ok()) == Some("local");
-        if !json_type || !control {
-            return status(StatusCode::FORBIDDEN);
-        }
         let raw_host = headers
             .get(header::HOST)
             .and_then(|h| h.to_str().ok())
@@ -277,7 +265,47 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
         {
             return status(StatusCode::FORBIDDEN);
         }
-        let limit = if path == "/assistant" { 16384 } else { 4096 };
+        if path == "/assistant/stt" {
+            let ct_base = headers
+                .get(header::CONTENT_TYPE)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.split(';').next())
+                .map(|v| v.trim().to_ascii_lowercase())
+                .unwrap_or_default();
+            let audio_type = ct_base.starts_with("audio/") || ct_base == "application/octet-stream";
+            if !control || !audio_type || !is_local {
+                return status(StatusCode::FORBIDDEN);
+            }
+            let open_help = app
+                .hub
+                .lock()
+                .map(|h| h.center.disconnected || h.center.practice)
+                .unwrap_or(false);
+            if !open_help && !signed_in(app, &headers) {
+                return status(StatusCode::UNAUTHORIZED);
+            }
+            let Ok(bytes) = to_bytes(body, 5 * 1024 * 1024).await else {
+                return status(StatusCode::PAYLOAD_TOO_LARGE);
+            };
+            return assistant::stt(bytes.to_vec(), &ct_base).await;
+        }
+        let json_type = headers
+            .get(header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.split(';').next())
+            .map(|v| {
+                let v = v.trim().to_ascii_lowercase();
+                v == "application/json" || (v.starts_with("application/") && v.ends_with("+json"))
+            })
+            .unwrap_or(false);
+        if !json_type || !control {
+            return status(StatusCode::FORBIDDEN);
+        }
+        let limit = if path == "/assistant" || path == "/assistant/tts" {
+            16384
+        } else {
+            4096
+        };
         let Ok(bytes) = to_bytes(body, limit).await else {
             return status(StatusCode::PAYLOAD_TOO_LARGE);
         };
@@ -287,15 +315,20 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
         }
     }
 
-    if path == "/assistant" && method == Method::POST {
+    if (path == "/assistant" || path == "/assistant/tts") && method == Method::POST {
         if !is_local {
             return status(StatusCode::FORBIDDEN);
         }
-        let open_help = app.hub.lock()
+        let open_help = app
+            .hub
+            .lock()
             .map(|h| h.center.disconnected || h.center.practice)
             .unwrap_or(false);
         if !open_help && !signed_in(app, &headers) {
             return status(StatusCode::UNAUTHORIZED);
+        }
+        if path == "/assistant/tts" {
+            return assistant::tts(&payload).await;
         }
         return assistant::ask(&payload).await;
     }

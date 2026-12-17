@@ -86,6 +86,40 @@ export const crmApi = {
   ask: (message: string) => apiFetch<{ answer: string }>("/api/v1/assistant", {
     method: "POST", body: JSON.stringify({ message }),
   }),
+  stt: async (audio: Blob): Promise<{ transcript: string; language?: string | null }> => {
+    const resp = await fetch(`${API_BASE}/api/v1/assistant/stt`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": audio.type || "audio/webm",
+        ...authHeaders(),
+      },
+      body: audio,
+      cache: "no-store",
+    });
+    if (!resp.ok) {
+      const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
+      throw new Error(errBody.detail || `STT request failed (${resp.status})`);
+    }
+    return resp.json() as Promise<{ transcript: string; language?: string | null }>;
+  },
+  tts: async (text: string): Promise<Blob> => {
+    const resp = await fetch(`${API_BASE}/api/v1/assistant/tts`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(),
+      },
+      body: JSON.stringify({ text }),
+      cache: "no-store",
+    });
+    if (!resp.ok) {
+      const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
+      throw new Error(errBody.detail || `TTS request failed (${resp.status})`);
+    }
+    return resp.blob();
+  },
   users: () => apiFetch<ManagedUser[]>("/api/v1/admin/users"),
   changeAccess: (id: string, change: { active: boolean } | { role: string | null }, site?: string) =>
     apiFetch<void>(`/api/v1/admin/users/${id}${site ? "?site_id=" + site : ""}`, {

@@ -11,7 +11,32 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.msg);
     return data;
-  }, "Hub " + document.title);
+  }, "Hub " + document.title, {
+    stt: async (audio) => {
+      const response = await fetch("/assistant/stt", {
+        method: "POST",
+        headers: {"Content-Type": audio.type || "audio/webm", "X-Control": "local"},
+        body: audio,
+      });
+      if (response.status === 401) throw new Error("Sign in to use voice input.");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.msg || "Deepgram STT unavailable.");
+      return data;
+    },
+    tts: async (text) => {
+      const response = await fetch("/assistant/tts", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-Control": "local"},
+        body: JSON.stringify({ text }),
+      });
+      if (response.status === 401) throw new Error("Sign in to use voice output.");
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.msg || "Deepgram TTS unavailable.");
+      }
+      return response.blob();
+    },
+  });
 }
 
 import { stations, bindInputs } from "./stations.js";
