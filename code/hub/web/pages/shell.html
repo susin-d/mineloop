@@ -64,17 +64,16 @@
           <p id="loginError" role="alert"></p>
         </form>
 <div id="panel" hidden>
-<section id="summary">
+<section id="summary" hidden>
           <div class="row">
             <h2 id="title"></h2>
-            <button class="danger push" data-act="stop">Safe stop</button>
           </div>
           <p id="operation"></p>
           <p id="issues"></p>
           <p id="alarm"></p>
           <small id="updated"></small>
 
-<div id="feedback" role="status"></div>
 </section>
+<div id="feedback" role="status"></div>
 {% include (slug or "overview") + ".html" %}
 </div></main></body></html>
