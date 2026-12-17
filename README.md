@@ -117,9 +117,9 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 │   ├── README.md
 │   ├── BENCH-WIRING.md  # Bench prototype wiring (draft)
 │   ├── hub/          # Rust hub for the laptop and Raspberry Pi
-│   ├── uno/          # Station 2 Arduino Uno sketches
-│   ├── mega/         # Station 1 Arduino Mega sketch
-│   ├── pit/          # NodeMCU (ESP8266) pit node
+│   ├── station1/     # Station 1 (dewatering): Arduino Mega sketch
+│   ├── station2/     # Station 2 (grading): Arduino Uno sketches
+│   ├── station3/     # Station 3 (pit): NodeMCU (ESP8266) pit node
 │   └── gsm/          # Rust GSM SMS tool (Neoway M590 serial modem)
 ├── components/  # Hardware, sensor, actuator, and process component inventory & roles
 │   └── README.md
@@ -140,7 +140,7 @@ Built for dusty, remote, high-uptime quarry environments, MineLoop layers proces
 
 | Folder | Documentation | Scope |
 | :--- | :--- | :--- |
-| `code/` | [`code/README.md`](code/README.md) | IoT control architecture (site hub + ESP32) and the hub, Uno, Mega, pit and GSM parts |
+| `code/` | [`code/README.md`](code/README.md) | IoT control architecture (site hub + ESP32) and the hub, station boards and GSM parts |
 | `components/` | [`components/README.md`](components/README.md) | Authoritative list of hardware, sensor, actuator, and process components and their roles |
 | `docs/` | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current status, open decisions, next tasks, [system design](docs/SYSTEM-DESIGN.md), [decision log](docs/DECISIONS.md), [test plan](docs/TEST-PLAN.md) and [glossary](docs/GLOSSARY.md) |
 | `crm/` | [`crm/README.md`](crm/README.md) | Custom MineLoop CRM design, data entities, QR Block Passport, and Quality Release Gate |

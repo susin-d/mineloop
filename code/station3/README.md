@@ -10,7 +10,7 @@
 Copy `pit_config.example.h` to an untracked `pit_config.h` in the sketch folder and set the private network, hub address and a random `PIT_KEY` (at least 32 hex characters). The signing code is the shared [`MineLoopPit`](MineLoopPit/MineLoopPit.h) library:
 
 ```sh
-arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --library code/pit/MineLoopPit code/pit/pit_node
+arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --library code/station3/MineLoopPit code/station3/pit_node
 ```
 
 Over USB the node prints `LEVEL <full|ok>  PUMP <on|off>` lines, which the hub's USB monitor shows on the Pit page.

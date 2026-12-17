@@ -1,6 +1,6 @@
 # Hub — MineLoop control center (Rust, laptop and Raspberry Pi)
 
-[← Code](../README.md) · [Uno](../uno/README.md) · [Mega](../mega/README.md) · [Pit](../pit/README.md) · [GSM](../gsm/README.md) · [Bench wiring](../BENCH-WIRING.md) · [Handoff](../../docs/HANDOFF.md)
+[← Code](../README.md) · [Station 1 (Mega)](../station1/README.md) · [Station 2 (Uno)](../station2/README.md) · [Station 3 (Pit)](../station3/README.md) · [GSM](../gsm/README.md) · [Bench wiring](../BENCH-WIRING.md) · [Handoff](../../docs/HANDOFF.md)
 
 ---
 
@@ -61,9 +61,9 @@ The grade limits are bench working values and stay out of the repository ([AGENT
 
 ## Serial protocols
 
-- Uno (9600 baud): hub sends `A`, `B`, `C` and the heartbeat `H` every second; the Uno answers `READY`, `OUTLET X`, `LINK <n> X` and `FAULT LINK_LOST`. See [Uno](../uno/README.md).
-- Mega (115200 baud): the Mega sends `seq,raw,stop,reset` every 250 ms; the hub sends `H`. See [Mega](../mega/README.md).
-- NodeMCU: signed `POST /node/pit` on port 5001 in hub mode; `LEVEL … PUMP …` lines over USB. See [Pit](../pit/README.md).
+- Uno (9600 baud): hub sends `A`, `B`, `C` and the heartbeat `H` every second; the Uno answers `READY`, `OUTLET X`, `LINK <n> X` and `FAULT LINK_LOST`. See [Uno](../station2/README.md).
+- Mega (115200 baud): the Mega sends `seq,raw,stop,reset` every 250 ms; the hub sends `H`. See [Mega](../station1/README.md).
+- NodeMCU: signed `POST /node/pit` on port 5001 in hub mode; `LEVEL … PUMP …` lines over USB. See [Pit](../station3/README.md).
 
 ## Source map
 

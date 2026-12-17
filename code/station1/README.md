@@ -14,5 +14,5 @@
 Serial at **115200 baud**. Every 250 ms it sends `<seq>,<raw counts>,<stop 0/1>,<reset edge 0/1>`. A received `H` is the hub heartbeat; the alarm LED lights while it is missing for 3 s. Raw counts are uncalibrated.
 
 ```sh
-arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 code/mega/mega_station1
+arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 code/station1/mega_station1
 ```

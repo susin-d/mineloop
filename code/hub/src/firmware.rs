@@ -25,19 +25,19 @@ pub const TARGETS: [Target; 3] = [
     Target {
         key: "mega",
         label: "Mega 2560",
-        folder: "mega/mega_station1",
+        folder: "station1/mega_station1",
         fqbn: "arduino:avr:mega:cpu=atmega2560",
     },
     Target {
         key: "uno",
         label: "Uno",
-        folder: "uno/uno_grader",
+        folder: "station2/uno_grader",
         fqbn: "arduino:avr:uno",
     },
     Target {
         key: "nodemcu",
         label: "NodeMCU",
-        folder: "pit/pit_node",
+        folder: "station3/pit_node",
         fqbn: "esp8266:esp8266:nodemcuv2",
     },
 ];
@@ -69,11 +69,11 @@ pub fn sources(code: &Path, t: &Target) -> std::io::Result<BTreeMap<String, Vec<
     if t.key == "nodemcu" {
         files.insert(
             "pit_config.h".into(),
-            std::fs::read(code.join("pit/pit_node/pit_config.example.h"))?,
+            std::fs::read(code.join("station3/pit_node/pit_config.example.h"))?,
         );
         files.insert(
             "MineLoopPit/MineLoopPit.h".into(),
-            std::fs::read(code.join("pit/MineLoopPit/MineLoopPit.h"))?,
+            std::fs::read(code.join("station3/MineLoopPit/MineLoopPit.h"))?,
         );
     }
     Ok(files)

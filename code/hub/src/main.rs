@@ -109,7 +109,7 @@ struct Cli {
 
 /// The `code/` folder: holds `Cargo.toml`, `hub/`, `uno/`, `mega/` and `pit/`.
 fn find_code_dir(given: Option<PathBuf>) -> Option<PathBuf> {
-    let looks_right = |p: &Path| p.join("hub/Cargo.toml").is_file() && p.join("mega").is_dir();
+    let looks_right = |p: &Path| p.join("hub/Cargo.toml").is_file() && p.join("station1").is_dir();
     if let Some(p) = given {
         return looks_right(&p).then_some(p);
     }

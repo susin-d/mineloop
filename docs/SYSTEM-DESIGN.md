@@ -400,11 +400,11 @@ The CRM runs on Next.js + FastAPI + Neon Postgres ([D-31](DECISIONS.md), resolve
 
 | Part | State | Where |
 | :--- | :--- | :--- |
-| Station 2 outlet control (Uno), manual grading | Written; tested in practice mode | [`code/uno/`](../code/uno/README.md) |
+| Station 2 outlet control (Uno), manual grading | Written; tested in practice mode | [`code/station2/`](../code/station2/README.md) |
 | Hub step 1: dashboard, grading, heartbeat, CSV log, autostart (Rust, laptop and Pi, D-61) | Written; automated tests pass, USB monitor checked on the laptop | [`code/hub/`](../code/hub/README.md) |
 | GSM SMS tool and modem status (Rust, D-62) | Written; offline tests pass, not yet run on the modem | [`code/gsm/`](../code/gsm/README.md) |
 | Station 1 node (Mega): load cells, button, e-stop sense | Planned (section 5.2) | — |
-| Pit node (NodeMCU): pump relay, level probe; hub Run/Stop, level stop, fill timeout | Written; hub side tested in simulation, sketch not yet on hardware | [`code/pit/`](../code/pit/README.md) |
+| Pit node (NodeMCU): pump relay, level probe; hub Run/Stop, level stop, fill timeout | Written; hub side tested in simulation, sketch not yet on hardware | [`code/station3/`](../code/station3/README.md) |
 | Hub step 2: batch state machine, water accounting, SQLite outbox, alerts | Planned (sections 6–9) | — |
 | Turbidity sensor mode | Planned; needs a sensor (O-03) and calibration (T-02) | — |
 | CRM backend: schema, release gate, passport, event ingest and SMS-job endpoints | Written and tested (SQLite tests; migrations checked on PostgreSQL 16); not yet deployed | [`crm/backend/`](../crm/backend/) |

@@ -10,8 +10,8 @@
       "board": "NodeMCU ESP8266",
       "link": "Wi-Fi, signed POST /node/pit every 1 s (D-46)",
       "enabled": true,
-      "firmware": "code/pit/pit_node/pit_node.ino",
-      "local_config": ["code/pit/pit_node/pit_config.h"],
+      "firmware": "code/station3/pit_node/pit_node.ino",
+      "local_config": ["code/station3/pit_node/pit_config.h"],
       "state_key": "pit.link"
     },
     {
@@ -20,7 +20,7 @@
       "board": "Arduino Uno",
       "link": "USB serial 9600, A/B/C/H (System Design 5.1)",
       "enabled": true,
-      "firmware": "code/uno/uno_grader/uno_grader.ino",
+      "firmware": "code/station2/uno_grader/uno_grader.ino",
       "local_config": ["code/hub/data/grade_limits.json"],
       "state_key": "link"
     },
@@ -30,7 +30,7 @@
       "board": "Arduino Mega",
       "link": "USB serial, sequence/raw/estop/reset",
       "enabled": true,
-      "firmware": "code/mega/mega_station1/mega_station1.ino",
+      "firmware": "code/station1/mega_station1/mega_station1.ino",
       "local_config": [],
       "state_key": "mega.link"
     },

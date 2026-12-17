@@ -16,5 +16,5 @@ Servo signal on D9, servo power from a separate 5 V supply with grounds joined. 
 Compile check from the repository root, or use the hub's **Firmware** page:
 
 ```sh
-arduino-cli compile --fqbn arduino:avr:uno code/uno/uno_grader
+arduino-cli compile --fqbn arduino:avr:uno code/station2/uno_grader
 ```
