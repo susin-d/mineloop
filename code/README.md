@@ -39,7 +39,6 @@ The code is split into five parts ([D-61](../docs/DECISIONS.md), [D-62](../docs/
 | [`station3/`](station3/README.md) | NodeMCU (ESP8266) | **Station 3** (pit) node `pit_node` and the shared `MineLoopPit` signing library. |
 | [`gsm/`](gsm/README.md) | Hub machine | **GSM** in Rust (`mineloop-sms`): checked single-part SMS through the Neoway M590 modem, and a read-only modem status report for the hub. |
 | [`BENCH-WIRING.md`](BENCH-WIRING.md) | — | Bench wiring, power and safety behaviour (draft). |
-| [`diagrams/`](diagrams/bench/README.md) | — | Breadboard build sheets. |
 
 The [CRM agent](../crm/iot/README.md) runs beside the hub as its own program and sends SMS through `mineloop-sms`.
 
