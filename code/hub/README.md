@@ -1,0 +1,79 @@
+# Hub — MineLoop control center (Rust, laptop and Raspberry Pi)
+
+[← Code](../README.md) · [Uno](../uno/README.md) · [Mega](../mega/README.md) · [Pit](../pit/README.md) · [GSM](../gsm/README.md) · [Bench wiring](../BENCH-WIRING.md) · [Handoff](../../docs/HANDOFF.md)
+
+---
+
+One Rust program, `mineloop-hub`, runs the bench on the Windows laptop and on the Raspberry Pi ([D-61](../../docs/DECISIONS.md)). It serves the dashboard on port 5000, talks to the Uno and the Mega over USB, answers the NodeMCU pit node, and writes the logs that the [CRM agent](../../crm/iot/README.md) reads. The pages and styles in [`web/`](web/) are built into the program.
+
+Station 2 runs in **manual grading mode** ([D-24](../../docs/DECISIONS.md)): the operator reads a laboratory nephelometer and enters the turbidity, and the hub routes the water. Keep the label **"MANUAL GRADING – operator reads the lab nephelometer"** visible in any demo or video.
+
+> **Status:** USB monitoring was checked on the laptop on 2026-12-17 (Mega on COM14 and Uno on COM17 found, the CH340 modem set to Ignore). Bench mode with heartbeats, and any run on a Raspberry Pi, are not verified yet.
+
+## Build
+
+Install Rust from [rustup.rs](https://rustup.rs), then from `code/`:
+
+```sh
+cargo build --release -p mineloop-hub     # code/target/release/mineloop-hub(.exe)
+cargo test -p mineloop-hub                # local only: no ports, radios or SMS
+```
+
+For the Pi, build on the Pi itself with the same commands (Raspberry Pi OS 64-bit or 32-bit), or cross-build with [`cargo zigbuild`](https://github.com/rust-cross/cargo-zigbuild) for `aarch64-unknown-linux-gnu` or `armv7-unknown-linux-gnueabihf`. Cross-builds have not been tried yet.
+
+## Run
+
+| Mode | Command | What it does |
+| :--- | :--- | :--- |
+| USB monitor | `mineloop-hub --port none` or double-click [`start_hub.bat`](start_hub.bat) | Read-only. Scans USB serial ports every 2 s and shows what each board reports. Sends nothing to any board. |
+| Bench | `mineloop-hub --port COM17 --mega COM14` | Controls Station 2 and the pit pump. Needs local grade limits, `MINELOOP_OPERATOR_PASSWORD` (12+ characters) and `PIT_KEY`. Starts locked; reset at the hub. |
+| Firmware check | `mineloop-hub --check-firmware all` | Compile-checks the Mega, Uno and NodeMCU sketches with `arduino-cli` and exits. Never uploads. |
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). From the same machine the dashboard opens without signing in, read-only. Hardware commands and exports need the operator password. Other machines on the LAN can connect only when `HUB_LAN` (a private IPv4 address with prefix, for example `192.168.1.20/24`), `HUB_CERT` and `HUB_TLS_KEY` are set; they get HTTPS and must sign in. The pit node posts to port 5001 on the same LAN address.
+
+Other options: `--no-uno`, `--web-port`, `--pump-max-run` (seconds, default 120), `--data-dir` (env `MINELOOP_HUB_DATA`), `--code-dir` (env `MINELOOP_CODE_DIR`, the folder with the sketches). Run `mineloop-hub --help` for the full list. Ports can also come from `UNO_PORT` and `MEGA_PORT`.
+
+Leave `CUTOFF_VERIFIED` unset until a qualified person has checked the independent cutoff, stop circuit and interlocks. Firmware reports cannot prove flow, position or isolation.
+
+### USB monitor
+
+Recognised Uno and Mega USB IDs and boards named NodeMCU are assigned automatically. Generic adapters such as the CH340 may be the GSM modem: set them to **Ignore**, or assign them to Pit, Mega or Uno with the selector on Overview, Health or Signals. If two ports claim one station, the hub listens to neither until one is ignored. Assignments clear when a device is removed or the hub restarts. Opening a port can reset some boards, so use this only on an isolated bench and stop the hub before handing ports to another program.
+
+## Data folder
+
+Default `code/hub/data/` (gitignored). It holds:
+
+| File | Written by | Read by |
+| :--- | :--- | :--- |
+| `grading_log.csv`, `pit_log.csv` | Hub | CRM agent (`MINELOOP_HUB_LOG_DIR`) |
+| `history.jsonl` | Hub | Hub (Activity page, `/history.csv`) |
+| `grade_limits.json` | You | Hub (copy [`grade_limits.example.json`](grade_limits.example.json)) |
+| `modem.json` | `mineloop-sms status --out` ([GSM](../gsm/README.md)) | Hub health page |
+| `sync.json` | CRM agent | Hub health page |
+| `builds/` | Firmware checks | Firmware page |
+
+The grade limits are bench working values and stay out of the repository ([AGENTS.md](../../AGENTS.md), [D-16](../../docs/DECISIONS.md), [D-25](../../docs/DECISIONS.md)). `MINELOOP_GRADE_A_BELOW` and `MINELOOP_GRADE_B_UP_TO` override the file. Rule: below A → Grade A; up to B → Grade B; above B, `x`, blank or unreadable → Grade C.
+
+## Start at boot
+
+- **Windows laptop:** put a shortcut to `start_hub.bat` in the Startup folder (`shell:startup`).
+- **Raspberry Pi / Linux:** put the settings in `/etc/mineloop/control.env` (root-only, never in Git), then run [`install_autostart.sh`](install_autostart.sh) once from this folder. It installs the `mineloop` systemd service.
+
+## Serial protocols
+
+- Uno (9600 baud): hub sends `A`, `B`, `C` and the heartbeat `H` every second; the Uno answers `READY`, `OUTLET X`, `LINK <n> X` and `FAULT LINK_LOST`. See [Uno](../uno/README.md).
+- Mega (115200 baud): the Mega sends `seq,raw,stop,reset` every 250 ms; the hub sends `H`. See [Mega](../mega/README.md).
+- NodeMCU: signed `POST /node/pit` on port 5001 in hub mode; `LEVEL … PUMP …` lines over USB. See [Pit](../pit/README.md).
+
+## Source map
+
+| File | Job |
+| :--- | :--- |
+| [`src/main.rs`](src/main.rs) | Command line, start-up checks, serial workers, web servers |
+| [`src/center.rs`](src/center.rs) | Safety core: watchdog, startup lock, safe stop, grading, pump, reset |
+| [`src/usb.rs`](src/usb.rs) | Read-only USB discovery and frame parsing |
+| [`src/web.rs`](src/web.rs) | Routes, sign-in, request checks, signed pit endpoint |
+| [`src/health.rs`](src/health.rs) | Component health and host metrics |
+| [`src/firmware.rs`](src/firmware.rs) | `arduino-cli` compile checks and review packages |
+| [`src/history.rs`](src/history.rs) | Event history and CSV export |
+| [`src/tests.rs`](src/tests.rs) | Tests |

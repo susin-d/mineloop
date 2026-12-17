@@ -1,0 +1,5 @@
+{
+  "_note": "Copy to grade_limits.json in the hub data folder (default code/hub/data) and set the bench working values. grade_limits.json is gitignored (AGENTS.md, D-16).",
+  "grade_a_below": null,
+  "grade_b_up_to": null
+}

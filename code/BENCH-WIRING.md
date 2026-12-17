@@ -29,7 +29,7 @@
 | **NodeMCU** (pit node) | Drives the feed-pump relay; reads the level probe and stops the pump locally at the level line | Wi-Fi |
 | **Arduino Mega** (Station 1) | Reads load cells via HX711; operator restart button; E-stop sense; alarm LED | USB serial |
 | **Arduino Uno** (Station 2) | Reads the turbidity sensor; drives the servo that swings the outlet over the Grade A / B / C jars | USB serial |
-| **Neoway M590E** GSM modem | Offline SMS alerts via [`send_sms.py`](send_sms.py) logic | USB-serial adapter |
+| **Neoway M590E** GSM modem | Offline SMS alerts via [`mineloop-sms`](gsm/README.md) | USB-serial adapter |
 
 ---
 
@@ -94,7 +94,7 @@ Set the adapter's logic-level switch or jumper to **3.3 V** if it has one.
 
 **Bench uses one 4-wire (full-bridge, bar-type) load cell** ([D-30](../docs/DECISIONS.md)): red → E+, black → E−, green → A+, white → A− on the HX711 (confirm the colours on the cell's label or datasheet; sellers differ). One end of the bar is bolted to the base, the tray plate sits on the other end. If a cell gives a negative reading under load, swap A+ and A−. A field build with several cells joins them into one bridge.
 
-![Mega Station 1 wiring](bench/mega_station1/wiring.png)
+![Mega Station 1 wiring](mega/mega_station1/wiring.png)
 
 ---
 

@@ -3,9 +3,6 @@
 .env.*
 !.env.example
 .neon
-code/bench/nodemcu_pit_node/secrets.h
-code/bench/hub/config.json
-code/bench/hub/logs/
 
 # Python caches & virtual environments
 __pycache__/
@@ -67,11 +64,9 @@ crm/iot/config/site_devices.json
 # CRM IoT layer runtime data (outbox archives, exports)
 crm/iot/data/
 
-code/bench/hub/practice/
-code/bench/hub/history.sqlite*
-code/bench/hub/sync.*
+# Hub runtime data: logs, history, builds, modem.json, sync.json, local limits
+code/hub/data/
 *.pem
-code/bench/hub/modem.json
 
 # Rust workspace build output
 code/target/

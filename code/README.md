@@ -23,72 +23,30 @@ MineLoop uses a **dual-tier edge control architecture** built for dusty, connect
 
 ## Bench Prototype
 
-The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](../docs/DECISIONS.md)): a **laptop hub** ([D-53](../docs/DECISIONS.md)), a **NodeMCU** or **ESP32-C6** pit node, an **Arduino Mega** for Station 1 (dewatering) and an **Arduino Uno** for Station 2 (grading), plus the Neoway M590E modem. Wiring, power and safety behaviour are in [`BENCH-WIRING.md`](BENCH-WIRING.md) (draft).
+The bench prototype uses boards already in hand instead of ESP32 nodes ([D-12](../docs/DECISIONS.md)): a **hub** on the laptop or a Raspberry Pi ([D-53](../docs/DECISIONS.md), [D-61](../docs/DECISIONS.md)), a **NodeMCU** pit node, an **Arduino Mega** for Station 1 (dewatering) and an **Arduino Uno** for Station 2 (grading), plus the Neoway M590E modem. Wiring, power and safety behaviour are in [`BENCH-WIRING.md`](BENCH-WIRING.md) (draft).
 
 ---
 
-## Current & Planned Directory Layout
+## Layout
 
-| Path | Status | Description |
+The code is split into five parts ([D-61](../docs/DECISIONS.md), [D-62](../docs/DECISIONS.md)). The two Rust parts share one Cargo workspace ([`Cargo.toml`](Cargo.toml)); build output goes to `code/target/` (gitignored).
+
+| Path | Runs on | What it is |
 | :--- | :--- | :--- |
-| [`BENCH-WIRING.md`](BENCH-WIRING.md) | **Draft** | Bench prototype wiring, power and safety behaviour. |
-| [`bench/`](bench/README.md) | **Partial** | Bench programs: laptop hub step 1, Uno Station 2, pit node. Mega Station 1 planned. |
-| [`send_sms.py`](send_sms.py) | **Available** | Standalone Python CLI utility for sending offline GSM-03.38 SMS alerts and buyer notifications via a Neoway M590 serial cellular modem. |
-| `esp32/` | *(Planned)* | Failover controller firmware and distributed IoT station firmware modules. |
-| `shared/` | *(Planned)* | Common telemetry payload schemas, alert event definitions, and serial/network protocol specs. |
+| [`hub/`](hub/README.md) | Laptop (Windows) and Raspberry Pi | **Hub** in Rust (`mineloop-hub`): dashboard, USB monitor, Station 2 grading, pit pump control, logs for the CRM agent, firmware compile checks. |
+| [`uno/`](uno/README.md) | Arduino Uno | Station 2 sketches: `uno_grader` (driven by the hub), `uno_ir_grader`, `uno_ntu_serial` (stand-alone) and `turbidity_test`. |
+| [`mega/`](mega/README.md) | Arduino Mega 2560 | Station 1 sketch `mega_station1`: raw HX711 counts, stop and reset inputs. |
+| [`pit/`](pit/README.md) | NodeMCU (ESP8266) | Pit node `pit_node` and the shared `MineLoopPit` signing library. |
+| [`gsm/`](gsm/README.md) | Hub machine | **GSM** in Rust (`mineloop-sms`): checked single-part SMS through the Neoway M590 modem, and a read-only modem status report for the hub. |
+| [`BENCH-WIRING.md`](BENCH-WIRING.md) | — | Bench wiring, power and safety behaviour (draft). |
+| [`diagrams/`](diagrams/bench/README.md) | — | Breadboard build sheets. |
 
----
+The [CRM agent](../crm/iot/README.md) runs beside the hub as its own program and sends SMS through `mineloop-sms`.
 
-## GSM SMS Utility (`send_sms.py`)
-
-[`send_sms.py`](send_sms.py) interfaces directly with a **Neoway M590** GSM modem over a serial connection (`8-N-1`) using standard AT commands. It enables connectivity-independent quarry operator alerts (sensor faults, fail-safe trips, batch dewatering ready) and buyer dispatch updates from the hub laptop.
-
-### What It Does
-1. Opens the serial port and verifies basic modem responsiveness (`AT`).
-2. Runs pre-flight diagnostics (`ATI`, `AT+CPIN?`, `AT+CSQ`, `AT+CREG?`, `AT+COPS?`, `AT+CSCA?`, `AT+CMGF?`, `AT+CSCS?`, `AT+CSMP?`, `AT+CSMS?`) and aborts cleanly if the SIM is not `READY`, the modem is unregistered, or mobile-originated SMS service is unavailable.
-3. Validates the recipient number (7–15 digits, optional leading `+`) and encodes the text strictly using the **GSM 03.38** single-part alphabet (up to 160 septets).
-4. Sets text mode (`AT+CMGF=1`) and GSM charset (`AT+CSCS="GSM"`), submits the SMS via `AT+CMGS` terminated with `Ctrl+Z` (`0x1A`), and confirms modem acceptance (`+CMGS` followed by `OK`).
-
-### Prerequisites
-- Python 3
-- [`pyserial`](https://pypi.org/project/pyserial/) (`pip install pyserial`)
-- Neoway M590 GSM modem connected via a USB-to-serial adapter with an active SMS-capable SIM card
-
-### Configuration (`.env` → Future CRM Config)
-Copy [`../.env.example`](../.env.example) to `.env` in the repository root and set your local values (`.env` is gitignored):
-
-```dotenv
-MINELOOP_SMS_TO=+91XXXXXXXXXX
-MINELOOP_SMS_PORT=COM12
-MINELOOP_SMS_BAUD=9600
-```
-
-`send_sms.py` loads `.env` automatically without extra dependencies (explicit CLI flags and OS environment variables override `.env`). In a future release, operator and buyer SMS recipient routing will move from `.env` into centralized **Custom MineLoop CRM configuration** ([`crm/README.md`](../crm/README.md)).
-
-### CLI Arguments
-
-| Flag | Default | Description |
-| :--- | :--- | :--- |
-| `--port` | `MINELOOP_SMS_PORT` or `COM12` | Serial device path (e.g., `COM12` on Windows; `/dev/ttyUSB0` on Linux). |
-| `--baud` | `MINELOOP_SMS_BAUD` or `9600` | Serial baud rate (`8-N-1`). |
-| `--to` | `MINELOOP_SMS_TO` from `.env` | Recipient phone number: 7–15 digits with optional leading `+` (e.g., `+91XXXXXXXXXX`). Required via flag or `.env`. |
-| `--message` | Test SMS text | Plain-text GSM 03.38 message (maximum 160 septets). |
-| `--timeout` | `60` | Seconds to wait for final `+CMGS` / `OK` confirmation after submission. |
-
-### Usage Examples
-
-**Linux:**
-```bash
-python3 send_sms.py \
-  --port /dev/ttyUSB0 \
-  --baud 9600 \
-  --to "+91XXXXXXXXXX" \
-  --message "MineLoop alert: Batch dewatering complete and ready for pressing."
-```
-
-**Windows (PowerShell):**
-```powershell
-python send_sms.py --port COM12 --baud 9600 --to "+91XXXXXXXXXX" --message "MineLoop alert: Fail-safe triggered - routing locked to Grade C."
+```sh
+cd code
+cargo build --release      # mineloop-hub and mineloop-sms in code/target/release/
+cargo test                 # local only: no serial ports, radios or SMS
 ```
 
 ---

@@ -42,8 +42,8 @@
       >
 
 <nav hidden aria-label="Control center">
-{% for key,title in pages.items() %}
-<a href="/{{key}}" {% if key == slug %}aria-current="page"{% endif %}><i aria-hidden="true">{{ "%02d"|format(loop.index) }}</i>{{title}}</a>
+{% for key,title in pages|items %}
+<a href="/{{key}}" {% if key == slug %}aria-current="page"{% endif %}><i aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</i>{{title}}</a>
 {% endfor %}
 </nav></header>
 <main>

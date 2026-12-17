@@ -1,5 +1,0 @@
-{
-  "_note": "Copy to grade_limits.json next to the Python program and set the bench working values. grade_limits.json is gitignored (AGENTS.md, D-16).",
-  "grade_a_below": null,
-  "grade_b_up_to": null
-}

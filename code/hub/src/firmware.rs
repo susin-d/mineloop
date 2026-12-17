@@ -1,0 +1,327 @@
+//! Offline compile checks with Arduino CLI. Only known source files enter the
+//! temporary workspace; nothing is uploaded to a board.
+//! Port of the former `code/bench/hub/firmware.py`.
+
+use std::collections::BTreeMap;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::{Arc, Mutex};
+
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+use crate::center::epoch;
+
+pub struct Target {
+    pub key: &'static str,
+    pub label: &'static str,
+    /// Sketch folder relative to `code/`.
+    pub folder: &'static str,
+    pub fqbn: &'static str,
+}
+
+pub const TARGETS: [Target; 3] = [
+    Target {
+        key: "mega",
+        label: "Mega 2560",
+        folder: "mega/mega_station1",
+        fqbn: "arduino:avr:mega:cpu=atmega2560",
+    },
+    Target {
+        key: "uno",
+        label: "Uno",
+        folder: "uno/uno_grader",
+        fqbn: "arduino:avr:uno",
+    },
+    Target {
+        key: "nodemcu",
+        label: "NodeMCU",
+        folder: "pit/pit_node",
+        fqbn: "esp8266:esp8266:nodemcuv2",
+    },
+];
+
+pub fn target(key: &str) -> Option<&'static Target> {
+    TARGETS.iter().find(|t| t.key == key)
+}
+
+fn sketch_name(t: &Target) -> &'static str {
+    t.folder.rsplit('/').next().unwrap_or(t.folder)
+}
+
+fn ext(t: &Target) -> &'static str {
+    if t.key == "nodemcu" { "bin" } else { "hex" }
+}
+
+fn digest(data: &[u8]) -> String {
+    hex::encode(Sha256::digest(data))
+}
+
+/// Source files packaged for a target: name in package -> bytes.
+pub fn sources(code: &Path, t: &Target) -> std::io::Result<BTreeMap<String, Vec<u8>>> {
+    let sketch = sketch_name(t);
+    let mut files = BTreeMap::new();
+    files.insert(
+        format!("{sketch}.ino"),
+        std::fs::read(code.join(t.folder).join(format!("{sketch}.ino")))?,
+    );
+    if t.key == "nodemcu" {
+        files.insert(
+            "pit_config.h".into(),
+            std::fs::read(code.join("pit/pit_node/pit_config.example.h"))?,
+        );
+        files.insert(
+            "MineLoopPit/MineLoopPit.h".into(),
+            std::fs::read(code.join("pit/MineLoopPit/MineLoopPit.h"))?,
+        );
+    }
+    Ok(files)
+}
+
+/// Arduino CLI on PATH, else the copy bundled with the Arduino IDE on Windows.
+fn arduino_cli() -> PathBuf {
+    let exe = if cfg!(windows) {
+        "arduino-cli.exe"
+    } else {
+        "arduino-cli"
+    };
+    if let Some(path) = std::env::var_os("PATH")
+        && let Some(found) = std::env::split_paths(&path)
+            .map(|d| d.join(exe))
+            .find(|p| p.is_file())
+    {
+        return found;
+    }
+    PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_else(|| ".".into()))
+        .join("Programs/Arduino IDE/resources/app/lib/backend/resources/arduino-cli.exe")
+}
+
+/// The command used to compile; replaceable in tests.
+pub type Compiler = dyn Fn(&mut Command) -> std::io::Result<std::process::Output> + Send + Sync;
+
+pub fn real_compiler(cmd: &mut Command) -> std::io::Result<std::process::Output> {
+    cmd.output()
+}
+
+fn file_name_in_zip(name: &str, sketch: &str) -> String {
+    if name.contains('/') {
+        name.to_string()
+    } else {
+        format!("{sketch}/{name}")
+    }
+}
+
+pub fn compile_target(
+    code: &Path,
+    t: &Target,
+    output: &Path,
+    compiler: &Compiler,
+) -> Result<Value, String> {
+    let tmp = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let root = tmp.path();
+    let sketch = sketch_name(t);
+    let files = sources(code, t).map_err(|e| e.to_string())?;
+    for (name, data) in &files {
+        let path = if name.contains('/') {
+            root.join(name)
+        } else {
+            root.join(sketch).join(name)
+        };
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(&path, data).map_err(|e| e.to_string())?;
+    }
+    let out = root.join("out");
+    let mut cmd = Command::new(arduino_cli());
+    cmd.args(["compile", "--jobs", "2", "--fqbn", t.fqbn, "--output-dir"])
+        .arg(&out);
+    if t.key == "nodemcu" {
+        cmd.arg("--library").arg(root.join("MineLoopPit"));
+    }
+    cmd.arg(root.join(sketch));
+    let result = compiler(&mut cmd).map_err(|e| e.to_string())?;
+    if !result.status.success() {
+        // Keep diagnostics local; never return source snippets over HTTP.
+        let err = String::from_utf8_lossy(&result.stderr);
+        let tail: String = err
+            .chars()
+            .rev()
+            .take(2000)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        return Err(format!("CompileError: {tail}"));
+    }
+    let binary_name = format!("{sketch}.ino.{}", ext(t));
+    let binary = std::fs::read(out.join(&binary_name)).map_err(|e| e.to_string())?;
+    if binary.is_empty() {
+        return Err("Empty build".into());
+    }
+    let manifest = json!({
+        "board": t.label,
+        "fqbn": t.fqbn,
+        "at": epoch(),
+        "files": files.iter().map(|(k, v)| (k.clone(), json!(digest(v)))).collect::<serde_json::Map<_, _>>(),
+        "binary": digest(&binary),
+        "check_only": true,
+    });
+    std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
+    let package = output.join(format!("{}.zip", t.key));
+    let partial = output.join(format!("{}.tmp", t.key));
+    {
+        let file = std::fs::File::create(&partial).map_err(|e| e.to_string())?;
+        let mut z = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default();
+        let mut put = |name: &str, data: &[u8]| -> zip::result::ZipResult<()> {
+            z.start_file(name, opts)?;
+            z.write_all(data)?;
+            Ok(())
+        };
+        let pretty = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?;
+        put("manifest.json", pretty.as_bytes()).map_err(|e| e.to_string())?;
+        for (name, data) in &files {
+            put(&file_name_in_zip(name, sketch), data).map_err(|e| e.to_string())?;
+        }
+        put(&format!("check-only/{binary_name}"), &binary).map_err(|e| e.to_string())?;
+        z.finish().map_err(|e| e.to_string())?;
+    }
+    std::fs::rename(&partial, &package).map_err(|e| e.to_string())?;
+    Ok(manifest)
+}
+
+/// Compile jobs and the packages they leave behind.
+pub struct Builds {
+    pub code: Option<PathBuf>,
+    pub output: PathBuf,
+    busy: Arc<Mutex<bool>>,
+    jobs: Arc<Mutex<BTreeMap<String, Value>>>,
+    compiler: Arc<Compiler>,
+}
+
+impl Builds {
+    pub fn new(code: Option<PathBuf>, output: PathBuf, compiler: Arc<Compiler>) -> Self {
+        Builds {
+            code,
+            output,
+            busy: Arc::new(Mutex::new(false)),
+            jobs: Arc::default(),
+            compiler,
+        }
+    }
+
+    /// Start a background compile. False if another compile is running.
+    pub fn start(&self, key: &str) -> bool {
+        let (Some(t), Some(code)) = (target(key), self.code.clone()) else {
+            return false;
+        };
+        {
+            let Ok(mut busy) = self.busy.lock() else {
+                return false;
+            };
+            if *busy {
+                return false;
+            }
+            *busy = true;
+        }
+        if let Ok(mut jobs) = self.jobs.lock() {
+            jobs.insert(key.into(), json!({"status": "Compiling"}));
+        }
+        let (busy, jobs, output, compiler) = (
+            self.busy.clone(),
+            self.jobs.clone(),
+            self.output.clone(),
+            self.compiler.clone(),
+        );
+        std::thread::spawn(move || {
+            let result = compile_target(&code, t, &output, compiler.as_ref());
+            let job = match result {
+                Ok(mut info) => {
+                    info["status"] = json!("Passed");
+                    info
+                }
+                Err(e) => {
+                    eprintln!("Firmware check: {} {e}", t.key);
+                    let reason = e.split(':').next().unwrap_or("Error").to_string();
+                    json!({"status": "Failed", "reason": reason})
+                }
+            };
+            if let Ok(mut jobs) = jobs.lock() {
+                jobs.insert(t.key.into(), job);
+            }
+            if let Ok(mut b) = busy.lock() {
+                *b = false;
+            }
+        });
+        true
+    }
+
+    /// Run one compile now (command line use).
+    pub fn run_now(&self, key: &str) -> Value {
+        let (Some(t), Some(code)) = (target(key), self.code.as_ref()) else {
+            return json!({"status": "Unavailable"});
+        };
+        match compile_target(code, t, &self.output, self.compiler.as_ref()) {
+            Ok(_) => self.status(key),
+            Err(e) => {
+                eprintln!("Firmware check: {key} {e}");
+                json!({"status": "Failed"})
+            }
+        }
+    }
+
+    pub fn status(&self, key: &str) -> Value {
+        let Some(t) = target(key) else {
+            return json!({"status": "Unknown target"});
+        };
+        let Some(code) = self.code.as_ref() else {
+            return json!({"status": "Unavailable", "reason": "Sketch sources not found"});
+        };
+        if let Some(job) = self.jobs.lock().ok().and_then(|j| j.get(key).cloned())
+            && job["status"] != "Passed"
+        {
+            return job;
+        }
+        let package = self.output.join(format!("{key}.zip"));
+        if !package.exists() {
+            return json!({"status": "Unchecked"});
+        }
+        verify(code, t, &package).unwrap_or_else(|| json!({"status": "Invalid package"}))
+    }
+}
+
+fn verify(code: &Path, t: &Target, package: &Path) -> Option<Value> {
+    let mut z = zip::ZipArchive::new(std::fs::File::open(package).ok()?).ok()?;
+    let mut read = |name: &str| -> Option<Vec<u8>> {
+        let mut f = z.by_name(name).ok()?;
+        let mut data = vec![];
+        f.read_to_end(&mut data).ok()?;
+        Some(data)
+    };
+    let mut info: Value = serde_json::from_slice(&read("manifest.json")?).ok()?;
+    if info["board"] != t.label || info["fqbn"] != t.fqbn || info["check_only"] != true {
+        return Some(json!({"status": "Target mismatch"}));
+    }
+    let files = sources(code, t).ok()?;
+    let digests: serde_json::Map<String, Value> = files
+        .iter()
+        .map(|(k, v)| (k.clone(), json!(digest(v))))
+        .collect();
+    if info["files"] != Value::Object(digests) {
+        return Some(json!({"status": "Source changed"}));
+    }
+    let sketch = sketch_name(t);
+    for (name, data) in &files {
+        if read(&file_name_in_zip(name, sketch)).as_ref() != Some(data) {
+            return Some(json!({"status": "Invalid source"}));
+        }
+    }
+    let binary = read(&format!("check-only/{sketch}.ino.{}", ext(t)))?;
+    if binary.is_empty() || info["binary"] != json!(digest(&binary)) {
+        return Some(json!({"status": "Invalid binary"}));
+    }
+    info["status"] = json!("Passed");
+    Some(info)
+}
