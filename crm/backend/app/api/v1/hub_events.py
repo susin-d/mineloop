@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import ValidationError
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,12 +18,41 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import get_edge_device
 from app.core.database import get_db
 from app.models.entities import EdgeDevice, SmsOutbox
-from app.schemas.edge import EventBatchIn, EventBatchOut, SmsJobOut
+from app.schemas.edge import DashboardSnapshotIn, EventBatchIn, EventBatchOut, SmsJobOut
 from app.services.edge_ingest import IngestRejected, ingest_events
 
 router = APIRouter(prefix="/edge", tags=["edge"])
 
 SMS_LEASE_S = 600  # a claimed job is offered again if no sms.status arrives in this time
+
+
+DASHBOARD_MAX_BYTES = 65_536
+
+
+@router.put("/dashboard")
+async def put_dashboard(
+    request: Request,
+    device: EdgeDevice = Depends(get_edge_device),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, bool]:
+    """Keep the latest read-only laptop dashboard copy for this hub (D-85).
+
+    Only the newest copy is kept, inside the device's status snapshot; nothing here
+    is stored as event history or sent back to the hub (D-27).
+    """
+    body = await request.body()
+    if len(body) > DASHBOARD_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Dashboard snapshot too large.")
+    try:
+        snapshot = DashboardSnapshotIn.model_validate_json(body)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors(include_url=False)) from exc
+    status = dict(device.status_snapshot or {})
+    status["dashboard"] = snapshot.model_dump(mode="json")
+    status["dashboard_received_at"] = datetime.now(UTC).isoformat()
+    device.status_snapshot = status
+    await db.commit()
+    return {"ok": True}
 
 
 @router.post("/events", response_model=EventBatchOut)

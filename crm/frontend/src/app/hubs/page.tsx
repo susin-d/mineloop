@@ -2,7 +2,8 @@
 
 // Site hubs: what each site hub and its station nodes last reported.
 // Read-only by design: the CRM never sends commands to site hardware (D-27).
-// Data contract: crm/iot/contract/hub_events.schema.json
+// Data contracts: crm/iot/contract/hub_events.schema.json and, for the laptop
+// dashboard copy shown on every tab (D-85), hub_dashboard.schema.json
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -15,6 +16,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { crmApi } from "@/lib/api";
 import { describeEvent } from "@/lib/events";
+import { LaptopDashboardView } from "@/components/hubs/LaptopDashboard";
 import type { HubEvent, HubHealth, NodeLink, Site } from "@/lib/types";
 
 const LINK_STYLE: Record<NodeLink, string> = {
@@ -202,9 +204,11 @@ export default function HubsPage() {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 30_000);
+    const t = setInterval(load, 10_000);
     return () => clearInterval(t);
   }, [load]);
+
+  const mirrored = hubs.some((h) => h.status.dashboard);
 
   function selectPage(index: number) {
     const nextFilter = stations[index - 1]?.event ?? "";
@@ -223,8 +227,8 @@ export default function HubsPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#1b1b22]">Site hubs</h1>
             <p className="text-sm text-[#6b6b78]">
-              What each site hub and its station nodes last reported. Updates
-              every 30 s.
+              The laptop dashboard of each site hub, as it last reported.
+              Updates every 10 s.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -298,7 +302,7 @@ export default function HubsPage() {
             Open {pages[page]} on this laptop ↗
           </a>
         </div>
-        {page === 0 && (
+        {page === 0 && !mirrored && (
           <div className="grid gap-4 md:grid-cols-3">
             {stations.map((st, i) => (
               <button
@@ -328,7 +332,10 @@ export default function HubsPage() {
             ))}
           </div>
         )}
+        {!mirrored && hubs.length > 0 && (
         <p className="text-sm text-gray-600">
+          No laptop dashboard copy received yet. Update the hub laptop&apos;s
+          status sync (crm/iot/status_sync.py) to send it.{" "}
           {
             [
               "USB connections and safety controls are available on the hub laptop.",
@@ -342,7 +349,8 @@ export default function HubsPage() {
             ][page]
           }
         </p>
-        {station && station.unit && (
+        )}
+        {station && station.unit && !mirrored && (
           <Trend events={events} field={station.field} unit={station.unit} />
         )}
         {error && (
@@ -362,8 +370,10 @@ export default function HubsPage() {
           </div>
         )}
 
-        {page !== 7 && (
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        {(page !== 7 || mirrored) && (
+          <div
+            className={`grid grid-cols-1 gap-6 ${mirrored ? "" : "xl:grid-cols-2"}`}
+          >
             {hubs.map((h) => {
               const stream = h.streams[0];
               const nodes = (h.status.nodes ?? []).filter(
@@ -379,6 +389,10 @@ export default function HubsPage() {
                 age < 0 ||
                 age > 360;
               const behind = stream ? stream.max_seq - stream.acked_seq : 0;
+              const dash = h.status.dashboard;
+              const dashAge = dash
+                ? Math.floor(Date.now() / 1000 - dash.at)
+                : NaN;
               return (
                 <section key={h.id} className="ml-card space-y-4 p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -430,7 +444,29 @@ export default function HubsPage() {
                       : "Latest snapshot"} ·{" "}
                     {age >= 0 ? age + "s ago" : "time unknown"}
                   </div>
-                  {page !== 5 && (
+                  {dash && (
+                    <>
+                      <div
+                        className={
+                          dashAge > 60 || !!error
+                            ? "font-bold text-red-800"
+                            : "text-sm text-[#6b6b78]"
+                        }
+                      >
+                        Laptop dashboard copy ·{" "}
+                        {dashAge > 60 || !!error
+                          ? "Stale · last known values · "
+                          : ""}
+                        taken {new Date(dash.at * 1000).toLocaleString()}
+                      </div>
+                      <LaptopDashboardView
+                        d={dash}
+                        page={page}
+                        onOpen={selectPage}
+                      />
+                    </>
+                  )}
+                  {page !== 5 && !dash && (
                     <div className="grid gap-2 md:grid-cols-2">
                       {h.status.components?.map((c) => (
                         <div

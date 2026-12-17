@@ -156,6 +156,61 @@ export interface HubStream {
   last_event_at: string | null;
 }
 
+// Read-only copy of the laptop dashboard (D-85).
+// Contract: crm/iot/contract/hub_dashboard.schema.json
+export type ComponentStatus = "Healthy" | "Warning" | "Offline" | "Fault" | "Unknown";
+
+export interface LaptopDashboard {
+  at: number;
+  disconnected: boolean;
+  fault?: string;
+  ack?: boolean;
+  resetPending?: boolean;
+  commissioned?: boolean;
+  scanError?: string;
+  target?: string | null;
+  outlet?: string | null;
+  link?: boolean;
+  components: {
+    station: string | null;
+    name: string;
+    status: ComponentStatus;
+    detail: string;
+    at: number | null;
+  }[];
+  ports: { port: string; description: string; station: string | null; status: string }[];
+  mega: {
+    link?: boolean;
+    raw?: number | null;
+    scale?: { delta?: number | null; grams?: number | null } | null;
+    estop?: boolean | null;
+    resetEdge?: boolean | null;
+  };
+  pit: {
+    board?: string;
+    link?: boolean;
+    level?: string | null;
+    stop?: boolean | null;
+    pump?: string | null;
+    cmd?: string | null;
+  };
+  optical?: {
+    adc?: number | null;
+    volts?: number | null;
+    s1?: string | null;
+    s2?: string | null;
+    grade?: string | null;
+  } | null;
+  reported: Record<string, number>;
+  frames: Record<string, number>;
+  samples: ({ at: number; raw?: number | null; scale?: { delta?: number | null; grams?: number | null } | null } & Record<string, unknown>)[];
+  rows: { time?: string; entered?: string | number | null; jar?: string; confirmed?: boolean; batch?: string }[];
+  manualNtu: { at: number; ntu: number; batch?: string }[];
+  events: [number, string, string][];
+  signals: [number, string, string, string][];
+  builds: Record<string, { status?: string; at?: number; binary?: string; reason?: string } | null>;
+}
+
 export interface HubHealth {
   id: string;
   device_name: string;
@@ -177,6 +232,8 @@ export interface HubHealth {
     undervoltage?: boolean | null;
     maintenance?: boolean | null;
     nodes?: HubNode[];
+    dashboard?: LaptopDashboard;
+    dashboard_received_at?: string;
   };
   streams: HubStream[];
   pending_gaps: number;

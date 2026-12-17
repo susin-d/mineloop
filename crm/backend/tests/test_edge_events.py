@@ -288,3 +288,45 @@ async def test_sms_jobs_claim_lease_and_status(
     still = (await db_session.execute(select(SmsOutbox).where(SmsOutbox.id == other_site.id))
              ).scalar_one()
     assert still.status == "Pending"
+
+
+def _dashboard(at: float = 1797489240.0) -> dict[str, Any]:
+    return {
+        "at": at,
+        "disconnected": True,
+        "components": [{"station": "Uno", "name": "Arduino Uno", "status": "Offline",
+                        "detail": "No current frames", "at": None}],
+        "ports": [{"port": "COM17", "description": "USB serial", "station": "Uno",
+                   "status": "Receiving"}],
+        "mega": {"link": False, "raw": None},
+        "pit": {"board": "Pit node", "link": False},
+        "manualNtu": [{"at": at, "ntu": 12.5, "batch": ""}],
+        "signals": [[at, "Uno", "IN", "OUTLET A"]],
+        "builds": {"uno": {"status": "Passed", "at": at}},
+    }
+
+
+@pytest.mark.asyncio
+async def test_dashboard_copy_is_kept_latest_only(client: AsyncClient, seeded: SeedData) -> None:
+    """D-85: the laptop dashboard copy is shown read-only and survives hub.status."""
+    hub = Hub(await _provision(client, seeded))
+    url = "/api/v1/edge/dashboard"
+    assert (await client.put(url, json=_dashboard())).status_code in (401, 403)
+    assert (await client.put(url, headers=hub.headers,
+                             json={**_dashboard(), "limit_a": 5})).status_code == 422
+    r = await client.put(url, headers=hub.headers, json=_dashboard())
+    assert r.status_code == 200, r.text
+    await _push(client, hub, [hub.ev("hub.status", {"agent_version": "1.0.0", "nodes": []},
+                                     batch=None)])
+    hubs_url = f"/api/v1/sites/{seeded.site_a.id}/iot/hubs"
+    h = (await client.get(hubs_url, headers=as_user(seeded.operator.email))).json()[0]
+    assert h["agent_version"] == "1.0.0"
+    d = h["status"]["dashboard"]
+    assert d["manualNtu"][0]["ntu"] == 12.5 and d["ports"][0]["port"] == "COM17"
+    assert "limit_a" not in d
+    events = (await client.get(f"/api/v1/sites/{seeded.site_a.id}/iot/events",
+                               headers=as_user(seeded.operator.email))).json()
+    assert all("dashboard" not in (e.get("data") or {}) for e in events)
+    big = {**_dashboard(), "scanError": "x" * 200,
+           "signals": [[0, "Uno", "IN", "y" * 1200]] * 60}
+    assert (await client.put(url, headers=hub.headers, json=big)).status_code == 413

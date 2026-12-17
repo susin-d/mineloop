@@ -57,6 +57,7 @@ flowchart LR
 | `fault` · `fault.cleared` | A link is lost or back, fill timeout, e-stop… | Fail-safe count on the batch; open faults on the Site hubs page. No CRM SMS: the hub already alerted on site |
 | `sms.status` | The modem sent (or failed) a CRM SMS job | Updates the job and the order's SMS status |
 | `hub.status` | Every 5 min and whenever a link changes | Read-only device registry ([D-37](../../docs/DECISIONS.md)) |
+| Dashboard copy (`PUT /edge/dashboard`, not an event) | Every 10 s from `status_sync.py` | Latest laptop dashboard view for CRM Site hubs, kept as one copy per hub ([D-85](../../docs/DECISIONS.md), [contract](contract/hub_dashboard.schema.json)) |
 
 Field details, required fields and allowed values: [`contract/hub_events.schema.json`](contract/hub_events.schema.json). **To add or change an event, edit the contract first**, then the backend model in `crm/backend/app/schemas/edge.py`; both test suites check the match.
 

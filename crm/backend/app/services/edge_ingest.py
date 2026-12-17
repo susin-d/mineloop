@@ -397,7 +397,11 @@ async def _hub_status(db, device, e, data, batch) -> str | None:
     prev = _aware(device.status_at)
     if prev is None or e.time >= prev:
         device.agent_version = data.agent_version
-        device.status_snapshot = data.model_dump(mode="json")
+        snapshot = data.model_dump(mode="json")
+        kept = (device.status_snapshot or {}).get("dashboard")
+        if kept is not None:  # the laptop dashboard copy arrives separately (D-85)
+            snapshot["dashboard"] = kept
+        device.status_snapshot = snapshot
         device.status_at = e.time
     return None
 

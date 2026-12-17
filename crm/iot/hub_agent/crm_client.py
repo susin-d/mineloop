@@ -61,6 +61,10 @@ class CrmClient:
     def push_events(self, envelopes: List[Dict[str, Any]]) -> Dict[str, Any]:
         return self._call("POST", "/edge/events", {"events": envelopes})
 
+    def put_dashboard(self, snapshot: Dict[str, Any]) -> Dict[str, Any]:
+        """Latest read-only dashboard copy (D-85); the CRM keeps only this one."""
+        return self._call("PUT", "/edge/dashboard", snapshot)
+
     def sms_jobs(self, *, claim: bool, limit: int = 3) -> List[Dict[str, Any]]:
         return self._call("GET", f"/edge/sms-jobs?limit={limit}&claim={'true' if claim else 'false'}")
 

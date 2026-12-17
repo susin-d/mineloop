@@ -123,6 +123,52 @@ class HubStatus(_Data):
     nodes: list[NodeStatus]
 
 
+class DashboardComponent(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    station: str | None = Field(default=None, max_length=16)
+    name: str = Field(max_length=48)
+    status: Literal["Healthy", "Warning", "Offline", "Fault", "Unknown"]
+    detail: str = Field(default="", max_length=160)
+    at: float | None = Field(default=None, allow_inf_nan=False)
+
+
+class DashboardPort(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    port: str = Field(default="", max_length=40)
+    description: str = Field(default="", max_length=80)
+    station: str | None = Field(default=None, max_length=16)
+    status: str = Field(default="", max_length=40)
+
+
+class DashboardSnapshotIn(BaseModel):
+    """Latest laptop dashboard copy (D-85). Contract: crm/iot/contract/hub_dashboard.schema.json."""
+
+    model_config = ConfigDict(extra="forbid")
+    at: float = Field(allow_inf_nan=False)
+    disconnected: bool
+    fault: str = Field(default="", max_length=160)
+    ack: bool = False
+    resetPending: bool = False
+    commissioned: bool = False
+    scanError: str = Field(default="", max_length=200)
+    target: str | None = Field(default=None, max_length=4)
+    outlet: str | None = Field(default=None, max_length=4)
+    link: bool = False
+    components: list[DashboardComponent] = Field(max_length=64)
+    ports: list[DashboardPort] = Field(default_factory=list, max_length=16)
+    mega: dict[str, Any] = Field(default_factory=dict)
+    pit: dict[str, Any] = Field(default_factory=dict)
+    optical: dict[str, Any] | None = None
+    reported: dict[str, Any] = Field(default_factory=dict)
+    frames: dict[str, Any] = Field(default_factory=dict)
+    samples: list[dict[str, Any]] = Field(default_factory=list, max_length=60)
+    rows: list[dict[str, Any]] = Field(default_factory=list, max_length=30)
+    manualNtu: list[dict[str, Any]] = Field(default_factory=list, max_length=30)
+    events: list[list[Any]] = Field(default_factory=list, max_length=40)
+    signals: list[list[Any]] = Field(default_factory=list, max_length=60)
+    builds: dict[str, Any] = Field(default_factory=dict)
+
+
 # type -> (data model, needs a batch_id)
 EVENT_TYPES: dict[str, tuple[type[_Data], bool]] = {
     "batch.started": (BatchStarted, True),

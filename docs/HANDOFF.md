@@ -4,6 +4,10 @@
 
 ---
 
+## Laptop dashboard in the CRM (2026-12-17)
+
+D-85: the hosted CRM [Site hubs](../crm/frontend/src/app/hubs/page.tsx) page now shows everything the laptop dashboard shows (stations, sensor readings, lab NTU, USB ports, serial signals, firmware checks, health trends, activity) in CRM style, from a read-only copy the [status sync](../crm/iot/status_sync.py) sends every 10 s ([contract](../crm/iot/contract/hub_dashboard.schema.json)). Grade limits and controls stay on the laptop. Backend edge tests and agent tests passed and the frontend type-checks; not yet seen on the deployed CRM. Next: deploy the backend and frontend, restart the status sync on the laptop, and check each Site hubs tab against `http://127.0.0.1:5000` with a signed-in site account.
+
 ## Hub demo/prod mode (2026-12-17)
 
 D-84: `MINELOOP_HUB_MODE=demo|prod` in `code/hub/.env` ([Demo and prod mode](../code/hub/README.md#demo-and-prod-mode)). Laptop set to `prod`. Demo mode not yet opened in a browser.

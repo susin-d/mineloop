@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mineloop/crm/iot/contract/hub_dashboard.schema.json",
+  "title": "MineLoop laptop dashboard snapshot -> CRM (D-85)",
+  "description": "Read-only copy of what the laptop dashboard shows, sent by crm/iot/status_sync.py to PUT /api/v1/edge/dashboard (X-Device-Key) about every 10 s. The CRM keeps only the latest copy per hub; it is not an outbox event and is not stored in hub_events. It carries no grade limits, no control state and no private settings, and the CRM never turns it into a command (D-27). Keep the serialised body under 64 KiB. Change this file first, then crm/iot/hub_agent/dashboard.py and crm/backend/app/schemas/edge.py.",
+  "x-contract-version": "1.0",
+  "type": "object",
+  "required": ["at", "disconnected", "components"],
+  "additionalProperties": false,
+  "properties": {
+    "at": {"type": "number", "description": "Hub epoch seconds when the snapshot was taken."},
+    "disconnected": {"type": "boolean", "description": "True in receive-only USB monitor mode (D-58)."},
+    "fault": {"type": "string", "maxLength": 160},
+    "ack": {"type": "boolean"},
+    "resetPending": {"type": "boolean"},
+    "commissioned": {"type": "boolean"},
+    "scanError": {"type": "string", "maxLength": 200},
+    "target": {"type": ["string", "null"], "maxLength": 4, "description": "Grade the hub last requested, never a limit."},
+    "outlet": {"type": ["string", "null"], "maxLength": 4},
+    "link": {"type": "boolean", "description": "Uno reporting."},
+    "components": {"type": "array", "maxItems": 64, "items": {"type": "object", "required": ["name", "status"], "properties": {
+      "station": {"type": ["string", "null"], "maxLength": 16},
+      "name": {"type": "string", "maxLength": 48},
+      "status": {"enum": ["Healthy", "Warning", "Offline", "Fault", "Unknown"]},
+      "detail": {"type": "string", "maxLength": 160},
+      "at": {"type": ["number", "null"]}
+    }}},
+    "ports": {"type": "array", "maxItems": 16, "items": {"type": "object", "properties": {
+      "port": {"type": "string", "maxLength": 40},
+      "description": {"type": "string", "maxLength": 80},
+      "station": {"type": ["string", "null"], "maxLength": 16},
+      "status": {"type": "string", "maxLength": 40}
+    }}},
+    "mega": {"type": "object", "description": "link, raw, scale {delta, grams}, estop, resetEdge."},
+    "pit": {"type": "object", "description": "board, link, level, stop, pump, cmd."},
+    "optical": {"type": ["object", "null"], "description": "Uno optical test report: adc, volts, s1, s2, grade."},
+    "reported": {"type": "object", "description": "Station name -> epoch seconds of last report."},
+    "frames": {"type": "object", "description": "Station name -> last frame number."},
+    "samples": {"type": "array", "maxItems": 60, "description": "Recent trend samples: at, raw, scale, CPU, RAM, Storage, Uptime."},
+    "rows": {"type": "array", "maxItems": 30, "description": "Graded samples this session: time, entered, jar, confirmed, batch."},
+    "manualNtu": {"type": "array", "maxItems": 30, "description": "Local lab NTU readings: at, ntu, batch."},
+    "events": {"type": "array", "maxItems": 40, "description": "[epoch, action, detail]."},
+    "signals": {"type": "array", "maxItems": 60, "description": "[epoch, station, direction, text] from the hub's serial buffer."},
+    "builds": {"type": "object", "description": "Firmware key -> {status, at, binary, reason} for the local compile checks."}
+  }
+}
