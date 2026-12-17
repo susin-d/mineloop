@@ -72,19 +72,6 @@ export function tools(el, api, make, clock) {
     };
   return async (s) => {
     ports(s);
-    if (el("stationStream")) {
-      const name = document.body.dataset.page;
-      const rows = (await api("api/signals"))
-        .filter((row) => row[1].toLowerCase() === name)
-        .slice(0, 8);
-      el("stationStream").replaceChildren(
-        ...rows.map(([at, , dir, text]) =>
-          make("li", clock(at) + " · " + dir + " · " + text),
-        ),
-      );
-      if (!rows.length)
-        el("stationStream").textContent = "No signals received.";
-    }
     if (el("stream") && !paused) {
       const signals = await api("api/signals");
       if (paused) return;

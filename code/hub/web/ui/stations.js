@@ -15,18 +15,21 @@ export function stations(s, el, clock) {
   set("route", locked);
   if (el("grade"))
     document.querySelector("[data-act=unreadable]").disabled = locked;
+  if (el("level")) {
+    const pit = s.pit;
+    el("level").textContent = pit.link ? pit.level ?? "Unknown" : "Unknown";
+    el("stopInput").textContent =
+      !pit.link || pit.stop == null ? "Unknown" : pit.stop ? "Pressed" : "Released";
+  }
   const data = {
     Pit: [
       s.pit.link,
       "Relay " + (s.pit.pump ?? "unknown"),
       s.pit.board +
-        " · Level " +
-        (s.pit.level ?? "unknown") +
-        (s.pit.stop == null
+        (el("level") ? "" : " · Level " + (s.pit.level ?? "unknown")) +
+        (el("level") || s.pit.stop == null
           ? ""
-          : s.pit.stop
-            ? " · STOP pressed"
-            : " · STOP released") +
+          : s.pit.stop ? " · STOP pressed" : " · STOP released") +
         (s.disconnected ? "" : " · Request " + s.pit.cmd),
     ],
     Mega: [

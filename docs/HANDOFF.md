@@ -4,6 +4,10 @@
 
 ---
 
+## Station views (2026-12-17)
+
+Verified all three read-only station pages and their filtered Signals links locally (D-68). No fresh station readings were available. Next, check the populated views and operator alerts with simulated telemetry.
+
 ## Rust tests removed (2026-12-17)
 
 At the owner's request the hub and GSM unit tests are deleted ([D-66](DECISIONS.md)), with their dev-dependencies and the `cargo test` step in CI; CI still runs `cargo fmt --check` and `cargo clippy`. The hub's `--test-simulator` flag is kept for the CRM agent's end-to-end test. Safety interlocks, pit permits (NodeMCU and Uno backup) and the SMS pre-flight now have no automated checks: verify them by hand on the bench.

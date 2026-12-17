@@ -1,4 +1,6 @@
 {% extends "station.html" %}
+{% block readings %}<p>MANUAL GRADING – operator reads the lab nephelometer</p>
+<h3>Recent lab samples</h3><ul id="grades"></ul>{% endblock %}
 {% block controls %}<p>Enter the lab reading to request a grade. The board report does not verify physical valve position.</p>
 <div class="row"><button data-act="safe">Return to C</button><button data-act="unreadable">Unreadable sample</button></div>
 <form id="grade" class="row">

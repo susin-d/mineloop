@@ -388,6 +388,7 @@ nav a[aria-current] i {
   font-weight: 600;
 }
 #summary.compact > .row:has(button[hidden]),
+#summary.compact #title,
 #summary.compact #updated,
 #summary.compact:not(:has(p:not(:empty), #feedback:not(:empty), button:not([hidden]))),
 #feedback:empty {
@@ -396,6 +397,15 @@ nav a[aria-current] i {
 #feedback {
   padding: 10px 0;
   color: #493980;
+  font-weight: 600;
+}
+.pump-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.pump-state dd {
+  margin: 4px 0;
   font-weight: 600;
 }
 .tiles {
@@ -550,7 +560,7 @@ section .row + form {
 .device span {
   min-width: 0;
 }
-#stationStream {
+#grades {
   font:
     13px/1.5 Consolas,
     monospace;
