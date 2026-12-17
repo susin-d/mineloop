@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960" width="1280" height="960" font-family="Inter, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 L0 0 0 20" fill="none" stroke="#E2E8F0" stroke-width="0.6"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect width="1280" height="960" fill="#FFFFFF"/>
+<rect width="1280" height="960" fill="url(#grid)"/>
+<rect x="0" y="0" width="1280" height="72" fill="#0F172A"/>
+<text x="32" y="34" font-size="22" fill="#FFFFFF" text-anchor="start" font-weight="700">Station 3 — Pit feed pump &amp; level stop (NodeMCU ESP8266, Uno backup)</text>
+<text x="32" y="58" font-size="13" fill="#CBD5E1" text-anchor="start" font-weight="400">Relay-switched 12 V feed pump · screw-terminal level probe · sketches code/station3/pit_node and uno_pit</text>
+<text x="1248" y="34" font-size="13" fill="#94A3B8" text-anchor="end" font-weight="400">MineLoop · bench prototype</text>
+<text x="1248" y="58" font-size="11" fill="#94A3B8" text-anchor="end" font-weight="400">Source: github.com/susin-d/mineloop · Draft — confirm on real parts before power-up</text>
+<rect x="70" y="110" width="270" height="330" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="205.0" y="132" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">NodeMCU (ESP8266)</text>
+<text x="205.0" y="150" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">Station 3 · pit_node.ino</text>
+<line x1="340" y1="180" x2="354" y2="180" stroke="#334155" stroke-width="2"/>
+<text x="332" y="184" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D1</text>
+<circle cx="354" cy="180" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="220" x2="354" y2="220" stroke="#334155" stroke-width="2"/>
+<text x="332" y="224" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">VIN</text>
+<circle cx="354" cy="220" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="260" x2="354" y2="260" stroke="#334155" stroke-width="2"/>
+<text x="332" y="264" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">G</text>
+<circle cx="354" cy="260" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="360" x2="354" y2="360" stroke="#334155" stroke-width="2"/>
+<text x="332" y="364" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D2</text>
+<circle cx="354" cy="360" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="400" x2="354" y2="400" stroke="#334155" stroke-width="2"/>
+<text x="332" y="404" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">G </text>
+<circle cx="354" cy="400" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="86" y="322" font-size="11" fill="#475569" text-anchor="start" font-weight="400">D4 on-board LED: lit while pump runs</text>
+<text x="86" y="392" font-size="11" fill="#7C3AED" text-anchor="start" font-weight="600">Micro-USB: power (+ test serial</text>
+<text x="86" y="408" font-size="11" fill="#7C3AED" text-anchor="start" font-weight="600">115200 baud)</text>
+<path d="M86,300 q14,-14 28,0 M92,306 q8,-8 16,0" fill="none" stroke="#0891B2" stroke-width="2"/>
+<text x="122" y="304" font-size="11" fill="#0891B2" text-anchor="start" font-weight="600">Wi-Fi → hub :5001</text>
+<rect x="530" y="112" width="220" height="178" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+<text x="640.0" y="134" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">5 V relay module</text>
+<text x="640.0" y="152" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">active-LOW · open-drain drive</text>
+<line x1="516" y1="180" x2="530" y2="180" stroke="#334155" stroke-width="2"/>
+<text x="538" y="184" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">IN</text>
+<circle cx="516" cy="180" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="516" y1="220" x2="530" y2="220" stroke="#334155" stroke-width="2"/>
+<text x="538" y="224" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">VCC</text>
+<circle cx="516" cy="220" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="516" y1="260" x2="530" y2="260" stroke="#334155" stroke-width="2"/>
+<text x="538" y="264" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">GND</text>
+<circle cx="516" cy="260" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="750" y1="180" x2="764" y2="180" stroke="#334155" stroke-width="2"/>
+<text x="742" y="184" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">NC</text>
+<circle cx="764" cy="180" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="750" y1="220" x2="764" y2="220" stroke="#334155" stroke-width="2"/>
+<text x="742" y="224" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">COM</text>
+<circle cx="764" cy="220" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="750" y1="260" x2="764" y2="260" stroke="#334155" stroke-width="2"/>
+<text x="742" y="264" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">NO</text>
+<circle cx="764" cy="260" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="354,180 516,180" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="173" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">D1 pump relay</text>
+<polyline points="354,220 516,220" fill="none" stroke="#EA580C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="213" font-size="11" fill="#EA580C" text-anchor="middle" font-weight="600">VIN (5 V from USB)</text>
+<polyline points="354,260 516,260" fill="none" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M767,175 L777,185 M767,185 L777,175" stroke="#94A3B8" stroke-width="2"/>
+<rect x="530" y="302" width="220" height="138" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.6"/>
+<text x="640.0" y="324" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Level probe</text>
+<text x="640.0" y="342" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">2 screws at the level line</text>
+<line x1="516" y1="360" x2="530" y2="360" stroke="#334155" stroke-width="2"/>
+<text x="538" y="364" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">screw 1</text>
+<circle cx="516" cy="360" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="516" y1="400" x2="530" y2="400" stroke="#334155" stroke-width="2"/>
+<text x="538" y="404" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">screw 2</text>
+<circle cx="516" cy="400" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="354,360 516,360" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="353" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">D2 (INPUT_PULLUP)</text>
+<polyline points="354,400 516,400" fill="none" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="640" y="428" font-size="11" fill="#0E7490" text-anchor="middle" font-weight="600">wet probe pulls D2 LOW → pump stops</text>
+<rect x="1010" y="100" width="200" height="90" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="1110.0" y="122" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">12 V DC supply</text>
+<text x="1110.0" y="140" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">pump power</text>
+<line x1="996" y1="130" x2="1010" y2="130" stroke="#334155" stroke-width="2"/>
+<text x="1018" y="134" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">+12V</text>
+<circle cx="996" cy="130" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="1210" y1="165" x2="1224" y2="165" stroke="#334155" stroke-width="2"/>
+<text x="1202" y="169" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">−</text>
+<circle cx="1224" cy="165" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="996,130 895,130 895,140" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="940" y="123" font-size="11" fill="#DC2626" text-anchor="middle" font-weight="600">+12 V</text>
+<line x1="895" y1="140" x2="895" y2="159.5" stroke="#DC2626" stroke-width="2.4"/>
+<line x1="895" y1="185.5" x2="895" y2="205" stroke="#DC2626" stroke-width="2.4"/>
+<circle cx="895" cy="159.5" r="3" fill="#FFF" stroke="#111" stroke-width="1.5"/>
+<circle cx="895" cy="185.5" r="3" fill="#FFF" stroke="#111" stroke-width="1.5"/>
+<line x1="901" y1="157.5" x2="901" y2="187.5" stroke="#111" stroke-width="2.4"/>
+<line x1="901" y1="172.5" x2="921" y2="172.5" stroke="#111" stroke-width="1.6" stroke-dasharray="3 2"/>
+<path d="M921,161.5 A11,11 0 0 1 921,183.5 Z" fill="#DC2626" stroke="#7F1D1D"/>
+<text x="880" y="146" font-size="12" fill="#7F1D1D" text-anchor="end" font-weight="700">Shared E-stop (NC)</text>
+<text x="880" y="161" font-size="11" fill="#475569" text-anchor="end" font-weight="400">also feeds Station 2 relay</text>
+<polyline points="895,205 895,220 764,220" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1010" y="236" width="200" height="100" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+<text x="1110.0" y="258" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">DC submersible</text>
+<text x="1110" y="278" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">feed pump</text>
+<text x="1110" y="298" font-size="10" fill="#475569" text-anchor="middle" font-weight="400">gravity feed = fallback (D-14)</text>
+<line x1="996" y1="260" x2="1010" y2="260" stroke="#334155" stroke-width="2"/>
+<text x="1018" y="264" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">+</text>
+<circle cx="996" cy="260" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="1210" y1="305" x2="1224" y2="305" stroke="#334155" stroke-width="2"/>
+<text x="1202" y="309" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">−</text>
+<circle cx="1224" cy="305" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="764,260 996,260" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="880" y="253" font-size="11" fill="#DC2626" text-anchor="middle" font-weight="600">switched +12 V</text>
+<polyline points="1224,305 1250,305 1250,165 1224,165" fill="none" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="800" y="360" width="440" height="118" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="814" y="382" font-size="13" fill="#0F172A" text-anchor="start" font-weight="700">Pit node behaviour</text>
+<text x="814" y="402" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Never starts the pump on its own; runs only while the hub</text>
+<text x="826" y="419" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">answers run. No valid answer for 3 s → pump off.</text>
+<text x="814" y="436" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Relay pin LOW = on, released = off, so a 5 V module turns</text>
+<text x="826" y="453" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">fully off from 3.3 V logic (D-29).</text>
+<rect x="50" y="500" width="1190" height="380" rx="12" fill="#FAFAF9" stroke="#78716C" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="70" y="528" font-size="15" fill="#44403C" text-anchor="start" font-weight="700">Backup if the NodeMCU fails — Arduino Uno running uno_pit.ino (D-64, D-65)</text>
+<rect x="90" y="550" width="250" height="300" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="215.0" y="572" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Arduino Uno</text>
+<text x="215.0" y="590" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">Station 3 backup · uno_pit.ino</text>
+<line x1="340" y1="620" x2="354" y2="620" stroke="#334155" stroke-width="2"/>
+<text x="332" y="624" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D7</text>
+<circle cx="354" cy="620" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="654" x2="354" y2="654" stroke="#334155" stroke-width="2"/>
+<text x="332" y="658" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">5V</text>
+<circle cx="354" cy="654" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="688" x2="354" y2="688" stroke="#334155" stroke-width="2"/>
+<text x="332" y="692" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">GND</text>
+<circle cx="354" cy="688" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="722" x2="354" y2="722" stroke="#334155" stroke-width="2"/>
+<text x="332" y="726" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D2</text>
+<circle cx="354" cy="722" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="340" y1="756" x2="354" y2="756" stroke="#334155" stroke-width="2"/>
+<text x="332" y="760" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">GND </text>
+<circle cx="354" cy="756" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="106" y="800" font-size="11" fill="#475569" text-anchor="start" font-weight="400">D13 LED: lit while pump runs</text>
+<text x="106" y="820" font-size="11" fill="#7C3AED" text-anchor="start" font-weight="600">USB-B → hub (115200 baud,</text>
+<text x="106" y="836" font-size="11" fill="#7C3AED" text-anchor="start" font-weight="600">hub --pit-uno &lt;port&gt;)</text>
+<rect x="530" y="556" width="220" height="160" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+<text x="640.0" y="578" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">5 V relay module</text>
+<text x="640.0" y="596" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">active-LOW (RELAY_ACTIVE_LOW)</text>
+<line x1="516" y1="620" x2="530" y2="620" stroke="#334155" stroke-width="2"/>
+<text x="538" y="624" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">IN</text>
+<circle cx="516" cy="620" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="516" y1="654" x2="530" y2="654" stroke="#334155" stroke-width="2"/>
+<text x="538" y="658" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">VCC</text>
+<circle cx="516" cy="654" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="516" y1="688" x2="530" y2="688" stroke="#334155" stroke-width="2"/>
+<text x="538" y="692" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">GND</text>
+<circle cx="516" cy="688" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="354,620 516,620" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="613" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">D7 pump relay</text>
+<polyline points="354,654 516,654" fill="none" stroke="#EA580C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="647" font-size="11" fill="#EA580C" text-anchor="middle" font-weight="600">5 V</text>
+<polyline points="354,688 516,688" fill="none" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="530" y="730" width="220" height="128" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.6"/>
+<text x="640.0" y="752" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Level probe</text>
+<text x="640.0" y="770" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">same 2 screws</text>
+<line x1="516" y1="790" x2="530" y2="790" stroke="#334155" stroke-width="2"/>
+<text x="538" y="794" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">screw 1</text>
+<circle cx="516" cy="790" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="516" y1="828" x2="530" y2="828" stroke="#334155" stroke-width="2"/>
+<text x="538" y="832" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">screw 2</text>
+<circle cx="516" cy="828" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="354,722 440,722 440,790 516,790" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="420" y="715" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">D2 (INPUT_PULLUP)</text>
+<polyline points="354,756 410,756 410,828 516,828" fill="none" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="800" y="560" width="420" height="220" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="814" y="582" font-size="13" fill="#0F172A" text-anchor="start" font-weight="700">Backup notes</text>
+<text x="814" y="602" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Relay COM / NO use the same 12 V path as above:</text>
+<text x="826" y="619" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">+12 V → shared E-stop (NC) → COM → NO → pump +.</text>
+<text x="814" y="636" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Uno sends PIT &lt;boot&gt; &lt;seq&gt; &lt;full&gt; &lt;pump&gt; each</text>
+<text x="826" y="653" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">second; the hub answers R (run) or S (stop).</text>
+<text x="814" y="670" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• No answer for 3 s → pump off. Wet probe → stops</text>
+<text x="826" y="687" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">at once and will not start while wet.</text>
+<text x="814" y="704" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Test mode (no hub): type run / stop at 115200,</text>
+<text x="826" y="721" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">Newline; a test run stops itself after 60 s.</text>
+<text x="814" y="738" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• In the USB monitor set this port to Pit on the</text>
+<text x="826" y="755" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">Overview page (any Uno is listed as Station 2).</text>
+<text x="32" y="929" font-size="12" fill="#334155" text-anchor="start" font-weight="700">Wires:</text>
+<line x1="86" y1="925" x2="116" y2="925" stroke="#DC2626" stroke-width="3"/>
+<text x="124" y="929" font-size="12" fill="#334155" text-anchor="start" font-weight="400">12 V</text>
+<line x1="170.8" y1="925" x2="200.8" y2="925" stroke="#EA580C" stroke-width="3"/>
+<text x="208.8" y="929" font-size="12" fill="#334155" text-anchor="start" font-weight="400">5 V</text>
+<line x1="248.4" y1="925" x2="278.4" y2="925" stroke="#1F2937" stroke-width="3"/>
+<text x="286.4" y="929" font-size="12" fill="#334155" text-anchor="start" font-weight="400">GND</text>
+<line x1="326.0" y1="925" x2="356.0" y2="925" stroke="#2563EB" stroke-width="3"/>
+<text x="364.0" y="929" font-size="12" fill="#334155" text-anchor="start" font-weight="400">Signal</text>
+<circle cx="435.2" cy="925" r="4" fill="#1F2937"/>
+<text x="445.2" y="929" font-size="12" fill="#334155" text-anchor="start" font-weight="400">joined</text>
+<text x="501.2" y="929" font-size="12" fill="#64748B" text-anchor="start" font-weight="400" font-style="italic">Crossing without a dot = not joined</text>
+</svg>

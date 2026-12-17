@@ -4,6 +4,10 @@
 
 ---
 
+## Station circuit diagrams (2026-12-17)
+
+Added one SVG circuit diagram per station in [docs/circuits](circuits/README.md): Station 1 Mega (HX711, load cell, TFT shield, tare button), Station 2 Uno (turbidity sensor, SG90, relay and 12 V filtrate pump through the shared E-stop), Station 3 NodeMCU pit node with the Uno backup, and the hub/GSM links. Pins follow the committed sketches. Open point: the committed Mega sketch is the TFT build (D22/D23/D24), while BENCH-WIRING.md lists the control-firmware pins D2/D3/D4/D5/D8, which the shield occupies; pick one and align the other. Next: check each diagram against the real parts before power-up.
+
 ## Deepgram STT/TTS voice agent in CRM and local hub (2026-12-17)
 
 D-88: added Deepgram speech-to-text (`nova-3`, auto language detection) and text-to-speech (`aura-2-thalia-en`) voice-agent controls to the shared Ask MineLoop widget ([assistant.js](../crm/frontend/src/lib/assistant.js)), backed by `/api/v1/assistant/stt` and `/api/v1/assistant/tts` on the CRM API ([assistant.py](../crm/backend/app/api/v1/assistant.py)) and `/assistant/stt` and `/assistant/tts` on the local Rust hub ([assistant.rs](../code/hub/src/assistant.rs), [web.rs](../code/hub/src/web.rs)). Mic transcripts now populate the assistant input box (appending to any existing draft, up to `maxLength`) for review or editing before sending, while still triggering TTS replies on send. Keys stay server-side (`DEEPGRAM_API_KEY` in gitignored `.env` / server env; optional `DEEPGRAM_STT_MODEL` and `DEEPGRAM_TTS_MODEL`). Added `media-src 'self' blob: data:` to CRM CSP ([next.config.ts](../crm/frontend/next.config.ts)). `pytest tests/test_assistant.py` (4 passed), `cargo clippy -p mineloop-hub -- -D warnings`, `tsc --noEmit`, and `npm run lint` passed; not yet exercised with a live Deepgram key in a browser. Next: set `DEEPGRAM_API_KEY` in `code/hub/.env` and on the CRM API host, rebuild/restart the hub, and test mic recording + spoken replies on both localhost and the CRM.

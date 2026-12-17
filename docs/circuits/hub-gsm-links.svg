@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" font-family="Inter, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 L0 0 0 20" fill="none" stroke="#E2E8F0" stroke-width="0.6"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect width="1280" height="860" fill="#FFFFFF"/>
+<rect width="1280" height="860" fill="url(#grid)"/>
+<rect x="0" y="0" width="1280" height="72" fill="#0F172A"/>
+<text x="32" y="34" font-size="22" fill="#FFFFFF" text-anchor="start" font-weight="700">Hub laptop &amp; GSM link — how the stations connect</text>
+<text x="32" y="58" font-size="13" fill="#CBD5E1" text-anchor="start" font-weight="400">Laptop hub (D-53) · USB to Station 1 and 2 · Wi-Fi to Station 3 · USB-serial adapter → Neoway M590E</text>
+<text x="1248" y="34" font-size="13" fill="#94A3B8" text-anchor="end" font-weight="400">MineLoop · bench prototype</text>
+<text x="1248" y="58" font-size="11" fill="#94A3B8" text-anchor="end" font-weight="400">Source: github.com/susin-d/mineloop · Draft — confirm on real parts before power-up</text>
+<rect x="70" y="110" width="290" height="450" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="215.0" y="132" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Laptop (site hub)</text>
+<text x="215.0" y="150" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">mineloop-hub · dashboard :5000</text>
+<text x="86" y="470" font-size="11" fill="#475569" text-anchor="start" font-weight="400">Charger plugged in, sleep off.</text>
+<text x="86" y="486" font-size="11" fill="#475569" text-anchor="start" font-weight="400">Fewer than 3 USB ports →</text>
+<text x="86" y="502" font-size="11" fill="#475569" text-anchor="start" font-weight="400">use a powered USB hub.</text>
+<line x1="360" y1="150" x2="374" y2="150" stroke="#334155" stroke-width="2"/>
+<text x="352" y="154" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">USB 1</text>
+<circle cx="374" cy="150" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="360" y1="210" x2="374" y2="210" stroke="#334155" stroke-width="2"/>
+<text x="352" y="214" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">USB 2</text>
+<circle cx="374" cy="210" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="360" y1="266" x2="374" y2="266" stroke="#334155" stroke-width="2"/>
+<text x="352" y="270" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">USB 4 (opt.)</text>
+<circle cx="374" cy="266" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="360" y1="340" x2="374" y2="340" stroke="#334155" stroke-width="2"/>
+<text x="352" y="344" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">USB 3</text>
+<circle cx="374" cy="340" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="360" y1="520" x2="374" y2="520" stroke="#334155" stroke-width="2"/>
+<text x="352" y="524" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">Wi-Fi</text>
+<circle cx="374" cy="520" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<rect x="560" y="125" width="260" height="52" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="690.0" y="147" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Arduino Mega — Station 1</text>
+<text x="690" y="165" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">station1 circuit · 9600 baud</text>
+<rect x="560" y="185" width="260" height="52" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="690.0" y="207" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Arduino Uno — Station 2</text>
+<text x="690" y="225" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">station2 circuit · 9600 baud</text>
+<rect x="560" y="245" width="260" height="44" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="690.0" y="267" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Uno pit backup — Station 3</text>
+<polyline points="374,150 560,150" fill="none" stroke="#7C3AED" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="467.0" y="143" font-size="11" fill="#7C3AED" text-anchor="middle" font-weight="600">USB A–B</text>
+<polyline points="374,210 560,210" fill="none" stroke="#7C3AED" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="467.0" y="203" font-size="11" fill="#7C3AED" text-anchor="middle" font-weight="600">USB A–B</text>
+<polyline points="374,266 560,266" fill="none" stroke="#7C3AED" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<rect x="520" y="315" width="210" height="190" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="625.0" y="337" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">USB-serial adapter</text>
+<text x="625.0" y="355" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">3.3 V logic (switch/jumper)</text>
+<line x1="506" y1="340" x2="520" y2="340" stroke="#334155" stroke-width="2"/>
+<text x="528" y="344" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">USB</text>
+<circle cx="506" cy="340" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="730" y1="360" x2="744" y2="360" stroke="#334155" stroke-width="2"/>
+<text x="722" y="364" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">TXD</text>
+<circle cx="744" cy="360" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="730" y1="394" x2="744" y2="394" stroke="#334155" stroke-width="2"/>
+<text x="722" y="398" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">GND</text>
+<circle cx="744" cy="394" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="730" y1="428" x2="744" y2="428" stroke="#334155" stroke-width="2"/>
+<text x="722" y="432" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">RXD</text>
+<circle cx="744" cy="428" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="730" y1="462" x2="744" y2="462" stroke="#334155" stroke-width="2"/>
+<text x="722" y="466" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">VCC</text>
+<circle cx="744" cy="462" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<polyline points="374,340 506,340" fill="none" stroke="#7C3AED" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M749,457 L759,467 M749,467 L759,457" stroke="#94A3B8" stroke-width="2"/>
+<text x="625" y="494" font-size="10" fill="#64748B" text-anchor="middle" font-weight="400" font-style="italic">VCC pin: leave unconnected</text>
+<rect x="1000" y="320" width="220" height="190" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.6"/>
+<text x="1110.0" y="342" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Neoway M590E</text>
+<text x="1110.0" y="360" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">GSM modem · 2G only</text>
+<line x1="986" y1="360" x2="1000" y2="360" stroke="#334155" stroke-width="2"/>
+<text x="1008" y="364" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">RX</text>
+<circle cx="986" cy="360" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="986" y1="394" x2="1000" y2="394" stroke="#334155" stroke-width="2"/>
+<text x="1008" y="398" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">GND</text>
+<circle cx="986" cy="394" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<line x1="986" y1="428" x2="1000" y2="428" stroke="#334155" stroke-width="2"/>
+<text x="1008" y="432" font-size="12" fill="#0F172A" text-anchor="start" font-weight="600">TX</text>
+<circle cx="986" cy="428" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="1110" y="440" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">SIM: 2G-capable operator</text>
+<text x="1110" y="458" font-size="10" fill="#64748B" text-anchor="middle" font-weight="400" font-style="italic">(no PINs or numbers in Git)</text>
+<line x1="1190" y1="320" x2="1190" y2="285" stroke="#0F172A" stroke-width="2"/><path d="M1178,285 L1190,300 L1202,285" fill="none" stroke="#0F172A" stroke-width="2"/>
+<text x="1170" y="292" font-size="10" fill="#475569" text-anchor="end" font-weight="400">antenna</text>
+<polyline points="744,360 986,360" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="865.0" y="353" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">TXD → RX</text>
+<polyline points="744,394 986,394" fill="none" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="870" y="387" font-size="11" fill="#1F2937" text-anchor="middle" font-weight="600">common GND</text>
+<polyline points="744,428 790,428" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="790" cy="428" r="4" fill="#2563EB"/>
+<path d="M830,428 L838,428 L844.1666666666666,422 L856.5,434 L868.8333333333334,422 L881.1666666666666,434 L893.5,422 L905.8333333333334,434 L912,428 L920,428" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="875.0" y="416" font-size="11" fill="#334155" text-anchor="middle" font-weight="600">R1 1 kΩ</text>
+<polyline points="790,428 830,428" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="920,428 986,428" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M790,428 L790,436 L784,440.6666666666667 L796,450.0 L784,459.3333333333333 L796,468.6666666666667 L784,478.0 L796,487.3333333333333 L790,492 L790,500" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="804" y="468.0" font-size="11" fill="#334155" text-anchor="start" font-weight="600">R2 2 kΩ</text>
+<line x1="790" y1="500" x2="790" y2="512" stroke="#1F2937" stroke-width="2.4"/>
+<line x1="779" y1="512" x2="801" y2="512" stroke="#1F2937" stroke-width="2"/>
+<line x1="783" y1="516" x2="797" y2="516" stroke="#1F2937" stroke-width="2"/>
+<line x1="787" y1="520" x2="793" y2="520" stroke="#1F2937" stroke-width="2"/>
+<text x="895" y="540" font-size="11" fill="#92400E" text-anchor="middle" font-weight="600">Divider only if modem TX is above 3.3 V — measure first</text>
+<rect x="1000" y="580" width="220" height="80" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="1110.0" y="602" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">12 V DC supply</text>
+<text x="1110.0" y="620" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">modem&#x27;s own supply</text>
+<polyline points="1110,580 1110,510" fill="none" stroke="#DC2626" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1140" y="550" font-size="11" fill="#DC2626" text-anchor="middle" font-weight="600">DC jack</text>
+<text x="1110" y="690" font-size="11" fill="#7F1D1D" text-anchor="middle" font-weight="600">Never power the modem from the</text>
+<text x="1110" y="706" font-size="11" fill="#7F1D1D" text-anchor="middle" font-weight="600">laptop or adapter (TX bursts)</text>
+<rect x="520" y="560" width="200" height="56" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.6"/>
+<text x="620.0" y="582" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Phone hotspot</text>
+<text x="620.0" y="600" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">Wi-Fi 2.4 GHz</text>
+<polyline points="374,520 440,520 440,588 520,588" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<polyline points="720,588 800,588" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<rect x="800" y="560" width="170" height="56" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="885.0" y="582" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">NodeMCU pit node</text>
+<text x="885.0" y="600" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">Station 3 · :5001</text>
+<polyline points="620,616 620,680" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<rect x="520" y="680" width="200" height="50" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+<text x="620.0" y="702" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">Operator phone</text>
+<text x="620.0" y="720" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">dashboard in browser</text>
+<rect x="70" y="600" width="420" height="135" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="84" y="622" font-size="13" fill="#0F172A" text-anchor="start" font-weight="700">If the hub goes quiet</text>
+<text x="84" y="642" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Station 2 Uno: pump OFF, outlet to Grade C (5 s).</text>
+<text x="84" y="659" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Station 3 pit node: pump off (3 s).</text>
+<text x="84" y="676" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Station 1 Mega: reports raw weight only.</text>
+<text x="84" y="693" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Faults need a manual operator restart.</text>
+<text x="84" y="710" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• SMS via mineloop-sms needs an explicit go-ahead.</text>
+<text x="32" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="700">Wires:</text>
+<line x1="86" y1="820" x2="116" y2="820" stroke="#7C3AED" stroke-width="3"/>
+<text x="124" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">USB</text>
+<line x1="163.6" y1="820" x2="193.6" y2="820" stroke="#2563EB" stroke-width="3"/>
+<text x="201.6" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">Serial</text>
+<line x1="262.8" y1="820" x2="292.8" y2="820" stroke="#1F2937" stroke-width="3"/>
+<text x="300.8" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">GND</text>
+<line x1="340.4" y1="820" x2="370.4" y2="820" stroke="#DC2626" stroke-width="3"/>
+<text x="378.4" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">12 V</text>
+<line x1="425.2" y1="820" x2="455.2" y2="820" stroke="#0891B2" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="463.2" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">Wi-Fi</text>
+<circle cx="527.2" cy="820" r="4" fill="#1F2937"/>
+<text x="537.2" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">joined</text>
+<text x="593.2" y="824" font-size="12" fill="#64748B" text-anchor="start" font-weight="400" font-style="italic">Crossing without a dot = not joined</text>
+</svg>

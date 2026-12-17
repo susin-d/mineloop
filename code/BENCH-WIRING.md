@@ -96,7 +96,7 @@ Set the adapter's logic-level switch or jumper to **3.3 V** if it has one.
 
 **Bench uses one 4-wire (full-bridge, bar-type) load cell** ([D-30](../docs/DECISIONS.md)): red → E+, black → E−, green → A+, white → A− on the HX711 (confirm the colours on the cell's label or datasheet; sellers differ). One end of the bar is bolted to the base, the tray plate sits on the other end. If a cell gives a negative reading under load, swap A+ and A−. A field build with several cells joins them into one bridge.
 
-![Mega Station 1 wiring](station1/mega_station1/wiring.png)
+Circuit diagrams for every station: [`docs/circuits`](../docs/circuits/README.md) ([Station 1](../docs/circuits/station1-mega-dewatering.svg), [Station 2](../docs/circuits/station2-uno-grading.svg), [Station 3](../docs/circuits/station3-pit-node.svg), [hub and GSM](../docs/circuits/hub-gsm-links.svg)).
 
 ---
 
