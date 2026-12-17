@@ -16,6 +16,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
 
 import { stations, bindInputs } from "./stations.js";
 import { tools } from "./tools.js";
+import { mountDemoPanel } from "./demo_panel.js";
 
 const el = (id) => document.getElementById(id),
   put = (id, v) => (el(id).textContent = v);
@@ -346,6 +347,7 @@ el("login").onsubmit = (e) => {
 };
 el("logout").onclick = () => act("logout");
 const refresh = tools(el, api, make, clock);
+mountDemoPanel(() => poll());
 bindInputs(el, act);
 if (el("labEntry")) {
   const form = el("labEntry");

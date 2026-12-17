@@ -11,6 +11,7 @@ import { RefreshCw } from "lucide-react";
 import { AppShell, HUB_VIEWS } from "@/components/AppShell";
 import { LaptopDashboardView } from "@/components/hubs/LaptopDashboard";
 import { crmApi } from "@/lib/api";
+import { subscribeDemo } from "@/lib/demoStore";
 import { describeEvent } from "@/lib/events";
 import type { HubEvent, HubHealth, NodeLink, Site } from "@/lib/types";
 
@@ -55,16 +56,20 @@ export function HubsScreen({ page }: { page: number }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    crmApi
-      .listSites()
-      .then((list) => {
-        setSites(list);
-        if (list[0]) setSiteId(list[0].id);
-        else setLoaded(true);
-      })
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : "Connect API to load sites"),
-      );
+    const loadSites = () => {
+      crmApi
+        .listSites()
+        .then((list) => {
+          setSites(list);
+          if (list[0]) setSiteId(list[0].id);
+          else setLoaded(true);
+        })
+        .catch((err) =>
+          setError(err instanceof Error ? err.message : "Connect API to load sites"),
+        );
+    };
+    loadSites();
+    return subscribeDemo(loadSites);
   }, []);
 
   const load = useCallback(async () => {
@@ -96,7 +101,11 @@ export function HubsScreen({ page }: { page: number }) {
   useEffect(() => {
     load();
     const t = setInterval(load, 10_000);
-    return () => clearInterval(t);
+    const unsub = subscribeDemo(load);
+    return () => {
+      clearInterval(t);
+      unsub();
+    };
   }, [load]);
 
   const first = hubs.find((h) => h.status.dashboard)?.status.dashboard;

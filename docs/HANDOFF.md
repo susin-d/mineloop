@@ -4,6 +4,10 @@
 
 ---
 
+## Hidden demo control panels in local hub and CRM (2026-12-17)
+
+D-87: added a hidden right-side demo drawer (`Ctrl+Shift+D` or 5 rapid clicks on the MineLoop brand mark) to both the local hub dashboard ([demo_panel.js](../code/hub/web/ui/demo_panel.js), `/api/demo` in [web.rs](../code/hub/src/web.rs) and [center.rs](../code/hub/src/center.rs)) and the CRM workspace ([HiddenDemoPanel.tsx](../crm/frontend/src/components/HiddenDemoPanel.tsx), [demoStore.ts](../crm/frontend/src/lib/demoStore.ts)). On the local hub, it toggles Demo vs USB Monitor mode (locked out when real serial ports are attached) and controls station links, Mega weight/E-stop, Uno target/ADC/IR/NTU samples, Pit level/pump/stop, faults, host metrics, and GSM values. In the CRM, it toggles client-side demo mode across Dashboard, Batches, Blocks & QA, Dispatch, and all eight Site hubs views without writing to Postgres or commanding hardware (D-27). `cargo clippy -p mineloop-hub -- -D warnings`, `tsc --noEmit`, and `npm run lint` passed; not yet checked in a live browser. Next: rebuild/restart the local hub and deploy the CRM frontend to verify both drawers interactively.
+
 ## Hub views in the CRM sidebar (2026-12-17)
 
 D-86: the CRM sidebar lists the eight hub views under Site hubs (`/hubs`, `/hubs/mega`, `/hubs/uno`, `/hubs/pit`, `/hubs/signals`, `/hubs/firmware`, `/hubs/health`, `/hubs/activity`), drawn with the laptop dashboard's layout and styles ([HubsScreen](../crm/frontend/src/components/hubs/HubsScreen.tsx), [LaptopDashboard](../crm/frontend/src/components/hubs/LaptopDashboard.tsx)). Type check and lint passed; not yet viewed in a browser with real data. Next: deploy, then compare each view side by side with `http://127.0.0.1:5000`.

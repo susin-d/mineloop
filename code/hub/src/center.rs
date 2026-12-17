@@ -60,6 +60,78 @@ pub struct Inputs {
     pub raw: Option<i64>,
 }
 
+/// Live demo overrides controlled by the hidden local demo panel.
+#[derive(Debug, Clone, Serialize)]
+pub struct DemoConfig {
+    pub can_toggle: bool,
+    pub active: bool,
+    pub auto_drift: bool,
+    pub mega_online: bool,
+    pub raw: Option<i64>,
+    pub grams: Option<i64>,
+    pub estop: bool,
+    pub reset_edge: bool,
+    pub uno_online: bool,
+    pub target: char,
+    pub optical_adc: Option<u16>,
+    pub s1: String,
+    pub s2: String,
+    pub optical_grade: Option<String>,
+    pub pit_online: bool,
+    pub board: String,
+    pub full: bool,
+    pub pump_run: bool,
+    pub stop: bool,
+    pub fault_override: Option<String>,
+    pub cpu: Option<f64>,
+    pub ram: Option<f64>,
+    pub storage: Option<f64>,
+    pub temperature: Option<f64>,
+    pub uptime: Option<u64>,
+    pub gsm_connected: bool,
+    pub gsm_sim_ready: bool,
+    pub gsm_registered: bool,
+    pub gsm_signal: u8,
+    pub gsm_delivered: bool,
+}
+
+impl Default for DemoConfig {
+    fn default() -> Self {
+        Self {
+            can_toggle: false,
+            active: false,
+            auto_drift: true,
+            mega_online: true,
+            raw: None,
+            grams: None,
+            estop: false,
+            reset_edge: false,
+            uno_online: true,
+            target: 'A',
+            optical_adc: None,
+            s1: "clear".into(),
+            s2: "clear".into(),
+            optical_grade: None,
+            pit_online: true,
+            board: "NodeMCU".into(),
+            full: false,
+            pump_run: false,
+            stop: false,
+            fault_override: None,
+            cpu: None,
+            ram: None,
+            storage: None,
+            temperature: None,
+            uptime: None,
+            gsm_connected: true,
+            gsm_sim_ready: true,
+            gsm_registered: true,
+            gsm_signal: 22,
+            gsm_delivered: true,
+        }
+    }
+}
+
 /// Why an operator command did not go through.
 #[derive(Debug)]
 pub enum CmdError {
@@ -119,6 +191,8 @@ pub struct Center {
     pub saved: f64,
     /// Set when history or a log could not be written.
     pub storage_failed: bool,
+    /// Hidden demo panel overrides.
+    pub demo: DemoConfig,
 }
 
 impl Center {
@@ -191,6 +265,10 @@ impl Center {
             metrics: None,
             saved: 0.0,
             storage_failed: false,
+            demo: DemoConfig {
+                active: practice,
+                ..DemoConfig::default()
+            },
         };
         if disconnected {
             c.fault.clear();
@@ -515,40 +593,444 @@ impl Center {
         Ok(())
     }
 
-    /// Practice frames for automated tests (`--test-simulator`).
+    /// Practice frames for automated tests (`--test-simulator`) and live demo mode.
     pub fn simulate(&mut self) {
         let n = self.seq.values().copied().max().unwrap_or(0) + 1;
-        let raw = self
-            .inputs
-            .raw
-            .unwrap_or_else(|| (2400.0 + 100.0 * (n as f64 / 12.0).sin()).round() as i64);
-        self.signal("Mega", "TX", "H");
-        let tx = format!("{}H", self.target);
-        self.signal("Uno", "TX", &tx);
-        let _ = self.mega(n, raw, u8::from(self.inputs.estop), 0);
-        let _ = self.uno(&format!("LINK {n} {}", self.target));
-        let (full, run) = (self.inputs.full, self.run);
-        self.pit("NodeMCU", "demo", n, full, run, false);
-        self.signal("Pit", "TX", if self.run { "run" } else { "stop" });
-        // Demo mode (D-84): fill the readings real boards would report.
-        let delta = raw - 2000;
-        self.scale_report = Some(serde_json::json!({"delta": delta, "grams": delta / 2}));
-        let adc = (380.0 + 120.0 * (n as f64 / 9.0).sin()).round() as u16;
-        self.optical_report = Some(serde_json::json!({
-            "adc": adc,
-            "volts": (f64::from(adc) * 5.0 / 1023.0 * 100.0).round() / 100.0,
-            "s1": "clear",
-            "s2": "clear",
-            "grade": self.target.to_string(),
-        }));
-        // A demo lab sample about once a minute keeps the NTU chart and list moving.
-        if (self.rows.is_empty() || n % 30 == 0) && self.pending.is_none() {
-            let ntu = [12.0, 35.0, 58.0, 24.0, 81.0, 46.0][(n as usize / 30) % 6];
-            let mut body = serde_json::Map::new();
-            body.insert("ntu".into(), serde_json::json!(ntu.to_string()));
-            body.insert("batch".into(), serde_json::json!(format!("DEMO-{}", n / 30 + 1)));
-            let _ = self.command("grade", &body);
+        let drift = if self.demo.auto_drift {
+            (100.0 * (n as f64 / 12.0).sin()).round() as i64
+        } else {
+            0
+        };
+        let raw = self.inputs.raw.or(self.demo.raw).unwrap_or_else(|| {
+            if let Some(g) = self.demo.grams {
+                2000 + g * 2 + drift / 5
+            } else {
+                2400 + drift
+            }
+        });
+        let estop = self.inputs.estop || self.demo.estop;
+        let full = self.inputs.full || self.demo.full;
+
+        if self.demo.mega_online {
+            self.signal("Mega", "TX", "H");
+            let _ = self.mega(n, raw, u8::from(estop), u8::from(self.demo.reset_edge));
+            let delta = raw - 2000;
+            let grams = self.demo.grams.unwrap_or(delta / 2);
+            self.scale_report = Some(serde_json::json!({"delta": delta, "grams": grams}));
+        } else {
+            self.seen.remove("Mega");
+            self.scale_report = None;
         }
+
+        if self.demo.uno_online {
+            if self.demo.fault_override.is_none() && self.target != 'C' {
+                self.graded = mono();
+            }
+            let tx = format!("{}H", self.target);
+            self.signal("Uno", "TX", &tx);
+            let _ = self.uno(&format!("LINK {n} {}", self.target));
+            let adc_drift = if self.demo.auto_drift {
+                (120.0 * (n as f64 / 9.0).sin()).round() as i32
+            } else {
+                0
+            };
+            let base_adc = i32::from(self.demo.optical_adc.unwrap_or(380));
+            let adc = (base_adc + adc_drift).clamp(0, 1023) as u16;
+            let grade = self
+                .demo
+                .optical_grade
+                .clone()
+                .unwrap_or_else(|| self.target.to_string());
+            self.optical_report = Some(serde_json::json!({
+                "adc": adc,
+                "volts": (f64::from(adc) * 5.0 / 1023.0 * 100.0).round() / 100.0,
+                "s1": self.demo.s1,
+                "s2": self.demo.s2,
+                "grade": grade,
+            }));
+        } else {
+            self.seen.remove("Uno");
+            self.optical_report = None;
+        }
+
+        if self.demo.pit_online {
+            let board = self.demo.board.clone();
+            let stop = self.demo.stop;
+            let run = self.run;
+            self.pit(&board, "demo", n, full, run, stop);
+            self.signal("Pit", "TX", if self.run { "run" } else { "stop" });
+        } else {
+            self.seen.remove("Pit");
+        }
+
+        self.gsm = Some(serde_json::json!({
+            "at": epoch(),
+            "port": "DEMO",
+            "connected": self.demo.gsm_connected,
+            "sim_ready": self.demo.gsm_sim_ready,
+            "registered": self.demo.gsm_registered,
+            "signal": self.demo.gsm_signal.min(31),
+            "delivered": self.demo.gsm_delivered,
+        }));
+
+        if let Some(msg) = self.demo.fault_override.clone()
+            && !msg.is_empty()
+        {
+            self.trip(&msg);
+        }
+    }
+
+    pub fn set_demo_active(&mut self, active: bool) -> Result<(), String> {
+        if !self.demo.can_toggle {
+            return Err("Live serial hardware attached; demo toggle disabled".into());
+        }
+        if active == self.practice {
+            self.demo.active = active;
+            return Ok(());
+        }
+        self.demo.active = active;
+        if active {
+            self.practice = true;
+            self.disconnected = false;
+            self.commissioned = true;
+            self.mode = "practice";
+            if self.limits.0.is_none() || self.limits.1.is_none() {
+                self.limits = (Some(1.0), Some(2.0));
+            }
+            self.fault.clear();
+            self.ack = false;
+            self.target = self.demo.target;
+            self.graded = mono();
+            self.simulate();
+            self.record("Demo", "Hidden panel enabled demo mode");
+        } else {
+            self.practice = false;
+            self.disconnected = true;
+            self.commissioned = false;
+            self.mode = "bench";
+            self.fault.clear();
+            self.ack = false;
+            self.run = false;
+            self.issued = false;
+            self.seen.clear();
+            self.at.clear();
+            self.raw = None;
+            self.scale_report = None;
+            self.optical_report = None;
+            self.outlet = None;
+            self.pump = None;
+            self.level = None;
+            self.stop = None;
+            self.estop = None;
+            self.reset_edge = None;
+            self.gsm = None;
+            self.record("Demo", "Hidden panel returned to live USB monitor");
+        }
+        Ok(())
+    }
+
+    pub fn apply_demo(&mut self, body: &Map<String, Value>) -> Result<Value, String> {
+        if body.get("reset_defaults").and_then(Value::as_bool) == Some(true) {
+            let can_toggle = self.demo.can_toggle;
+            let active = self.demo.active;
+            self.demo = DemoConfig {
+                can_toggle,
+                active,
+                ..DemoConfig::default()
+            };
+            self.inputs = Inputs::default();
+            if self.practice {
+                self.fault.clear();
+                self.ack = false;
+                self.target = 'A';
+                self.graded = mono();
+                self.set_run(false, "demo reset");
+                self.simulate();
+            }
+            return Ok(json!(self.demo));
+        }
+
+        if let Some(active) = body.get("active").and_then(Value::as_bool) {
+            self.set_demo_active(active)?;
+        }
+
+        if let Some(preset) = body.get("preset").and_then(Value::as_str) {
+            if !self.practice && self.demo.can_toggle {
+                self.set_demo_active(true)?;
+            }
+            self.inputs = Inputs::default();
+            match preset {
+                "healthy" => {
+                    self.demo.auto_drift = true;
+                    self.demo.mega_online = true;
+                    self.demo.uno_online = true;
+                    self.demo.pit_online = true;
+                    self.demo.grams = Some(1240);
+                    self.demo.raw = None;
+                    self.demo.estop = false;
+                    self.demo.reset_edge = false;
+                    self.demo.target = 'A';
+                    self.demo.optical_adc = Some(210);
+                    self.demo.s1 = "clear".into();
+                    self.demo.s2 = "clear".into();
+                    self.demo.optical_grade = Some("A".into());
+                    self.demo.full = false;
+                    self.demo.stop = false;
+                    self.demo.pump_run = true;
+                    self.demo.fault_override = None;
+                    self.demo.gsm_connected = true;
+                    self.demo.gsm_sim_ready = true;
+                    self.demo.gsm_registered = true;
+                    self.demo.gsm_signal = 24;
+                    self.demo.gsm_delivered = true;
+                    self.fault.clear();
+                    self.target = 'A';
+                    self.graded = mono();
+                    self.set_run(true, "demo preset healthy");
+                }
+                "high_turbidity" => {
+                    self.demo.mega_online = true;
+                    self.demo.uno_online = true;
+                    self.demo.pit_online = true;
+                    self.demo.grams = Some(1680);
+                    self.demo.raw = None;
+                    self.demo.estop = false;
+                    self.demo.target = 'C';
+                    self.demo.optical_adc = Some(820);
+                    self.demo.s1 = "cloudy".into();
+                    self.demo.s2 = "cloudy".into();
+                    self.demo.optical_grade = Some("C".into());
+                    self.demo.full = false;
+                    self.demo.stop = false;
+                    self.demo.pump_run = false;
+                    self.demo.fault_override = None;
+                    self.fault.clear();
+                    self.target = 'C';
+                    self.graded = mono();
+                    self.set_run(false, "demo preset high turbidity");
+                }
+                "fault_estop" => {
+                    self.demo.mega_online = true;
+                    self.demo.uno_online = true;
+                    self.demo.pit_online = true;
+                    self.demo.estop = true;
+                    self.demo.target = 'C';
+                    self.demo.pump_run = false;
+                    self.demo.fault_override = Some("Stop input active".into());
+                    self.target = 'C';
+                    self.set_run(false, "demo preset estop");
+                }
+                "pit_full" => {
+                    self.demo.mega_online = true;
+                    self.demo.uno_online = true;
+                    self.demo.pit_online = true;
+                    self.demo.estop = false;
+                    self.demo.full = true;
+                    self.demo.stop = false;
+                    self.demo.pump_run = false;
+                    self.demo.fault_override = None;
+                    self.fault.clear();
+                    self.set_run(false, "demo preset pit full");
+                }
+                "offline_uno" => {
+                    self.demo.mega_online = true;
+                    self.demo.uno_online = false;
+                    self.demo.pit_online = true;
+                    self.demo.fault_override = None;
+                }
+                _ => return Err("Unknown demo preset".into()),
+            }
+            if self.practice {
+                self.simulate();
+                self.guard();
+            }
+            return Ok(json!(self.demo));
+        }
+
+        if let Some(v) = body.get("auto_drift").and_then(Value::as_bool) {
+            self.demo.auto_drift = v;
+        }
+        if let Some(v) = body.get("mega_online").and_then(Value::as_bool) {
+            self.demo.mega_online = v;
+        }
+        if let Some(v) = body.get("uno_online").and_then(Value::as_bool) {
+            self.demo.uno_online = v;
+        }
+        if let Some(v) = body.get("pit_online").and_then(Value::as_bool) {
+            self.demo.pit_online = v;
+        }
+        if let Some(v) = body.get("raw") {
+            self.demo.raw = v.as_i64().filter(|x| (RAW_MIN..=RAW_MAX).contains(x));
+            self.inputs.raw = self.demo.raw;
+        }
+        if let Some(v) = body.get("grams") {
+            self.demo.grams = v.as_i64();
+            if self.demo.grams.is_some() {
+                self.demo.raw = None;
+                self.inputs.raw = None;
+            }
+        }
+        if let Some(v) = body.get("estop").and_then(Value::as_bool) {
+            self.demo.estop = v;
+            self.inputs.estop = v;
+            if !v && self.fault == "Stop input active" {
+                self.fault.clear();
+            }
+        }
+        if let Some(v) = body.get("reset_edge").and_then(Value::as_bool) {
+            self.demo.reset_edge = v;
+        }
+        if let Some(s) = body.get("target").and_then(Value::as_str)
+            && let Some(ch) = s.chars().next()
+            && matches!(ch, 'A' | 'B' | 'C')
+        {
+            self.demo.target = ch;
+            self.target = ch;
+            self.graded = mono();
+        }
+        if let Some(v) = body.get("optical_adc") {
+            self.demo.optical_adc = v.as_u64().map(|x| x.min(1023) as u16);
+        }
+        if let Some(s) = body.get("s1").and_then(Value::as_str) {
+            self.demo.s1 = s.chars().take(24).collect();
+        }
+        if let Some(s) = body.get("s2").and_then(Value::as_str) {
+            self.demo.s2 = s.chars().take(24).collect();
+        }
+        if let Some(v) = body.get("optical_grade") {
+            self.demo.optical_grade = v.as_str().filter(|s| !s.is_empty()).map(str::to_string);
+        }
+        if let Some(s) = body.get("board").and_then(Value::as_str)
+            && !s.trim().is_empty()
+        {
+            self.demo.board = s.trim().chars().take(24).collect();
+        }
+        if let Some(v) = body.get("full").and_then(Value::as_bool) {
+            self.demo.full = v;
+            self.inputs.full = v;
+        }
+        if let Some(v) = body.get("stop").and_then(Value::as_bool) {
+            self.demo.stop = v;
+            if !v && self.fault == "Pit STOP or timeout" {
+                self.fault.clear();
+            }
+        }
+        if let Some(v) = body.get("pump_run").and_then(Value::as_bool) {
+            self.demo.pump_run = v;
+            if self.practice {
+                self.set_run(v, "demo panel");
+            }
+        }
+        if let Some(v) = body.get("fault_override") {
+            match v.as_str().map(str::trim) {
+                None | Some("") => {
+                    self.demo.fault_override = None;
+                    self.fault.clear();
+                    self.ack = false;
+                }
+                Some(msg) => {
+                    let msg: String = msg.chars().take(80).collect();
+                    self.demo.fault_override = Some(msg.clone());
+                    self.trip(&msg);
+                }
+            }
+        }
+        if let Some(v) = body.get("cpu") {
+            self.demo.cpu = v
+                .as_f64()
+                .filter(|x| x.is_finite() && (0.0..=100.0).contains(x));
+        }
+        if let Some(v) = body.get("ram") {
+            self.demo.ram = v
+                .as_f64()
+                .filter(|x| x.is_finite() && (0.0..=100.0).contains(x));
+        }
+        if let Some(v) = body.get("storage") {
+            self.demo.storage = v
+                .as_f64()
+                .filter(|x| x.is_finite() && (0.0..=100.0).contains(x));
+        }
+        if let Some(v) = body.get("temperature") {
+            self.demo.temperature = v
+                .as_f64()
+                .filter(|x| x.is_finite() && (0.0..=120.0).contains(x));
+        }
+        if let Some(v) = body.get("uptime") {
+            self.demo.uptime = v.as_u64();
+        }
+        if let Some(v) = body.get("gsm_connected").and_then(Value::as_bool) {
+            self.demo.gsm_connected = v;
+        }
+        if let Some(v) = body.get("gsm_sim_ready").and_then(Value::as_bool) {
+            self.demo.gsm_sim_ready = v;
+        }
+        if let Some(v) = body.get("gsm_registered").and_then(Value::as_bool) {
+            self.demo.gsm_registered = v;
+        }
+        if let Some(v) = body.get("gsm_signal").and_then(Value::as_u64) {
+            self.demo.gsm_signal = v.min(31) as u8;
+        }
+        if let Some(v) = body.get("gsm_delivered").and_then(Value::as_bool) {
+            self.demo.gsm_delivered = v;
+        }
+
+        if let Some(sample) = body.get("add_ntu").and_then(Value::as_object)
+            && let Some(ntu) = sample
+                .get("ntu")
+                .and_then(Value::as_f64)
+                .filter(|x| x.is_finite() && *x >= 0.0)
+        {
+            let batch = sample
+                .get("batch")
+                .and_then(Value::as_str)
+                .unwrap_or("DEMO")
+                .trim();
+            let jar = match sample
+                .get("jar")
+                .and_then(Value::as_str)
+                .and_then(|s| s.chars().next())
+            {
+                Some(ch @ ('A' | 'B' | 'C')) => ch,
+                _ => {
+                    let (a, b) = (self.limits.0.unwrap_or(20.0), self.limits.1.unwrap_or(60.0));
+                    if ntu < a {
+                        'A'
+                    } else if ntu <= b {
+                        'B'
+                    } else {
+                        'C'
+                    }
+                }
+            };
+            self.pending = None;
+            let _ = self.grade(jar, &format!("{ntu}"), batch);
+            if let Some(row) = self.rows.back_mut() {
+                row.confirmed = true;
+            }
+            self.pending = None;
+            self.demo.target = jar;
+        }
+        if body.get("clear_rows").and_then(Value::as_bool) == Some(true) {
+            self.rows.clear();
+        }
+
+        if self.practice {
+            self.simulate();
+            if self.demo.fault_override.is_none()
+                && !self.demo.estop
+                && !self.demo.stop
+                && self.demo.mega_online
+                && self.demo.uno_online
+                && self.demo.pit_online
+            {
+                let check = self.check();
+                if check.is_empty() {
+                    self.fault.clear();
+                }
+            }
+            self.guard();
+        }
+        Ok(json!(self.demo))
     }
 
     pub fn reset(&mut self) -> Result<(), CmdError> {

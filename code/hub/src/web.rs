@@ -74,8 +74,13 @@ static PAGE_FILES: [(&str, &str); 11] = embed!(
 #[path = "assistant.rs"]
 mod assistant;
 
-static UI_FILES: [(&str, &str); 4] =
-    embed!("ui/app.js", "ui/stations.js", "ui/tools.js", "ui/style.css");
+static UI_FILES: [(&str, &str); 5] = embed!(
+    "ui/app.js",
+    "ui/stations.js",
+    "ui/tools.js",
+    "ui/demo_panel.js",
+    "ui/style.css"
+);
 
 pub fn templates() -> minijinja::Environment<'static> {
     let mut env = minijinja::Environment::new();
@@ -191,6 +196,7 @@ enum Endpoint {
     Package,
     ManualNtu,
     AssignUsb,
+    Demo,
     Command,
     Grades,
     Export,
@@ -210,6 +216,7 @@ fn route(method: &Method, path: &str) -> Endpoint {
         "/logout" if post => Logout,
         "/api/manual-ntu" if post => ManualNtu,
         "/api/usb" if post => AssignUsb,
+        "/api/demo" if get || post => Demo,
         "/log.csv" if get => Grades,
         "/history.csv" if get => Export,
         p if get && p.starts_with("/ui/") => Static,
@@ -301,7 +308,7 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
     let open = matches!(
         endpoint,
         Endpoint::Page | Endpoint::Static | Endpoint::Login
-    ) || (is_local && matches!(endpoint, Endpoint::State | Endpoint::Signals));
+    ) || (is_local && matches!(endpoint, Endpoint::State | Endpoint::Signals | Endpoint::Demo));
     if !open {
         if disconnected {
             let allowed = is_local
@@ -370,6 +377,7 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
                 status(StatusCode::BAD_REQUEST)
             }
         }
+        Endpoint::Demo => demo_api(app, is_local, &method, &payload),
         Endpoint::Command => command(app, path.trim_start_matches('/'), &payload),
         Endpoint::Grades => {
             let root = app.hub.lock().map(|h| h.center.root.clone());
@@ -760,6 +768,26 @@ fn logout(app: &App, headers: &HeaderMap) -> Response {
         HeaderValue::from_static("session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"),
     );
     r
+}
+
+fn demo_api(app: &App, is_local: bool, method: &Method, body: &Map<String, Value>) -> Response {
+    if !is_local {
+        return status(StatusCode::FORBIDDEN);
+    }
+    let Ok(mut h) = app.hub.lock() else {
+        return status(StatusCode::SERVICE_UNAVAILABLE);
+    };
+    if method == Method::GET {
+        return json_ok(json!(h.center.demo));
+    }
+    match h.center.apply_demo(body) {
+        Ok(cfg) => json_ok(cfg),
+        Err(msg) => (
+            StatusCode::CONFLICT,
+            axum::Json(json!({"ok": false, "msg": msg})),
+        )
+            .into_response(),
+    }
 }
 
 fn command(app: &App, action: &str, body: &Map<String, Value>) -> Response {

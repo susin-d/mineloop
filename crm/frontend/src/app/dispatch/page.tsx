@@ -6,6 +6,7 @@ import { MessageSquare, Printer, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ReleaseGateBadge } from "@/components/ReleaseGateBadge";
 import { crmApi } from "@/lib/api";
+import { subscribeDemo } from "@/lib/demoStore";
 import type { BlockLot, Buyer, BuyerMatch, Order, Site } from "@/lib/types";
 
 export default function DispatchPage() {
@@ -21,13 +22,17 @@ export default function DispatchPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    crmApi
-      .listSites()
-      .then((list) => {
-        setSites(list);
-        if (list[0]) setSiteId(list[0].id);
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "Connect API to load dispatch"));
+    const loadSites = () => {
+      crmApi
+        .listSites()
+        .then((list) => {
+          setSites(list);
+          if (list[0]) setSiteId(list[0].id);
+        })
+        .catch((err) => setError(err instanceof Error ? err.message : "Connect API to load dispatch"));
+    };
+    loadSites();
+    return subscribeDemo(loadSites);
   }, []);
 
   const loadDispatchData = (sid: string) => {
@@ -45,7 +50,9 @@ export default function DispatchPage() {
   };
 
   useEffect(() => {
-    if (siteId) loadDispatchData(siteId);
+    if (!siteId) return;
+    loadDispatchData(siteId);
+    return subscribeDemo(() => loadDispatchData(siteId));
   }, [siteId]);
 
   const toggleLot = (lotId: string) => {

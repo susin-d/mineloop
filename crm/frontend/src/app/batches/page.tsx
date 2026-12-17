@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { PhotoProofUpload } from "@/components/PhotoProofUpload";
 import { VoiceInputField } from "@/components/VoiceInputField";
 import { crmApi } from "@/lib/api";
+import { subscribeDemo } from "@/lib/demoStore";
 import type { Batch, Site } from "@/lib/types";
 
 export default function BatchesPage() {
@@ -18,21 +19,29 @@ export default function BatchesPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    crmApi
-      .listSites()
-      .then((list) => {
-        setSites(list);
-        if (list[0]) setSiteId(list[0].id);
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "Connect API to load sites"));
+    const loadSites = () => {
+      crmApi
+        .listSites()
+        .then((list) => {
+          setSites(list);
+          if (list[0]) setSiteId(list[0].id);
+        })
+        .catch((err) => setError(err instanceof Error ? err.message : "Connect API to load sites"));
+    };
+    loadSites();
+    return subscribeDemo(loadSites);
   }, []);
 
   useEffect(() => {
     if (!siteId) return;
-    crmApi
-      .listBatches(siteId)
-      .then(setBatches)
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load batches"));
+    const load = () => {
+      crmApi
+        .listBatches(siteId)
+        .then(setBatches)
+        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load batches"));
+    };
+    load();
+    return subscribeDemo(load);
   }, [siteId]);
 
   const handleCreateBatch = async (e: React.FormEvent) => {

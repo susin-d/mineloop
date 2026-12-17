@@ -348,7 +348,7 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
     let mut configured: BTreeMap<String, Option<String>> = BTreeMap::new();
     let mut ports = (None, None, None);
 
-    let center = if monitor_only && !practice {
+    let mut center = if monitor_only && !practice {
         // Read-only USB monitor: ignore every live setting.
         Center::new(
             data.clone(),
@@ -426,6 +426,8 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
             false,
         )
     };
+    center.demo.can_toggle = monitor_only;
+    center.demo.active = practice;
     if center.disconnected {
         std::fs::create_dir_all(&data)
             .map_err(|e| format!("Cannot create {}: {e}", data.display()))?;

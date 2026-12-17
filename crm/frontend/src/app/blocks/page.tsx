@@ -6,6 +6,7 @@ import { ExternalLink, ShieldCheck, ShieldX } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ReleaseGateBadge } from "@/components/ReleaseGateBadge";
 import { crmApi } from "@/lib/api";
+import { subscribeDemo } from "@/lib/demoStore";
 import type { BlockLot, ProductClass, Site } from "@/lib/types";
 
 export default function BlocksAndQAPage() {
@@ -20,13 +21,17 @@ export default function BlocksAndQAPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    crmApi
-      .listSites()
-      .then((list) => {
-        setSites(list);
-        if (list[0]) setSiteId(list[0].id);
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "Connect API to load lots"));
+    const loadSites = () => {
+      crmApi
+        .listSites()
+        .then((list) => {
+          setSites(list);
+          if (list[0]) setSiteId(list[0].id);
+        })
+        .catch((err) => setError(err instanceof Error ? err.message : "Connect API to load lots"));
+    };
+    loadSites();
+    return subscribeDemo(loadSites);
   }, []);
 
   const reloadBlocks = (sid: string) => {
@@ -37,7 +42,9 @@ export default function BlocksAndQAPage() {
   };
 
   useEffect(() => {
-    if (siteId) reloadBlocks(siteId);
+    if (!siteId) return;
+    reloadBlocks(siteId);
+    return subscribeDemo(() => reloadBlocks(siteId));
   }, [siteId]);
 
   const handleAdvance = async (lot: BlockLot, target: "Curing" | "PendingTest") => {

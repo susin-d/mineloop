@@ -15,6 +15,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { mountAssistant } from "@/lib/assistant";
 import { crmApi } from "@/lib/api";
+import { subscribeDemo } from "@/lib/demoStore";
+import { HiddenDemoPanel } from "@/components/HiddenDemoPanel";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: LayoutGrid },
@@ -72,7 +74,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [openFaults, setOpenFaults] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const logoClicks = useRef<number[]>([]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        setDemoOpen((v) => !v);
+      } else if (e.key === "Escape") {
+        setDemoOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const handleBrandClick = () => {
+    const now = Date.now();
+    logoClicks.current = logoClicks.current.filter((t) => now - t < 2500);
+    logoClicks.current.push(now);
+    if (logoClicks.current.length >= 5) {
+      logoClicks.current = [];
+      setDemoOpen((v) => !v);
+    }
+  };
 
   useEffect(() => {
     crmApi
@@ -83,22 +110,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setSuperAdmin(res.user.is_super_admin);
       })
       .catch(() => setUserName(null));
-    // Bell badge: faults reported by site hubs and not yet cleared (read-only, D-27).
-    crmApi
-      .listSites()
-      .then(async (sites) => {
-        let total = 0;
-        for (const s of sites.slice(0, 5)) {
-          try {
-            const hubs = await crmApi.listHubHealth(s.id);
-            total += hubs.reduce((n, h) => n + h.open_faults.length, 0);
-          } catch {
-            // roles without hub access simply see no badge
+
+    const loadFaults = () => {
+      // Bell badge: faults reported by site hubs and not yet cleared (read-only, D-27).
+      crmApi
+        .listSites()
+        .then(async (sites) => {
+          let total = 0;
+          for (const s of sites.slice(0, 5)) {
+            try {
+              const hubs = await crmApi.listHubHealth(s.id);
+              total += hubs.reduce((n, h) => n + h.open_faults.length, 0);
+            } catch {
+              // roles without hub access simply see no badge
+            }
           }
-        }
-        setOpenFaults(total);
-      })
-      .catch(() => setOpenFaults(0));
+          setOpenFaults(total);
+        })
+        .catch(() => setOpenFaults(0));
+    };
+    loadFaults();
+    return subscribeDemo(loadFaults);
   }, []);
 
   useEffect(() => {
@@ -134,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="px-3 md:px-0">
         <div className="md:ml-frame md:flex md:gap-5 md:pr-5 print:block">
           <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:mx-0 md:h-dvh md:min-h-[400px] md:w-20 md:shrink-0 md:flex-col md:justify-start md:border-r md:border-[#ebe8f0] md:bg-transparent md:py-5 md:backdrop-blur-none lg:w-48 lg:px-4">
-            <Link href="/dashboard" aria-label="MineLoop" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
+            <Link href="/dashboard" aria-label="MineLoop" onClick={handleBrandClick} className="flex min-h-[44px] shrink-0 items-center gap-2.5">
               <MineLoopMark />
               <span className="md:max-lg:hidden text-xl font-medium tracking-tight">MineLoop</span>
             </Link>
@@ -287,6 +319,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
+      <HiddenDemoPanel open={demoOpen} onClose={() => setDemoOpen(false)} />
     </div>
   );
 }

@@ -26,6 +26,7 @@ import {
 } from "@/components/dashboard/Charts";
 import { SiteFeed } from "@/components/dashboard/SiteFeed";
 import { crmApi } from "@/lib/api";
+import { subscribeDemo } from "@/lib/demoStore";
 import type { DashboardSummary, Site } from "@/lib/types";
 
 function greeting(): string {
@@ -73,13 +74,17 @@ export default function DashboardPage() {
       .me()
       .then((r) => setFirstName(r.user.full_name.split(" ")[0] ?? null))
       .catch(() => setFirstName(null));
-    crmApi
-      .listSites()
-      .then((list) => {
-        setSites(list);
-        if (list[0]) setSiteId(list[0].id);
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "Connect the API to load sites"));
+    const loadSites = () => {
+      crmApi
+        .listSites()
+        .then((list) => {
+          setSites(list);
+          if (list[0]) setSiteId(list[0].id);
+        })
+        .catch((err) => setError(err instanceof Error ? err.message : "Connect the API to load sites"));
+    };
+    loadSites();
+    return subscribeDemo(loadSites);
   }, []);
 
   const load = useCallback(() => {
@@ -96,7 +101,11 @@ export default function DashboardPage() {
   useEffect(() => {
     load();
     const t = setInterval(load, 60_000);
-    return () => clearInterval(t);
+    const unsub = subscribeDemo(load);
+    return () => {
+      clearInterval(t);
+      unsub();
+    };
   }, [load]);
 
   const site = sites.find((s) => s.id === siteId);

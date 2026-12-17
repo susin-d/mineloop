@@ -138,7 +138,24 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     if sample || center.metrics.is_none() {
         center.metrics = Some(metrics(&center.root));
     }
-    let m = center.metrics.clone().unwrap_or_default();
+    let mut m = center.metrics.clone().unwrap_or_default();
+    if center.practice {
+        if let Some(v) = center.demo.cpu {
+            m.cpu = Some(round1(v));
+        }
+        if let Some(v) = center.demo.ram {
+            m.ram = Some(round1(v));
+        }
+        if let Some(v) = center.demo.storage {
+            m.storage = Some(round1(v));
+        }
+        if let Some(v) = center.demo.temperature {
+            m.temperature = Some(round1(v));
+        }
+        if let Some(v) = center.demo.uptime {
+            m.uptime = Some(v);
+        }
+    }
     let c: &Center = center;
     let mut p = Parts {
         c,

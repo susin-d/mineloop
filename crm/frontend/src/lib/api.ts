@@ -14,6 +14,26 @@ import type {
   QualityTest,
   Site,
 } from "./types";
+import {
+  demoAdvanceBlock,
+  demoBatches,
+  demoBlocks,
+  demoBuyerMatches,
+  demoBuyers,
+  demoCreateBatch,
+  demoCreateBlock,
+  demoCreateOrder,
+  demoDashboard,
+  demoEdgeDevices,
+  demoHubEvents,
+  demoHubHealth,
+  demoNotificationConfig,
+  demoOrders,
+  demoProductLines,
+  demoRecordQualityTest,
+  demoSites,
+  isDemoEnabled,
+} from "./demoStore";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
@@ -104,17 +124,23 @@ export const crmApi = {
     apiFetch<PublicPassport>(`/api/v1/public/passports/${encodeURIComponent(qrToken)}`),
 
   // Sites & Config
-  listSites: () => apiFetch<Site[]>("/api/v1/sites"),
+  listSites: () =>
+    isDemoEnabled() ? Promise.resolve(demoSites()) : apiFetch<Site[]>("/api/v1/sites"),
   listProductLines: (siteId: string) =>
-    apiFetch<ProductLine[]>(`/api/v1/sites/${siteId}/product-lines`),
+    isDemoEnabled()
+      ? Promise.resolve(demoProductLines())
+      : apiFetch<ProductLine[]>(`/api/v1/sites/${siteId}/product-lines`),
   listEdgeDevices: (siteId: string) =>
-    apiFetch<EdgeDevice[]>(`/api/v1/sites/${siteId}/edge-devices`),
+    isDemoEnabled()
+      ? Promise.resolve(demoEdgeDevices())
+      : apiFetch<EdgeDevice[]>(`/api/v1/sites/${siteId}/edge-devices`),
   provisionEdgeDevice: (siteId: string, deviceName: string) =>
     apiFetch<{ id: string; device_name: string; raw_api_key: string }>(
       `/api/v1/sites/${siteId}/edge-devices`,
       { method: "POST", body: JSON.stringify({ device_name: deviceName }) }
     ),
   getDashboard: (siteId: string, days = 7) => {
+    if (isDemoEnabled()) return Promise.resolve(demoDashboard(days));
     const tz = -new Date().getTimezoneOffset();
     return apiFetch<DashboardSummary>(
       `/api/v1/sites/${siteId}/dashboard?days=${days}&tz_offset_min=${tz}`
@@ -122,11 +148,15 @@ export const crmApi = {
   },
 
   // Site hubs: read-only (the CRM never commands site hardware, D-27)
-  listHubHealth: (siteId: string) => apiFetch<HubHealth[]>(`/api/v1/sites/${siteId}/iot/hubs`),
+  listHubHealth: (siteId: string) =>
+    isDemoEnabled()
+      ? Promise.resolve(demoHubHealth())
+      : apiFetch<HubHealth[]>(`/api/v1/sites/${siteId}/iot/hubs`),
   listHubEvents: (
     siteId: string,
     filter: { type?: string; projection?: string; deviceId?: string; limit?: number } = {}
   ) => {
+    if (isDemoEnabled()) return Promise.resolve(demoHubEvents(filter));
     const q = new URLSearchParams();
     if (filter.type) q.set("type", filter.type);
     if (filter.projection) q.set("projection", filter.projection);
@@ -135,7 +165,9 @@ export const crmApi = {
     return apiFetch<HubEvent[]>(`/api/v1/sites/${siteId}/iot/events?${q.toString()}`);
   },
   getNotificationConfig: (siteId: string) =>
-    apiFetch<NotificationConfig>(`/api/v1/sites/${siteId}/notification-config`),
+    isDemoEnabled()
+      ? Promise.resolve(demoNotificationConfig())
+      : apiFetch<NotificationConfig>(`/api/v1/sites/${siteId}/notification-config`),
   updateNotificationConfig: (
     siteId: string,
     payload: Omit<NotificationConfig, "id" | "site_id" | "updated_at">
@@ -160,7 +192,10 @@ export const crmApi = {
     ),
 
   // Batches
-  listBatches: (siteId: string) => apiFetch<Batch[]>(`/api/v1/sites/${siteId}/batches`),
+  listBatches: (siteId: string) =>
+    isDemoEnabled()
+      ? Promise.resolve(demoBatches())
+      : apiFetch<Batch[]>(`/api/v1/sites/${siteId}/batches`),
   createBatch: (
     siteId: string,
     payload: {
@@ -169,16 +204,20 @@ export const crmApi = {
       notes?: string | null;
     }
   ) =>
-    apiFetch<Batch>(`/api/v1/sites/${siteId}/batches`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    isDemoEnabled()
+      ? Promise.resolve(demoCreateBatch(payload))
+      : apiFetch<Batch>(`/api/v1/sites/${siteId}/batches`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   // Blocks & Release Gate
   listBlocks: (siteId: string, status?: string) =>
-    apiFetch<BlockLot[]>(
-      `/api/v1/sites/${siteId}/blocks${status ? `?status=${encodeURIComponent(status)}` : ""}`
-    ),
+    isDemoEnabled()
+      ? Promise.resolve(demoBlocks(status))
+      : apiFetch<BlockLot[]>(
+          `/api/v1/sites/${siteId}/blocks${status ? `?status=${encodeURIComponent(status)}` : ""}`
+        ),
   createBlock: (
     siteId: string,
     payload: {
@@ -190,10 +229,12 @@ export const crmApi = {
       notes?: string | null;
     }
   ) =>
-    apiFetch<BlockLot>(`/api/v1/sites/${siteId}/blocks`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    isDemoEnabled()
+      ? Promise.resolve(demoCreateBlock(payload))
+      : apiFetch<BlockLot>(`/api/v1/sites/${siteId}/blocks`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
   advanceBlock: (
     siteId: string,
     blockId: string,
@@ -204,10 +245,12 @@ export const crmApi = {
       notes?: string | null;
     }
   ) =>
-    apiFetch<BlockLot>(`/api/v1/sites/${siteId}/blocks/${blockId}/advance`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    isDemoEnabled()
+      ? Promise.resolve(demoAdvanceBlock(blockId, payload.target_stage))
+      : apiFetch<BlockLot>(`/api/v1/sites/${siteId}/blocks/${blockId}/advance`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
   recordQualityTest: (
     siteId: string,
     payload: {
@@ -221,24 +264,36 @@ export const crmApi = {
       notes?: string | null;
     }
   ) =>
-    apiFetch<QualityTest>(`/api/v1/sites/${siteId}/quality-tests`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    isDemoEnabled()
+      ? Promise.resolve(demoRecordQualityTest(payload))
+      : apiFetch<QualityTest>(`/api/v1/sites/${siteId}/quality-tests`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   // Buyers & Orders
-  listBuyers: (siteId: string) => apiFetch<Buyer[]>(`/api/v1/sites/${siteId}/buyers`),
+  listBuyers: (siteId: string) =>
+    isDemoEnabled()
+      ? Promise.resolve(demoBuyers())
+      : apiFetch<Buyer[]>(`/api/v1/sites/${siteId}/buyers`),
   matchBuyers: (siteId: string, blockId: string) =>
-    apiFetch<BuyerMatch[]>(
-      `/api/v1/sites/${siteId}/buyers/match?block_id=${encodeURIComponent(blockId)}`
-    ),
-  listOrders: (siteId: string) => apiFetch<Order[]>(`/api/v1/sites/${siteId}/orders`),
+    isDemoEnabled()
+      ? Promise.resolve(demoBuyerMatches())
+      : apiFetch<BuyerMatch[]>(
+          `/api/v1/sites/${siteId}/buyers/match?block_id=${encodeURIComponent(blockId)}`
+        ),
+  listOrders: (siteId: string) =>
+    isDemoEnabled()
+      ? Promise.resolve(demoOrders())
+      : apiFetch<Order[]>(`/api/v1/sites/${siteId}/orders`),
   createOrder: (
     siteId: string,
     payload: { buyer_id: string; block_ids: string[]; notes?: string | null }
   ) =>
-    apiFetch<Order>(`/api/v1/sites/${siteId}/orders`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    isDemoEnabled()
+      ? Promise.resolve(demoCreateOrder(payload))
+      : apiFetch<Order>(`/api/v1/sites/${siteId}/orders`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 };
