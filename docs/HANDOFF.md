@@ -4,6 +4,10 @@
 
 ---
 
+## Commit on main and station cards (2026-12-17)
+
+Work now goes straight to `main` ([D-60](DECISIONS.md)); topic branches and pull requests are used only on request. The Overview station cards in the USB monitor are fixed: a `.tiles a` rule had squeezed each card's name, port, reading and detail onto one line, so they now stack in a card with the name and arrow on top. Checked at desktop and phone widths; hub tests pass. On the bench, Windows sees the Mega (COM14), Uno (COM17) and the GSM modem's CH340 adapter (COM12). The Mega and Uno sent no reports while monitored, so they likely run older sketches: upload `mega_station1` and `uno_station2/uno_grader`. Set COM12 to Ignore after each hub start. Nothing writes the `modem.json` status the Health page reads, so GSM shows Unknown until a modem status reporter is added.
+
 ## USB monitoring (2026-12-16)
 
 D-58 supersedes the disconnected launcher below. [USB monitoring](../code/bench/README.md#usb-monitoring) lists ports and listens to identifiable devices without transmitting commands. Opening USB can reset a board. No hardware installation or live station verification took place. Next, review the Uno and ESP32-C6 reporting changes, then verify port identification, live reports, removal and watchdog behavior on an isolated bench under supervision.
@@ -120,7 +124,7 @@ Sizes, dosages, thresholds and mix proportions are deliberately **not** recorded
 ## How to Work in This Repo
 
 - **GitHub first ([D-22](DECISIONS.md)):** this repository is the source of truth. Pull `main` before you start, commit every change to design, decisions or code in the same session, and update this page's status and next tasks before you stop. Chats and external docs are drafts.
-- Branch from `main`, keep commits small, open a pull request for review. Do not push straight to `main`.
+- Pull `main`, edit and commit directly on `main`, keep commits small, and push `main` ([D-60](DECISIONS.md)). Use a branch and pull request only when asked.
 - Log every design choice in [`DECISIONS.md`](DECISIONS.md) with a new `D-XX` number; never renumber old entries.
 - Put measured numbers only in `research/` with a `PRF-XXX` ID; reports cite those IDs.
 - No phone numbers, SIM PINs, Wi-Fi passwords, quarry names or personal contacts in tracked files. Use `.env` (gitignored) and placeholders such as `+91XXXXXXXXXX`.

@@ -1,6 +1,6 @@
 <div class="tiles">
 {% for key in ["pit","mega","uno"] %}
-<a class="station" href="/{{key}}"><strong>↗</strong>{{pages[key]}}
+<a class="station" href="/{{key}}"><span class="station-head"><b>{{pages[key]}}</b><span aria-hidden="true">↗</span></span>
 <small id="{{key}}Port"></small><div class="metrics" id="{{key}}Value"></div><small id="{{key}}Detail"></small></a>
 {% endfor %}</div>
 {% include "ports.html" %}
