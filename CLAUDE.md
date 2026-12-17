@@ -6,7 +6,7 @@ Read [`AGENTS.md`](AGENTS.md) in full; it holds the binding project rules. The p
 
 - This repository (`github.com/susin-d/mineloop`, branch `main`) is the single source of truth for design, decisions, components, wiring, test plan, CRM spec, code and evidence ([D-22](docs/DECISIONS.md)). Claude Docs, chat answers, attachments and project notes are working drafts; when they disagree with the repository, the repository wins.
 - **Start every session** by pulling `main` and reading `AGENTS.md` and [`docs/HANDOFF.md`](docs/HANDOFF.md) before answering design or code questions.
-- **Always update the repository.** Any change made in a session to a decision, design, component, wiring, test, CRM spec or program is committed here in that same session: create a branch, keep commits small, push, and open a pull request. Do not leave changes only in a chat, an attachment or an external doc.
+- **Always update the repository.** Any change made in a session to a decision, design, component, wiring, test, CRM spec or program is committed here in that same session: edit and commit directly on `main`, keep commits small, and push `main` ([D-60](docs/DECISIONS.md)). Do not leave changes only in a chat, an attachment or an external doc.
 - **Code lives here:** programs go under `code/` (bench programs under `code/bench/`) with setup notes in the folder README.
 - **Log decisions** as new `D-XX` rows in [`docs/DECISIONS.md`](docs/DECISIONS.md); never renumber or rewrite old rows.
 - **Finish every session** by updating the status and next tasks in [`docs/HANDOFF.md`](docs/HANDOFF.md).
@@ -20,6 +20,6 @@ Read [`AGENTS.md`](AGENTS.md) in full; it holds the binding project rules. The p
 
 ## Git mechanics in Claude sessions
 
-- Never push to `main`; use a branch such as `docs/<topic>` or `code/<topic>`.
-- Open pull requests with the REST API (GraphQL is blocked): `gh api repos/susin-d/mineloop/pulls -f title='…' -f head='<branch>' -f base='main' -f body='…'`.
+- Always edit and commit on `main` ([D-60](docs/DECISIONS.md)): pull `main` first, commit there, and push `main`. Do not create topic branches or pull requests unless the user asks for one.
+- If a pull request is requested, open it with the REST API (GraphQL is blocked): `gh api repos/susin-d/mineloop/pulls -f title='…' -f head='<branch>' -f base='main' -f body='…'`.
 - Check links after adding or moving Markdown files.
