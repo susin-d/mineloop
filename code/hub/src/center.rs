@@ -197,7 +197,7 @@ impl Center {
             return c;
         }
         let why = if c.fault.is_empty() {
-            "Simulation".to_string()
+            "Demo".to_string()
         } else {
             c.fault.clone()
         };
@@ -528,7 +528,7 @@ impl Center {
         let _ = self.mega(n, raw, u8::from(self.inputs.estop), 0);
         let _ = self.uno(&format!("LINK {n} {}", self.target));
         let (full, run) = (self.inputs.full, self.run);
-        self.pit("NodeMCU", "simulation", n, full, run, false);
+        self.pit("NodeMCU", "demo", n, full, run, false);
         self.signal("Pit", "TX", if self.run { "run" } else { "stop" });
     }
 
