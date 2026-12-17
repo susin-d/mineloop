@@ -114,6 +114,7 @@ pub fn receive(c: &mut Center, name: &str, line: &str, port: &str) -> bool {
             seq = Some(n);
             c.raw = (-8_388_608 < raw && raw < 8_388_607).then_some(raw);
             c.estop = Some(&m[3] == "1");
+            c.reset_edge = Some(&m[4] == "1");
             detail = format!("#{n} raw {raw}, stop {}, reset {}", &m[3], &m[4]);
         }
         "Uno" => {

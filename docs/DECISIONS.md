@@ -62,3 +62,4 @@ Each decision gets the next `D-XX` number and is never renumbered. To change a d
 | D-69 | 2026-12-17 | Keep USB connections and port assignments on Overview only. | Signals and Health can focus on traffic and diagnostics. | Accepted |
 | D-70 | 2026-12-17 | Allow one session-only GSM adapter on the local USB monitor after explicit confirmation. Use the GSM library and shared modem lock for status queries. Show SIM, network and signal on Health. | Keep station ports receive-only and SMS delivery configuration separate. | Accepted |
 | D-71 | 2026-12-17 | Hide the routine USB read-only badge. | Keep the header clear while preserving GSM and bench status. | Accepted |
+| D-72 | 2026-12-17 | Group hub health checks by station and show them beside station readings. Label optional parts and show Unknown where feedback is missing. | Separate controller reports from physical verification and clear stale component readings on hub connection loss. | Accepted |

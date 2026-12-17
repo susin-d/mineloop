@@ -95,6 +95,7 @@ pub struct Center {
     pub pump: Option<&'static str>,
     pub level: Option<&'static str>,
     pub raw: Option<i64>,
+    pub reset_edge: Option<bool>,
     pub estop: Option<bool>,
     pub stop: Option<bool>,
     pub board: String,
@@ -165,6 +166,7 @@ impl Center {
             pump: None,
             level: None,
             raw: None,
+            reset_edge: None,
             estop: None,
             stop: None,
             board: "Pit node".into(),
@@ -440,6 +442,7 @@ impl Center {
             "RX",
             &format!("#{n} raw {raw}, stop {estop}, reset {reset}"),
         );
+        self.reset_edge = Some(reset == 1);
         self.estop = Some(estop == 1);
         self.raw = (RAW_MIN < raw && raw < RAW_MAX).then_some(raw);
         if estop == 1 || self.raw.is_none() {

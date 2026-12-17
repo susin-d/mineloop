@@ -1,7 +1,3 @@
 {% extends "station.html" %}
-{% block readings %}<dl class="pump-state">
-<div><dt>Level probe</dt><dd id="level"></dd></div>
-<div><dt>Stop input</dt><dd id="stopInput"></dd></div>
-</dl>{% endblock %}
 {% block controls %}<div class="row"><button class="go" id="run" data-act="pit/run">Start pump</button>
 <button data-act="pit/stop">Stop pump</button></div>{% endblock %}

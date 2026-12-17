@@ -4,6 +4,10 @@
 
 ---
 
+## Station component status (2026-12-17)
+
+Each station lists its own components (D-72). Verified offline views in the browser and exercised the renderer with simulator state. Next, compare live board feedback with the component rows during an authorized bench check. Optional hardware is listed for reference only.
+
 ## Dashboard header (2026-12-17)
 
 Removed the USB read-only badge (D-71). Next, check the header after restarting the rebuilt hub.

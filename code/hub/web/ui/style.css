@@ -399,14 +399,28 @@ nav a[aria-current] i {
   color: #493980;
   font-weight: 600;
 }
-.pump-state {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
+#stationParts {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  max-height: none;
 }
-.pump-state dd {
-  margin: 4px 0;
-  font-weight: 600;
+#stationParts li {
+  display: grid;
+  grid-template-columns: minmax(145px, 1fr) 2fr auto;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 13px 0;
+  border-top: 1px solid #e6e5ec;
+  font-size: 14px;
+}
+#stationParts span {
+  color: #565e71;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  #stationParts li { grid-template-columns: 1fr auto; }
+  #stationParts span { grid-area: 2 / 1 / 3 / -1; }
 }
 .tiles {
   display: grid;

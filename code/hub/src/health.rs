@@ -93,6 +93,7 @@ pub fn metrics(root: &Path) -> Metrics {
 struct Parts<'a> {
     c: &'a Center,
     now: f64,
+    station: Option<&'static str>,
     list: Vec<Value>,
 }
 
@@ -112,7 +113,7 @@ impl Parts<'_> {
             detail = "No current frames".into();
         }
         self.list
-            .push(json!({"name": name, "status": status, "detail": detail, "at": at}));
+            .push(json!({"station": self.station, "name": name, "status": status, "detail": detail, "at": at}));
     }
 
     fn unknown(&mut self, name: &str, detail: &str) {
@@ -142,6 +143,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
     let mut p = Parts {
         c,
         now,
+        station: None,
         list: vec![],
     };
 
@@ -190,6 +192,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         ("Mega", "Arduino Mega"),
         ("Uno", "Arduino Uno"),
     ] {
+        p.station = Some(key);
         let detail = if c.fresh(key) {
             "Current report"
         } else {
@@ -197,6 +200,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         };
         p.add(name, "Healthy", detail, Some(key));
     }
+    p.station = Some("Pit");
     p.add(
         "Level probe",
         "Warning",
@@ -206,10 +210,10 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         ),
         Some("Pit"),
     );
-    if c.stop == Some(true) {
-        p.add("Tactile STOP", "Fault", "Pressed", Some("Pit"));
-    } else {
-        p.add("Tactile STOP", "Unknown", "No input", Some("Pit"));
+    match c.stop {
+        Some(true) => p.add("Tactile STOP", "Fault", "Pressed", Some("Pit")),
+        Some(false) => p.add("Tactile STOP", "Healthy", "Released", Some("Pit")),
+        None => p.unknown("Tactile STOP", "No switch feedback"),
     }
     let relay_ok = c.disconnected || (c.pump == Some("on")) == c.run;
     p.add(
@@ -225,6 +229,9 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         p.unknown("Feed pump", &format!("No flow feedback · request {req}"));
     }
     p.unknown("Check valve", "No feedback sensor");
+    p.unknown("Power cutoff", "Hardwired E-stop · no isolation feedback");
+    p.unknown("12 V supply", "No voltage telemetry");
+    p.station = Some("Mega");
     let raw = c.raw.map_or("None".to_string(), |r| r.to_string());
     p.add(
         "HX711",
@@ -233,19 +240,23 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         Some("Mega"),
     );
     p.unknown("Load cell", "Uncalibrated · bridge integrity unverified");
-    let estop = c.estop == Some(true);
-    p.add(
-        "E-stop sense",
-        if estop { "Fault" } else { "Healthy" },
-        if estop { "Open" } else { "Closed" },
-        Some("Mega"),
-    );
-    p.unknown(
-        "Power cutoff",
-        "Mechanical isolation requires physical inspection",
-    );
-    p.unknown("Reset button", "D4 · momentary input");
+    match c.estop {
+        Some(true) => p.add("E-stop sense", "Fault", "Open", Some("Mega")),
+        Some(false) => p.add("E-stop sense", "Healthy", "Closed", Some("Mega")),
+        None => p.unknown("E-stop sense", "No contact report"),
+    }
+    if c.reset_edge == Some(true) && c.fresh("Mega") {
+        p.add(
+            "Reset button",
+            "Healthy",
+            "Press detected in latest frame",
+            Some("Mega"),
+        );
+    } else {
+        p.unknown("Reset button", "Momentary input · no current press event");
+    }
     p.unknown("Alarm LED", "No feedback sensor");
+    p.station = Some("Uno");
     let outlet = c.outlet.map_or("—".to_string(), |o| o.to_string());
     let outlet_ok = c.disconnected || c.outlet == Some(c.target);
     let detail = if c.disconnected {
@@ -280,6 +291,7 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         p.unknown("Manual reading", "No grade requested");
     }
 
+    p.station = None;
     // A dashboard assignment takes precedence over the external status file.
     let modem = c.gsm.clone().or_else(|| {
         read_json(&c.root.join("modem.json")).filter(|m| {

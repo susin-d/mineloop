@@ -317,6 +317,10 @@ setInterval(() => {
   if (active && Date.now() - last > 4000) {
     put("notice", "Connection lost · stale readings · check equipment locally");
     document.body.classList.add("stale");
+    if (el("stationParts")) {
+      el("stationParts").replaceChildren();
+      put("componentTime", "Status unavailable · connection lost");
+    }
     document
       .querySelectorAll("#panel button")
       .forEach(
