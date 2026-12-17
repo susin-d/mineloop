@@ -70,3 +70,4 @@ Each decision gets the next `D-XX` number and is never renumbered. To change a d
 | D-77 | 2026-12-17 | Use the full viewport width for the CRM workspace from tablet size upward. | Remove outer gutters while retaining mobile content padding and public page widths. | Accepted |
 | D-78 | 2026-12-17 | Show station-specific sensor readings separately from component badges. Accept TFT scale and optical test reports only in USB monitor mode. | Preserve manual grading and distinguish raw, calibrated, missing and unmeasured values. | Accepted |
 | D-79 | 2026-12-17 | Extend D-77 to full viewport height with a flush frame and sticky navigation. | Remove outer vertical gaps while preserving mobile bottom navigation clearance. | Accepted |
+| D-80 | 2026-12-17 | Mirror the eight laptop dashboard views in CRM Site hubs using existing read-only reports. | Keep equipment operations and unsynced diagnostics on the laptop under D-27. | Accepted |

@@ -4,6 +4,10 @@
 
 ---
 
+## CRM Site hubs (2026-12-17)
+
+D-80 adds eight monitoring views. TypeScript, ESLint and mocked navigation passed. Next, verify signed-in site data and laptop links on the hub machine. Station charts use site events across devices. Local-only readings require the laptop dashboard.
+
 ## Station sensor readings (2026-12-17)
 
 Verified all station pages offline and exercised sample serial frames in isolation (D-78). Next, compare [station readings](../code/hub/README.md#station-sensor-readings) with the attached boards when available. The local TFT sketch is separate from the standard Mega control firmware.
