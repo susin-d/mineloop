@@ -402,7 +402,9 @@ async fn dispatch(app: &Arc<App>, ip: IpAddr, secure: bool, req: Request) -> Res
 
 fn page(app: &App, practice: bool, path: &str) -> Response {
     let slug = path.trim_start_matches('/');
-    if practice || !PAGES.iter().any(|(k, _)| *k == slug) {
+    // Demo mode (D-84) serves the same pages over the practice simulator.
+    let _ = practice;
+    if !PAGES.iter().any(|(k, _)| *k == slug) {
         return status(StatusCode::NOT_FOUND);
     }
     let pages: Vec<(String, String)> = PAGES
