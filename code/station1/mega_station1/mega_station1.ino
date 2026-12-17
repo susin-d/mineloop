@@ -14,13 +14,16 @@
 //
 // Serial Monitor 9600 baud, line ending "Newline":
 //   t     -> tare (tray empty)
-//   c500  -> calibrate with 500 g on the tray (use your known weight)
+//   c500  -> calibrate with 500 g on the tray (use your known weight);
+//            the factor is saved in EEPROM, so it survives a reset
+//   x     -> forget the saved calibration
 //   d     -> debug on/off: one [dbg] line per reading
 //   s     -> print a one-off status report
 //   ?     -> list the commands
 // Debug lines start with "[dbg]" so the hub's parser ignores them.
 
 #include "HX711.h"
+#include <EEPROM.h>
 #include <Adafruit_GFX.h>
 #include <MCUFRIEND_kbv.h>
 
@@ -28,8 +31,13 @@ const int DT_PIN     = 22;
 const int SCK_PIN    = 23;
 const int BUTTON_PIN = 24;
 
-// After calibrating once, paste the printed number here and upload again.
+// Calibration factor. 0 = use the one saved in EEPROM by the c command.
+// A non-zero number here overrides EEPROM.
 float calibrationFactor = 0;
+
+// EEPROM layout: 4-byte marker, then the float factor.
+const int      EE_ADDR  = 0;
+const uint32_t EE_MAGIC = 0x4D4C5331;   // "MLS1"
 
 // Screen orientation: 0/2 = portrait 240 x 320, 1/3 = landscape 320 x 240.
 // 2 = portrait, upside down from 0. The layout adapts to either.
@@ -71,6 +79,27 @@ unsigned long readCount = 0;
 
 const char* const STATUS_NAMES[] = {"empty", "filling", "nearly full", "full"};
 
+bool loadCalibration() {
+  uint32_t magic;
+  float f;
+  EEPROM.get(EE_ADDR, magic);
+  EEPROM.get(EE_ADDR + sizeof(magic), f);
+  if (magic != EE_MAGIC || isnan(f) || f == 0) return false;
+  calibrationFactor = f;
+  return true;
+}
+
+void saveCalibration() {
+  EEPROM.put(EE_ADDR, EE_MAGIC);
+  EEPROM.put(EE_ADDR + sizeof(EE_MAGIC), calibrationFactor);
+}
+
+void clearCalibration() {
+  EEPROM.put(EE_ADDR, (uint32_t)0);
+  calibrationFactor = 0;
+  scale.set_scale(1.0);
+}
+
 int freeRam() {
   extern int __heap_start, *__brkval;
   int v;
@@ -80,7 +109,8 @@ int freeRam() {
 void printHelp() {
   Serial.println(F("Commands (Newline line ending):"));
   Serial.println(F("  t      tare (tray empty)"));
-  Serial.println(F("  c500   calibrate with a known weight in grams"));
+  Serial.println(F("  c500   calibrate with a known weight in grams (saved)"));
+  Serial.println(F("  x      forget the saved calibration"));
   Serial.println(F("  d      debug on/off"));
   Serial.println(F("  s      status report"));
   Serial.println(F("  ?      this list"));
@@ -151,7 +181,7 @@ void drawWeight(float grams, bool calibrated, long delta) {
     tft.print(delta);
     tft.setTextColor(GREY);
     tft.setCursor(14, 126);
-    tft.print("Serial: t, c500");
+    tft.print("Serial: c500");
     return;
   }
   long g = (long)(grams + (grams >= 0 ? 0.5 : -0.5));
@@ -260,6 +290,14 @@ void setup() {
     }
     delay(50);
   }
+  if (calibrationFactor != 0) {
+    Serial.println(F("Calibration from the code."));
+  } else if (loadCalibration()) {
+    Serial.print(F("Calibration loaded from EEPROM: "));
+    Serial.println(calibrationFactor, 2);
+  } else {
+    Serial.println(F("Not calibrated: send t, then c500 with 500 g on the tray."));
+  }
   if (calibrationFactor != 0) scale.set_scale(calibrationFactor);
   doTare();
   printHelp();
@@ -281,6 +319,10 @@ void loop() {
       Serial.print(F("Debug "));
       Serial.println(debugOn ? F("on") : F("off"));
       if (debugOn) Serial.println(F("[dbg] ms, raw, delta, grams, state, button, loop_ms"));
+    } else if (cmd == "x") {
+      clearCalibration();
+      Serial.println(F("Saved calibration cleared."));
+      lastShown = -99999;
     } else if (cmd == "s") {
       printStatus();
     } else if (cmd == "?" || cmd == "h") {
@@ -302,8 +344,10 @@ void loop() {
         } else {
           calibrationFactor = reading / known;
           scale.set_scale(calibrationFactor);
-          Serial.print(F("Calibrated. Put this in the code: calibrationFactor = "));
+          saveCalibration();
+          Serial.print(F("Calibrated and saved: calibrationFactor = "));
           Serial.println(calibrationFactor, 2);
+          Serial.println(F("Weight is shown in grams now; t re-zeros it."));
           lastShown = -99999;
         }
       }
