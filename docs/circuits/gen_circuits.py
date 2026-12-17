@@ -189,10 +189,10 @@ def station1():
     s.block(70, 110, 320, 520, "Arduino Mega 2560", "Station 1 · mega_station1.ino")
     s.block(96, 170, 268, 150, "2.4\" MCUFRIEND TFT shield", "plugs straight onto the Mega header",
             fill="#EEF2FF", stroke="#6366F1", dash=True)
-    s.text(230, 236, "uses D2–D9 and A0–A4", 12, "#3730A3", "middle", 600)
+    s.text(230, 236, "uses pins 2–9 and A0–A4", 12, "#3730A3", "middle", 600)
     s.text(230, 256, "shows weight, bag fill and status", 11, "#475569", "middle")
     s.text(230, 296, "(no separate wiring)", 11, "#475569", "middle", italic=True)
-    m = s.pins(390, 400, ["5V", "GND", "D22", "D23", "D24", "GND "], "R", 34)
+    m = s.pins(390, 400, ["5V", "GND", "22", "23", "24", "GND "], "R", 34)
 
     s.block(600, 360, 200, 230, "HX711", "24-bit load-cell amplifier", fill="#ECFDF5", stroke="#059669")
     hl = s.pins(600, 400, ["VCC", "GND", "DT", "SCK"], "L", 34)
@@ -200,8 +200,8 @@ def station1():
 
     s.wire([m["5V"], hl["VCC"]], C["v5"], label="5 V")
     s.wire([m["GND"], hl["GND"]], C["gnd"])
-    s.wire([m["D22"], hl["DT"]], C["sig"], label="DATA (DT)")
-    s.wire([m["D23"], hl["SCK"]], C["sig"], label="CLOCK (SCK)")
+    s.wire([m["22"], hl["DT"]], C["sig"], label="DATA (DT)")
+    s.wire([m["23"], hl["SCK"]], C["sig"], label="CLOCK (SCK)")
 
     # load cell
     s.add('<rect x="960" y="360" width="250" height="160" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>')
@@ -220,7 +220,7 @@ def station1():
     s.text(850, 538, "B−, B+ not used", 11, "#64748B")
 
     # button
-    s.wire([m["D24"], (470, 536), (470, 690), (500, 690)], C["sig"], label="D24 (INPUT_PULLUP)", lpos=(452, 529))
+    s.wire([m["24"], (470, 536), (470, 690), (500, 690)], C["sig"], label="pin 24 (INPUT_PULLUP)", lpos=(452, 529))
     s.button(500, 690, "Tare button (momentary)")
     s.wire([(560, 690), (590, 690)], C["gnd"])
     s.gnd(590, 690)
@@ -233,7 +233,7 @@ def station1():
             fill="#F5F3FF", stroke="#7C3AED")
 
     s.notes(840, 100, 400, 236, "Wiring notes", [
-        "Pins follow the committed sketch (TFT build).",
+        "Pins follow the bench build and its sketch (TFT shield).",
         "Load-cell colours vary by seller: confirm on the",
         "  cell's label. Negative reading under load → swap A+/A−.",
         "Bolt one end of the bar to the base; the tray",
@@ -241,14 +241,14 @@ def station1():
         "Serial 9600 baud, Newline: t = tare (tray empty),",
         "  c<grams> = calibrate with a known weight.",
         "Paste the printed factor into calibrationFactor.",
-        "Button on D24 tares the scale.",
+        "Button on pin 24 tares the scale.",
     ])
-    s.notes(640, 620, 600, 148, "⚠ Doc mismatch to resolve", [
-        "code/BENCH-WIRING.md lists HX711 on D2/D3, restart button D4,",
-        "  E-stop sense D5 and alarm LED D8 (hub-control firmware).",
-        "Those pins sit under the TFT shield, and this sketch has no",
-        "  E-stop sense or alarm LED. Pick one and update the other doc.",
-    ], warn=True)
+    s.notes(640, 620, 600, 148, "Mega pin numbering", [
+        "Mega pins are numbered 22, 23, 24 on the double header (no D prefix).",
+        "5V and GND come from the two ends of the double header, because",
+        "  the TFT shield covers pins 2–9, A0–A4 and the power header.",
+        "No E-stop sense or alarm LED in this build: the E-stop cut is hard-wired.",
+    ])
     s.legend(820, [(C["v5"], "5 V", False), (C["gnd"], "GND", False), (C["sig"], "Signal", False),
                    (C["lc_w"], "Load-cell bridge", False), (C["usb"], "USB", False)])
     return s

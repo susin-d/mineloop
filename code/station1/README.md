@@ -2,16 +2,17 @@
 
 [← Code](../README.md) · [Bench wiring](../BENCH-WIRING.md) · [Hub](../hub/README.md)
 
-[`mega_station1`](mega_station1/mega_station1.ino) runs on the Arduino Mega 2560. It reads the HX711 load-cell bridge, the normally-closed E-stop sense and the D4 reset button. It has no software actuator command.
+[`mega_station1`](mega_station1/mega_station1.ino) runs on the Arduino Mega 2560 with a 2.4" MCUFRIEND TFT shield. It reads the HX711 load-cell bridge and shows the bag weight, fill bar and calibration status on the screen.
+
+The shield plugs onto pins 2–9, A0–A4 and the power header, so the other parts use the 2×18 double header at the far end. Mega pins are numbered (22, 23, 24), with no D prefix.
 
 | Pin | Use |
 | --- | --- |
-| D2 / D3 | HX711 DATA / CLOCK |
-| D4 | Reset button (momentary, to GND) |
-| D5 | E-stop sense (NC, opens on trip or wire break) |
-| D8 | Alarm LED |
+| 22 / 23 | HX711 DT / SCK |
+| 5V / GND (double-header ends) | HX711 VCC / GND |
+| 24 | Tare button (momentary, to GND) |
 
-Serial at **115200 baud**. Every 250 ms it sends `<seq>,<raw counts>,<stop 0/1>,<reset edge 0/1>`. A received `H` is the hub heartbeat; the alarm LED lights while it is missing for 3 s. Raw counts are uncalibrated.
+There is no E-stop sense input or alarm LED in this build. Serial is **9600 baud** with *Newline* line endings: `t` tares (tray empty) and `c<grams>` calibrates with a known weight, for example `c500`. Paste the printed factor into `calibrationFactor` and upload again. In the hub's USB monitor, assign this port to **Mega TFT**. Wiring diagram: [Station 1](../../docs/circuits/station1-mega-dewatering.svg).
 
 ```sh
 arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 code/station1/mega_station1

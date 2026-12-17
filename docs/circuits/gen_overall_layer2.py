@@ -279,7 +279,6 @@ def load_cell(x, y):
     r(x - 6, y + H + 10, 64, 8, "#94A3B8", "#475569", 1, 0.8)
     r(x + 92, y - 10, 64, 8, "#94A3B8", "#475569", 1, 0.8)
     ln(x + 110, y - 2, x + 110, y, "#4B5563", 6)
-    t(x + 124, y - 14, "tray plate", 7, "#64748B", "middle")
     # cable exits the free end
     a(f'<path d="M{x + W},{y + 13} q12,0 14,-10" fill="none" stroke="#1F2937" stroke-width="4" '
       f'stroke-linecap="round"/>')
@@ -594,7 +593,7 @@ def column_a():
     r(14, 400, 402, 34, "#FEF2F2", "#FCA5A5", 6, 1)
     t(24, 414, "Safety rule: the E-stop breaks 12V+ directly, independent of software (D-15, D-40).", 8.8,
       RED, "start", 700)
-    t(24, 427, "A spare E-stop contact feeds Mega D5 (sense) so the hub latches SAFE.", 8.8, GREY)
+    t(24, 427, "The Mega TFT build has no E-stop sense input; the cut is hard-wired only.", 8.8, GREY)
     notes(14, 444, 402, "Protocol & Variants:", [
         ("• Wi-Fi HTTP poll (1 Hz): GET /node/pit → {\"pump\":\"run\"|\"stop\"}", GREY),
         ("• Uno backup (uno_pit, USB --pit-uno): relay D7, probe D2, 3 s WD", GREY),
@@ -605,61 +604,121 @@ def column_a():
     a("</g>")
 
 
-def column_b():
-    card(472, 430, "#F0FDFA", "#99F6E4", "CIRCUIT B · STATION 1 (DEWATERING & SAFETY)", "#115E59")
-    a('<g transform="translate(472,318)">')
-    mg = arduino_mega_flipped(16, 18)
-    caption(352, 64, "Arduino Mega 2560", "mega_station1 · USB 1")
-    t(352, 86, "(drawn rotated 180°)", 7, "#64748B", "middle")
-    hx = hx711(30, 214, top=("VCC", "GND", "SCK", "DT"))
-    lc = load_cell(20, 322)
-    caption(95, 386, "4-wire bar load cell", None)
-    bt = tact_button(196, 238)
-    t(226, 258, "Restart", 8, "#0F172A", "start", 700)
-    cb = contact_block(266, 236)
-    t(300, 258, "E-stop", 8, "#0F172A", "start", 700)
-    t(300, 268, "sense", 8, "#0F172A", "start", 700)
-    ld = led_and_resistor(362, 232)
-    t(372, 292, "Alarm LED", 8, "#0F172A", "start", 700)
-    t(372, 254, "1 kΩ", 6.5, "#92400E", "start", 700)
+def mega_tft(x, y):
+    """Mega 2560 (blue clone, USB on the left) with the 2.4" TFT shield on the Uno-style headers.
+    Only the 2x18 double header at the right end stays free; Mega pins are numbered (22, 23, 24), no D prefix."""
+    W, H = 250, 131
+    r(x, y, W, H, "url(#pcbNavy)", "#0B1F4D", 6, 1.2)
+    r(x - 12, y + 18, 32, 32, "url(#metal)", "#6B7280", 2, 0.8)               # USB-B
+    r(x - 8, y + H - 44, 26, 26, "#111827", "#000", 2)                         # barrel jack
+    for hx, hy in [(x + W - 34, y + 10), (x + W - 34, y + H - 10)]:
+        c(hx, hy, 3.4, "#F8FAFC", "#B0BEC5", 0.6)
+    t(x + 200, y + 72, "MEGA", 12, "#E0E7FF", "middle", 800, f' transform="rotate(-90 {x + 200} {y + 66})"')
+    t(x + 214, y + 72, "2560", 7, "#C7D2FE", "middle", 700, f' transform="rotate(-90 {x + 214} {y + 66})"')
+    r(x + 176, y + 92, 12, 12, "#E5E7EB", "#6B7280", 1)
+    c(x + 182, y + 98, 3.5, "#DC2626")
+    c(x + 180, y + 30, 2, "#22C55E")
+    t(x + 186, y + 32, "ON", 5, "#E0E7FF", "start", 700)
+    # 2x18 double header: row 0 = 5V, rows 1..16 = 22/23 .. 52/53, row 17 = GND
+    xi, xo = x + W - 20, x + W - 12
+    header(xi, y + 10, 18, 6.6, vertical=True)
+    header(xo, y + 10, 18, 6.6, vertical=True)
+    pins = {"5V": (xo, y + 10), "5Vi": (xi, y + 10), "GND": (xo, y + 10 + 17 * 6.6), "GNDi": (xi, y + 10 + 17 * 6.6)}
+    for k in range(1, 17):
+        py = y + 10 + k * 6.6
+        pins[str(20 + 2 * k)] = (xi, py)
+        pins[str(21 + 2 * k)] = (xo, py)
+    t(xi - 5, y + 12, "5V", 4.8, "#FDE68A", "end", 700)
+    t(xi - 5, y + 12 + 6.6, "22", 4.8, "#FDE68A", "end", 700)
+    t(xi - 5, y + 12 + 13.2, "24", 4.8, "#FDE68A", "end", 700)
+    t(xi - 5, y + 12 + 6.6 * 8, "36", 4.8, "#C7D2FE", "end")
+    t(xi - 5, y + 12 + 6.6 * 16, "52", 4.8, "#C7D2FE", "end")
+    t(xi - 5, y + 12 + 6.6 * 17, "GND", 4.8, "#FDE68A", "end", 700)
+    # TFT shield on the Uno-style headers (covers pins 2-9 and A0-A4)
+    r(x - 4, y - 6, 172, H + 12, "#D62828", "#7F1D1D", 3, 1.2)
+    for k in range(22):
+        c(x + 2 + k * 7.6, y - 2, 1.2, "#D4AF37")
+        c(x + 2 + k * 7.6, y + H + 2, 1.2, "#D4AF37")
+    r(x + 6, y + 4, 152, H - 8, "#111827", "#000", 3)
+    r(x + 12, y + 10, 140, H - 20, "#1D4ED8", rx=1)
+    r(x + 12, y + 10, 140, 16, "#BFDBFE", rx=1)
+    t(x + 82, y + 21, "Empty – waiting", 7, "#1E3A8A", "middle", 700)
+    r(x + 22, y + 40, 120, 12, "none", "#E0E7FF", 0, 0.8)
+    t(x + 22, y + 37, "0 g", 5, "#E0E7FF")
+    t(x + 142, y + 37, "2000 g", 5, "#E0E7FF", "end")
+    t(x + 82, y + 70, "Geotube bag weight", 7, "#E0E7FF", "middle")
+    t(x + 82, y + 82, "Not calibrated yet", 7, "#E0E7FF", "middle")
+    t(x + 82, y + 94, "Serial: t, c500", 7, "#E0E7FF", "middle")
+    r(x + 12, y + H - 22, 140, 12, "#3B82F6", rx=1)
+    t(x + 82, y + H - 13, "MineLoop  Station 1", 6, "#FFFFFF", "middle", 700)
+    return pins
 
-    v5, gt = mg["T5V"], mg["TGND"]
-    wire([v5, (v5[0], 6), (8, 6), (8, 196), (hx["VCC"][0], 196), hx["VCC"]], W5, label="5V", lpos=(60, 6))
-    wire([gt, (gt[0], 11), (12, 11), (12, 190), (hx["GND"][0], 190), hx["GND"]], WG)
-    d2, d3 = mg["D2"], mg["D3"]
-    wire([d3, (d3[0], 188), (hx["SCK"][0], 188), hx["SCK"]], WS)
-    wire([d2, (d2[0], 198), (hx["DT"][0], 198), hx["DT"]], WS)
+
+def hx711_v(x, y, left=("VCC", "SCK", "DT", "GND"), right=("E+", "E−", "A−", "A+", "B−", "B+")):
+    """HX711 breakout standing upright: 4-pin MCU header on the left, 6-pin bridge header on the right."""
+    W, H = 58, 100
+    r(x, y, W, H, "url(#pcbGreen)", "#14532D", 3, 1)
+    r(x + 18, y + 36, 22, 30, "#111827", rx=1)
+    for k in range(6):
+        ln(x + 15, y + 39 + k * 4.6, x + 18, y + 39 + k * 4.6, "#9CA3AF", 0.8)
+        ln(x + 40, y + 39 + k * 4.6, x + 43, y + 39 + k * 4.6, "#9CA3AF", 0.8)
+    t(x + 29, y + 96, "HX711", 6, "#D1D5DB", "middle", 700)
+    r(x + 22, y + 74, 14, 8, "#A16207", rx=1)
+    lp = header(x + 6, y + 18, 4, 14, vertical=True)
+    rp = header(x + W - 6, y + 12, 6, 14, vertical=True)
+    pins = {}
+    for nm, p in zip(left, lp):
+        pins[nm] = p
+        t(p[0] + 6, p[1] + 2, nm, 4.8, "#FFFFFF", "start", 700)
+    for nm, p in zip(right, rp):
+        pins[nm] = p
+        t(p[0] - 6, p[1] + 2, nm, 4.8, "#FFFFFF", "end", 700)
+    return pins
+
+
+def column_b():
+    card(472, 430, "#F0FDFA", "#99F6E4", "CIRCUIT B · STATION 1 (DEWATERING WEIGHT)", "#115E59")
+    a('<g transform="translate(472,318)">')
+    mg = mega_tft(18, 24)
+    caption(100, 176, "Arduino Mega 2560 + 2.4\" TFT shield", "mega_station1 · USB port 1 · 9600 baud")
+    hx = hx711_v(300, 26)
+    t(329, 140, "HX711 24-bit ADC", 7.5, "#0F172A", "middle", 700)
+    bt = tact_button(300, 170)
+    lc = load_cell(20, 210)
+    t(95, 262, "4-wire bar load cell", 9.5, "#0F172A", "middle", 700)
+
+    v5, p23, p22, p24, gnd = mg["5V"], mg["23"], mg["22"], mg["24"], mg["GND"]
+    wire([v5, (292, v5[1]), (292, hx["VCC"][1]), hx["VCC"]], W5, label="5V", lpos=(282, v5[1] - 1))
+    wire([p23, (286, p23[1]), (286, hx["SCK"][1]), hx["SCK"]], WS)
+    wire([p22, (p22[0], p22[1] + 3.3), (280, p22[1] + 3.3), (280, hx["DT"][1]), hx["DT"]], WS)
+    t(329, 18, "22 → DT · 23 → SCK", 7, WS, "middle", 700)
+    wire([p24, (p24[0], p24[1] + 3.3), (274, p24[1] + 3.3), (274, 160), (bt["a"][0], 160), bt["a"]], WS,
+         label="24 tare", lpos=(292, 152))
+    wire([gnd, (268, gnd[1])], WG)
+    wire([(268, gnd[1]), (268, hx["GND"][1]), hx["GND"]], WG)
+    wire([(268, gnd[1]), (268, 212), (bt["b"][0], 212), bt["b"]], WG, label="GND", lpos=(292, 212))
+    c(268, gnd[1], 3, WG)
     cx, cy = lc["cable"]
     for k, (nmk, col) in enumerate([("E+", W12), ("E−", "#111827"), ("A−", "#9CA3AF"), ("A+", "#16A34A")]):
         p = hx[nmk]
-        wire([(cx + k * 1.5, cy), (cx + k * 1.5, 300 - k * 5), (p[0], 300 - k * 5), p], col, sw=1.8)
-    t(hx["B−"][0] + 7, hx["B−"][1] + 14, "B± unused", 6.5, "#64748B", "middle")
-    d4, d5, d8 = mg["D4"], mg["D5"], mg["D8"]
-    wire([d4, (d4[0], 172), (bt["a"][0], 172), bt["a"]], WS, label="D4", lpos=(178, 172))
-    wire([d5, (d5[0], 164), (cb["a"][0], 164), cb["a"]], WS, label="D5", lpos=(250, 164))
-    wire([d8, (d8[0], 156), (ld["top"][0], 156), ld["top"]], WS, label="D8", lpos=(330, 156))
-    gnd_y = 330
-    wire([bt["b"], (bt["b"][0], gnd_y)], WG)
-    wire([cb["b"], (cb["b"][0], gnd_y)], WG)
-    wire([ld["bot"], (ld["bot"][0], gnd_y)], WG)
-    g2 = mg["TGND2"]
-    wire([(bt["b"][0], gnd_y), (420, gnd_y), (420, 2), (g2[0], 2), g2], WG, label="common GND",
-         lpos=(300, gnd_y))
-    notes(196, 344, 220, "Pins (control firmware)", [
-        ("D2 DT · D3 SCK · D4 restart · D5 sense · D8 LED", GREY),
-        ("Cell: red E+ · black E− · white A− · green A+", GREY),
+        wire([(cx + k * 1.5, cy), (cx + k * 1.5, 222 + k * 4), (372 + k * 5, 222 + k * 4), (372 + k * 5, p[1]), p],
+             col, sw=1.8)
+    notes(14, 272, 402, "Pins (mega_station1 · TFT build, as wired on the bench)", [
+        ("• HX711 DT → 22 · SCK → 23 · VCC/GND → 5V/GND at the double-header ends", GREY),
+        ("• Tare button: 24 → GND · TFT shield occupies pins 2–9 and A0–A4", GREY),
+        ("• Load cell: red E+ · black E− · white A− · green A+ · B± unused (confirm colours)", GREY),
     ], "#115E59")
-    notes(14, 404, 402, "Load-cell dewatering & flowless water accounting (D-04, D-30)", [
+    notes(14, 352, 402, "Load-cell dewatering & flowless water accounting (D-04, D-30)", [
         ("• Bench: one 4-wire bar cell bolted to base and tray plate.", GREY),
         ("• During DRAIN, bag weight drop (Δkg) credits water to the confirmed grade.", GREY),
         ("• Weight spikes filtered; sequence counter detects frozen telemetry.", GREY),
-        ("• No spare E-stop contact → jumper D5 to GND. Negative reading → swap A+/A−.", GREY),
+        ("• Negative reading under load → swap A+ and A−.", GREY),
     ], "#0F172A")
-    notes(14, 496, 402, "Protocol & Safety:", [
-        ("• USB serial (power + data from laptop hub USB port 1)", GREY),
-        ("• Frames: W <g> <seq>, BTN, ESTOP 0/1, FAULT ↔ H, ALARM, TARE", GREY),
-        ("• Field target: ESP32 node with identical message contract", GREY),
-        ("• Watchdog / boot safe state: alarm LED ON, manual D4 reset", RED),
+    notes(14, 446, 402, "Protocol & Safety:", [
+        ("• USB serial 9600 (power + data from laptop hub USB port 1)", GREY),
+        ("• Serial Monitor: t = tare, c<grams> = calibrate; paste the factor into the sketch", GREY),
+        ("• TFT shows bag weight, fill bar and calibration status", GREY),
+        ("• No E-stop sense or alarm LED in this build: the E-stop cut is hard-wired", RED),
     ])
     a("</g>")
 
@@ -801,6 +860,7 @@ DEFS = """
     <linearGradient id="pcbTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A9BA2"/><stop offset="1" stop-color="#027A80"/></linearGradient>
     <linearGradient id="pcbBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D63C9"/><stop offset="1" stop-color="#114BA3"/></linearGradient>
     <linearGradient id="pcbGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F8A43"/><stop offset="1" stop-color="#166B33"/></linearGradient>
+    <linearGradient id="pcbNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#172554"/></linearGradient>
     <linearGradient id="pcbBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26303D"/><stop offset="1" stop-color="#151B24"/></linearGradient>
     <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3F4F6"/><stop offset="0.5" stop-color="#C7CCD3"/><stop offset="1" stop-color="#9AA1AB"/></linearGradient>
     <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5E7EB"/><stop offset="0.5" stop-color="#CBD0D6"/><stop offset="1" stop-color="#A3AAB3"/></linearGradient>
@@ -821,7 +881,8 @@ def main(path):
     body = START + "\n  <!-- Generated by docs/circuits/gen_overall_layer2.py: realistic part models -->\n  " + \
         "\n  ".join(OUT) + "\n\n"
     out = src[:i] + body + src[m.start():]
-    if 'id="pcbTeal"' not in out:
+    if 'id="pcbNavy"' not in out:
+        out = re.sub(r"\n    <!-- Realistic part fills \(Layer 2\) -->.*?(?=  </defs>)", "\n", out, flags=re.S)
         out = out.replace("  </defs>", DEFS + "  </defs>", 1)
     open(path, "w", encoding="utf-8", newline="\n").write(out)
 

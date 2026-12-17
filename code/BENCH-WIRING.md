@@ -27,7 +27,7 @@
 | :--- | :--- | :--- |
 | **Laptop** (hub) | Local dashboard, grading, CSV log; later the batch state machine, per-grade water totals (weight from Mega + grade from Uno) and SMS alerts | — |
 | **NodeMCU** (pit node) | Drives the feed-pump relay; reads the level probe and stops the pump locally at the level line | Wi-Fi |
-| **Arduino Mega** (Station 1) | Reads load cells via HX711; operator restart button; E-stop sense; alarm LED | USB serial |
+| **Arduino Mega** (Station 1) | Reads the load cell via HX711 and shows weight on a 2.4" TFT shield; tare button | USB serial |
 | **Arduino Uno** (Station 2) | Reads the turbidity sensor; drives the servo that swings the outlet over the Grade A / B / C jars | USB serial |
 | **Neoway M590E** GSM modem | Offline SMS alerts via [`mineloop-sms`](gsm/README.md) | USB-serial adapter |
 
@@ -85,14 +85,16 @@ Set the adapter's logic-level switch or jumper to **3.3 V** if it has one.
 
 ## Arduino Mega — Station 1 (Dewatering)
 
-| Mega pin | Connects to |
+The bench Mega carries a 2.4" MCUFRIEND TFT shield, which plugs onto pins 2–9, A0–A4 and the power header. Everything else goes to the 2×18 double header at the far end. Mega pins are numbered 22, 23, 24 (no D prefix), as in [`mega_station1`](station1/mega_station1/mega_station1.ino).
+
+| Mega pin (double header) | Connects to |
 | :--- | :--- |
-| D2 | HX711 DT |
-| D3 | HX711 SCK |
-| 5V / GND | HX711 VCC / GND |
-| D4 | Operator restart button (to GND) |
-| D5 | E-stop sense contact (to GND). If the E-stop has no spare contact, jumper D5 to GND and rely on the hard-wired cut. |
-| D8 | Alarm LED through a 1 kΩ resistor |
+| 22 | HX711 DT |
+| 23 | HX711 SCK |
+| 5V (double-header end) / GND (other end) | HX711 VCC / GND |
+| 24 | Tare button (momentary, to GND) |
+
+This build has no E-stop sense input and no alarm LED; the E-stop protects the pumps through its hard-wired cut only.
 
 **Bench uses one 4-wire (full-bridge, bar-type) load cell** ([D-30](../docs/DECISIONS.md)): red → E+, black → E−, green → A+, white → A− on the HX711 (confirm the colours on the cell's label or datasheet; sellers differ). One end of the bar is bolted to the base, the tray plate sits on the other end. If a cell gives a negative reading under load, swap A+ and A−. A field build with several cells joins them into one bridge.
 
@@ -117,6 +119,6 @@ Circuit diagrams for every station: [`docs/circuits`](../docs/circuits/README.md
 - Every node goes to its safe state on its own if it hears nothing from the hub for longer than the configured watchdog timeout ([D-15](../docs/DECISIONS.md)):
   - NodeMCU: pump relay off.
   - Uno: outlet to **Grade C**.
-  - Mega: alarm LED on, report fault when the hub returns.
+  - Mega: keeps showing the weight; the hub flags it as stale.
 - On startup, every board starts in the safe state and waits for the hub.
-- Any fault needs a **manual operator restart** (Mega D4 button) before the batch continues.
+- Any fault needs a **manual operator restart** from the hub before the batch continues.

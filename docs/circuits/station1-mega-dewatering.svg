@@ -14,7 +14,7 @@
 <rect x="96" y="170" width="268" height="150" rx="8" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.6" stroke-dasharray="6 4"/>
 <text x="230.0" y="192" font-size="14" fill="#0F172A" text-anchor="middle" font-weight="700">2.4&quot; MCUFRIEND TFT shield</text>
 <text x="230.0" y="210" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">plugs straight onto the Mega header</text>
-<text x="230" y="236" font-size="12" fill="#3730A3" text-anchor="middle" font-weight="600">uses D2–D9 and A0–A4</text>
+<text x="230" y="236" font-size="12" fill="#3730A3" text-anchor="middle" font-weight="600">uses pins 2–9 and A0–A4</text>
 <text x="230" y="256" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">shows weight, bag fill and status</text>
 <text x="230" y="296" font-size="11" fill="#475569" text-anchor="middle" font-weight="400" font-style="italic">(no separate wiring)</text>
 <line x1="390" y1="400" x2="404" y2="400" stroke="#334155" stroke-width="2"/>
@@ -24,13 +24,13 @@
 <text x="382" y="438" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">GND</text>
 <circle cx="404" cy="434" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
 <line x1="390" y1="468" x2="404" y2="468" stroke="#334155" stroke-width="2"/>
-<text x="382" y="472" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D22</text>
+<text x="382" y="472" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">22</text>
 <circle cx="404" cy="468" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
 <line x1="390" y1="502" x2="404" y2="502" stroke="#334155" stroke-width="2"/>
-<text x="382" y="506" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D23</text>
+<text x="382" y="506" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">23</text>
 <circle cx="404" cy="502" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
 <line x1="390" y1="536" x2="404" y2="536" stroke="#334155" stroke-width="2"/>
-<text x="382" y="540" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">D24</text>
+<text x="382" y="540" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">24</text>
 <circle cx="404" cy="536" r="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
 <line x1="390" y1="570" x2="404" y2="570" stroke="#334155" stroke-width="2"/>
 <text x="382" y="574" font-size="12" fill="#0F172A" text-anchor="end" font-weight="600">GND </text>
@@ -95,7 +95,7 @@
 <path d="M817,545 L827,555 M817,555 L827,545" stroke="#94A3B8" stroke-width="2"/>
 <text x="850" y="538" font-size="11" fill="#64748B" text-anchor="start" font-weight="400">B−, B+ not used</text>
 <polyline points="404,536 470,536 470,690 500,690" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="452" y="529" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">D24 (INPUT_PULLUP)</text>
+<text x="452" y="529" font-size="11" fill="#2563EB" text-anchor="middle" font-weight="600">pin 24 (INPUT_PULLUP)</text>
 <circle cx="508" cy="690" r="3.5" fill="#FFF" stroke="#111" stroke-width="1.5"/>
 <circle cx="552" cy="690" r="3.5" fill="#FFF" stroke="#111" stroke-width="1.5"/>
 <line x1="500" y1="690" x2="505" y2="690" stroke="#2563EB" stroke-width="2.4"/>
@@ -120,7 +120,7 @@
 <text x="230.0" y="740" font-size="11" fill="#475569" text-anchor="middle" font-weight="400">USB-B: board power + serial 9600 baud</text>
 <rect x="840" y="100" width="400" height="203" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
 <text x="854" y="122" font-size="13" fill="#0F172A" text-anchor="start" font-weight="700">Wiring notes</text>
-<text x="854" y="142" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Pins follow the committed sketch (TFT build).</text>
+<text x="854" y="142" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Pins follow the bench build and its sketch (TFT shield).</text>
 <text x="854" y="159" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Load-cell colours vary by seller: confirm on the</text>
 <text x="866" y="176" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">cell&#x27;s label. Negative reading under load → swap A+/A−.</text>
 <text x="854" y="193" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Bolt one end of the bar to the base; the tray</text>
@@ -128,13 +128,13 @@
 <text x="854" y="227" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Serial 9600 baud, Newline: t = tare (tray empty),</text>
 <text x="866" y="244" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">c&lt;grams&gt; = calibrate with a known weight.</text>
 <text x="854" y="261" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Paste the printed factor into calibrationFactor.</text>
-<text x="854" y="278" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Button on D24 tares the scale.</text>
-<rect x="640" y="620" width="600" height="118" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
-<text x="654" y="642" font-size="13" fill="#92400E" text-anchor="start" font-weight="700">⚠ Doc mismatch to resolve</text>
-<text x="654" y="662" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• code/BENCH-WIRING.md lists HX711 on D2/D3, restart button D4,</text>
-<text x="666" y="679" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">E-stop sense D5 and alarm LED D8 (hub-control firmware).</text>
-<text x="654" y="696" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Those pins sit under the TFT shield, and this sketch has no</text>
-<text x="666" y="713" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">E-stop sense or alarm LED. Pick one and update the other doc.</text>
+<text x="854" y="278" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Button on pin 24 tares the scale.</text>
+<rect x="640" y="620" width="600" height="118" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="654" y="642" font-size="13" fill="#0F172A" text-anchor="start" font-weight="700">Mega pin numbering</text>
+<text x="654" y="662" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• Mega pins are numbered 22, 23, 24 on the double header (no D prefix).</text>
+<text x="654" y="679" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• 5V and GND come from the two ends of the double header, because</text>
+<text x="666" y="696" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">the TFT shield covers pins 2–9, A0–A4 and the power header.</text>
+<text x="654" y="713" font-size="11.5" fill="#1E293B" text-anchor="start" font-weight="400">• No E-stop sense or alarm LED in this build: the E-stop cut is hard-wired.</text>
 <text x="32" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="700">Wires:</text>
 <line x1="86" y1="820" x2="116" y2="820" stroke="#EA580C" stroke-width="3"/>
 <text x="124" y="824" font-size="12" fill="#334155" text-anchor="start" font-weight="400">5 V</text>
