@@ -15,6 +15,10 @@
 // Serial Monitor 9600 baud, line ending "Newline":
 //   t     -> tare (tray empty)
 //   c500  -> calibrate with 500 g on the tray (use your known weight)
+//   d     -> debug on/off: one [dbg] line per reading
+//   s     -> print a one-off status report
+//   ?     -> list the commands
+// Debug lines start with "[dbg]" so the hub's parser ignores them.
 
 #include "HX711.h"
 #include <Adafruit_GFX.h>
@@ -43,9 +47,60 @@ const float BAG_CAPACITY_G = 2000;
 HX711 scale;
 MCUFRIEND_kbv tft;
 
+int statusFor(float grams);
+
 long  lastShown   = -99999;
 int   lastStatus  = -1;
 bool  lastCalState = false;
+
+// ---------- debug ----------
+bool     debugOn   = false;
+uint16_t tftId     = 0;
+long     lastRaw   = 0;
+float    lastGrams = 0;
+unsigned long tareCount = 0;
+unsigned long readCount = 0;
+
+const char* const STATUS_NAMES[] = {"empty", "filling", "nearly full", "full"};
+
+int freeRam() {
+  extern int __heap_start, *__brkval;
+  int v;
+  return (int)&v - (__brkval == 0 ? (int)&__heap_start : (int)__brkval);
+}
+
+void printHelp() {
+  Serial.println(F("Commands (Newline line ending):"));
+  Serial.println(F("  t      tare (tray empty)"));
+  Serial.println(F("  c500   calibrate with a known weight in grams"));
+  Serial.println(F("  d      debug on/off"));
+  Serial.println(F("  s      status report"));
+  Serial.println(F("  ?      this list"));
+}
+
+void printStatus() {
+  bool calibrated = (calibrationFactor != 0);
+  Serial.println(F("[dbg] ---- status ----"));
+  Serial.print(F("[dbg] uptime_ms   = ")); Serial.println(millis());
+  Serial.print(F("[dbg] tft_id      = 0x")); Serial.println(tftId, HEX);
+  Serial.print(F("[dbg] hx711_ready = ")); Serial.println(scale.is_ready() ? F("yes") : F("no"));
+  Serial.print(F("[dbg] pins        = DT ")); Serial.print(DT_PIN);
+  Serial.print(F(", SCK ")); Serial.print(SCK_PIN);
+  Serial.print(F(", button ")); Serial.println(BUTTON_PIN);
+  Serial.print(F("[dbg] button      = ")); Serial.println(digitalRead(BUTTON_PIN) == LOW ? F("pressed") : F("released"));
+  Serial.print(F("[dbg] offset      = ")); Serial.println(scale.get_offset());
+  Serial.print(F("[dbg] cal_factor  = ")); Serial.println(calibrationFactor, 4);
+  Serial.print(F("[dbg] calibrated  = ")); Serial.println(calibrated ? F("yes") : F("no"));
+  Serial.print(F("[dbg] last_raw    = ")); Serial.println(lastRaw);
+  Serial.print(F("[dbg] last_grams  = ")); Serial.println(lastGrams, 1);
+  Serial.print(F("[dbg] bag_cap_g   = ")); Serial.println(BAG_CAPACITY_G, 0);
+  Serial.print(F("[dbg] state       = ")); Serial.println(STATUS_NAMES[calibrated ? statusFor(lastGrams) : 0]);
+  Serial.print(F("[dbg] tares       = ")); Serial.println(tareCount);
+  Serial.print(F("[dbg] readings    = ")); Serial.println(readCount);
+  Serial.print(F("[dbg] free_ram    = ")); Serial.println(freeRam());
+  Serial.print(F("[dbg] debug       = ")); Serial.println(debugOn ? F("on") : F("off"));
+  Serial.println(F("[dbg] ----------------"));
+}
 
 // ---------- display ----------
 void drawStatic() {
@@ -133,7 +188,12 @@ uint16_t colourFor(int status) {
 void doTare() {
   Serial.println(F("Taring... keep the tray empty"));
   scale.tare(20);
+  tareCount++;
   Serial.println(F("Tare done."));
+  if (debugOn) {
+    Serial.print(F("[dbg] new offset = "));
+    Serial.println(scale.get_offset());
+  }
   lastShown = -99999;   // force a screen refresh
 }
 
@@ -141,8 +201,10 @@ void setup() {
   Serial.begin(9600);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
+  Serial.println(F("MineLoop Station 1 (Mega TFT) starting"));
   uint16_t id = tft.readID();
   if (id == 0xD3D3) id = 0x9481;   // write-only shield fallback
+  tftId = id;
   tft.begin(id);
   tft.setRotation(1);              // landscape 320 x 240
   drawStatic();
@@ -163,20 +225,40 @@ void setup() {
   }
   if (calibrationFactor != 0) scale.set_scale(calibrationFactor);
   doTare();
-  Serial.println(F("Commands: t = tare, c500 = calibrate with 500 g"));
+  printHelp();
 }
 
 void loop() {
   if (Serial.available()) {
     String cmd = Serial.readStringUntil('\n');
     cmd.trim();
+    if (debugOn && cmd.length() > 0) {
+      Serial.print(F("[dbg] command = '"));
+      Serial.print(cmd);
+      Serial.println('\'');
+    }
     if (cmd == "t") {
       doTare();
+    } else if (cmd == "d") {
+      debugOn = !debugOn;
+      Serial.print(F("Debug "));
+      Serial.println(debugOn ? F("on") : F("off"));
+      if (debugOn) Serial.println(F("[dbg] ms, raw, delta, grams, state, button, loop_ms"));
+    } else if (cmd == "s") {
+      printStatus();
+    } else if (cmd == "?" || cmd == "h") {
+      printHelp();
     } else if (cmd.startsWith("c")) {
       float known = cmd.substring(1).toFloat();
-      if (known > 0) {
+      if (known <= 0) {
+        Serial.println(F("Usage: c<grams>, for example c500"));
+      } else {
         scale.set_scale(1.0);
         float reading = scale.get_value(20);
+        if (debugOn) {
+          Serial.print(F("[dbg] calibration reading = "));
+          Serial.println(reading, 1);
+        }
         if (abs(reading) < 100) {
           Serial.println(F("Reading barely changed - is the weight on the free end?"));
           if (calibrationFactor != 0) scale.set_scale(calibrationFactor);
@@ -188,25 +270,45 @@ void loop() {
           lastShown = -99999;
         }
       }
+    } else if (cmd.length() > 0) {
+      Serial.print(F("Unknown command '"));
+      Serial.print(cmd);
+      Serial.println(F("' - send ? for the list"));
     }
   }
 
   if (digitalRead(BUTTON_PIN) == LOW) {
     delay(30);
     if (digitalRead(BUTTON_PIN) == LOW) {
+      if (debugOn) Serial.println(F("[dbg] tare button pressed"));
       doTare();
       while (digitalRead(BUTTON_PIN) == LOW) {}
     }
   }
 
-  if (!scale.is_ready()) { delay(50); return; }
+  if (!scale.is_ready()) {
+    static unsigned long lastWarn = 0;
+    if (debugOn && millis() - lastWarn > 2000) {
+      Serial.println(F("[dbg] HX711 not ready"));
+      lastWarn = millis();
+    }
+    delay(50);
+    return;
+  }
 
+  unsigned long t0 = millis();
   bool calibrated = (calibrationFactor != 0);
-  float grams = calibrated ? scale.get_units(5) : 0;
+  // One averaged read serves both the weight and the debug line
+  long  raw   = scale.read_average(5);
+  long  delta = raw - scale.get_offset();
+  float grams = calibrated ? delta / scale.get_scale() : 0;
+  lastRaw = raw;
+  lastGrams = grams;
+  readCount++;
 
   if (!calibrated) {
     Serial.print(F("raw change from zero = "));
-    Serial.println((long)scale.get_value(5));
+    Serial.println(delta);
   } else {
     Serial.print(F("weight = "));
     Serial.print(grams, 0);
@@ -223,8 +325,23 @@ void loop() {
     lastCalState = calibrated;
   }
   if (status != lastStatus) {
+    if (debugOn) {
+      Serial.print(F("[dbg] state -> "));
+      Serial.println(STATUS_NAMES[status]);
+    }
     drawStatus(status);
     lastStatus = status;
+  }
+
+  if (debugOn) {
+    Serial.print(F("[dbg] "));
+    Serial.print(millis());        Serial.print(F(", "));
+    Serial.print(raw);             Serial.print(F(", "));
+    Serial.print(delta);           Serial.print(F(", "));
+    Serial.print(grams, 1);        Serial.print(F(", "));
+    Serial.print(STATUS_NAMES[status]); Serial.print(F(", "));
+    Serial.print(digitalRead(BUTTON_PIN) == LOW ? F("down") : F("up")); Serial.print(F(", "));
+    Serial.println(millis() - t0);
   }
 
   delay(250);
