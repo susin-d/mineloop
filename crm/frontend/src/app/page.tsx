@@ -1,333 +1,404 @@
-import Link from "next/link";
-import {
-  CheckCircle2,
-  Droplets,
-  Lock,
-  QrCode,
-  Radio,
-  ShieldCheck,
-  ShieldX,
-} from "lucide-react";
-import { PublicNav } from "@/components/PublicNav";
-import { ReleaseGateBadge } from "@/components/ReleaseGateBadge";
+// Public landing page (D-59). Layout follows the reference design the team chose;
+// all text, illustrations and the logo are MineLoop's own. Public page: describes what
+// MineLoop does, never how the dewatering-and-grading method works (patent caution, D-23).
+// Numbers inside the small product previews are marked "Sample".
 
-const GATE_STAGES = [
-  { stage: "Pressed" as const, note: "Lot code generated with binder suffix (-C / -G)" },
-  { stage: "Curing" as const, note: "Shade curing logged with recovered Grade B water" },
-  { stage: "PendingTest" as const, note: "Locked from dispatch until lab compression result" },
-  { stage: "Released" as const, note: "Pass recorded; product class assigned by strength" },
-  { stage: "Held" as const, note: "Fail recorded; permanently blocked from orders" },
-  { stage: "Dispatched" as const, note: "QR slip printed; WhatsApp and GSM SMS sent" },
-];
+import Link from "next/link";
+import { ArrowRight, ChevronRight, MoreHorizontal } from "lucide-react";
+import { MineLoopMark } from "@/components/AppShell";
+import { AerialSite, BigStack, Globe, HeroScene } from "@/components/landing/Illustrations";
+import { FeatureTabs, ProductCarousel } from "@/components/landing/Interactive";
+
+const serif = "font-[family-name:var(--font-serif)] italic font-normal tracking-normal";
+
+function Tag({ children, tone }: { children: React.ReactNode; tone: "green" | "pink" | "white" }) {
+  const cls =
+    tone === "green"
+      ? "bg-[#dff7e3] text-[#1f5130] ring-[#c3ecca]"
+      : tone === "pink"
+        ? "bg-[#f7dcf6] text-[#5d2a63] ring-[#efc6ee]"
+        : "bg-white text-[#3b3b46] ring-[#e4e1ea]";
+  return (
+    <span className={`inline-flex h-9 items-center rounded-full px-4 text-[12px] font-medium uppercase tracking-wide ring-1 ${cls}`}>
+      {children}
+    </span>
+  );
+}
+
+function SampleChip() {
+  return (
+    <span className="rounded-full bg-white/80 px-1.5 py-px text-[9px] uppercase tracking-wide text-[#6b6b78] ring-1 ring-[#e4e1ea]">
+      Sample
+    </span>
+  );
+}
+
+function LandingNav() {
+  const link = "whitespace-nowrap px-2 py-1.5 text-[12px] text-white/90 hover:text-white sm:px-3 sm:text-[13px]";
+  return (
+    <nav
+      aria-label="Main"
+      className="mx-auto flex h-12 w-fit items-center gap-0.5 rounded-full border border-white/35 bg-white/10 px-2 sm:gap-1 sm:px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md"
+    >
+      <a href="#top" className={link}>Home</a>
+      <span className="hidden h-1 w-1 rounded-full bg-white/50 sm:block" aria-hidden="true" />
+      <a href="#features" className={link}>Features</a>
+      <Link href="/" aria-label="MineLoop home" className="mx-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 shadow">
+        <MineLoopMark className="h-6 w-6" />
+      </Link>
+      <a href="#passport" className={link}>Passport</a>
+      <span className="hidden h-1 w-1 rounded-full bg-white/50 sm:block" aria-hidden="true" />
+      <Link href="/login" className={link}>Sign in</Link>
+    </nav>
+  );
+}
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#f4f2f7] text-[#1b1b22]">
-      <PublicNav />
+    <div id="top" className="min-h-screen bg-[#f1f1f3] text-[#141418]">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+        Skip to content
+      </a>
 
-      <main id="main-content">
-        {/* Screen 1: Hero — category-first H1, one architectural fact, live HTML product UI */}
-        <section className="flex min-h-[calc(100svh-64px)] items-center py-10 sm:py-14 lg:py-16">
-          <div className="ml-wrap">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="ml-enter space-y-6 lg:col-span-6">
-                <p className="font-mono-code text-xs font-semibold uppercase tracking-widest text-[#3b6fc4]">
-                  6 gated stages · 3 water grades · offline GSM fallback
-                </p>
-                <h1 className="ml-h1 text-[#1b1b22]">
-                  Traceability CRM for M-sand washing plants
-                </h1>
-                <p className="max-w-xl text-base leading-relaxed text-[#4f4f5b] sm:text-lg">
-                  Track settling-pit sludge from dewatering to compression-tested blocks. Enforce a
-                  database-level Quality Release Gate and issue public QR Block Passports buyers
-                  verify without logging in.
-                </p>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Link href="/login" className="ml-btn-primary">
-                    Sign in
-                  </Link>
-                </div>
+      {/* ------------------------------------------------------------------ hero */}
+      <header className="relative overflow-hidden bg-[linear-gradient(180deg,#2a6fd3_0%,#4b8ee0_28%,#8fbdeb_52%,#dfe7f1_74%,#f1f1f3_100%)]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_40%_at_50%_0%,rgba(255,255,255,0.18),transparent)]" />
+        <div className="relative pt-5">
+          <LandingNav />
+          <div className="mx-auto max-w-5xl px-5 pt-14 text-center text-white sm:pt-16">
+            <h1 className="text-[2.6rem] font-normal leading-[1.02] tracking-[-0.03em] sm:text-[4.2rem] lg:text-[5.1rem]">
+              Turn settling-pit sludge
+              <br />
+              into certified <span className={`${serif} text-[1.08em]`}>blocks</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-[15px] text-white/85 sm:text-base">
+              MineLoop recovers graded water from M-sand washing sludge, presses the cake into blocks,
+              and gives every lot a passport buyers can check.
+            </p>
+            <Link
+              href="/login"
+              className="mt-7 inline-flex h-12 items-center rounded-full bg-[#141418] px-7 text-[15px] text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] hover:bg-[#2a2a31]"
+            >
+              Open the CRM
+            </Link>
+          </div>
+
+          <div className="relative mx-auto mt-6 max-w-[1500px]">
+            <HeroScene className="block h-auto w-full" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#f1f1f3]" />
+
+            {/* floating preview: water split */}
+            <div className="absolute left-[6%] top-[2%] hidden w-[230px] rounded-[18px] border border-white/60 bg-white/55 p-3.5 shadow-[0_20px_50px_rgba(20,40,90,0.18)] backdrop-blur-md md:block lg:left-[9%]">
+              <div className="flex items-center justify-between text-[11px] text-[#2b2b33]">
+                <span>Water split</span>
+                <span className="flex items-center gap-1"><SampleChip /><MoreHorizontal className="h-3.5 w-3.5" /></span>
               </div>
+              <div className="mt-2 flex items-center gap-3">
+                <svg viewBox="0 0 42 42" className="h-24 w-24 -rotate-90" aria-hidden="true">
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#257de0" strokeWidth="6" strokeDasharray="62 38" />
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#00a888" strokeWidth="6" strokeDasharray="25 75" strokeDashoffset="-63" />
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f47230" strokeWidth="6" strokeDasharray="11 89" strokeDashoffset="-89" />
+                </svg>
+                <ul className="space-y-1.5 text-[11px]">
+                  <li><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#257de0]" />Grade A <b className="ml-1 font-medium">62%</b></li>
+                  <li><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#00a888]" />Grade B <b className="ml-1 font-medium">25%</b></li>
+                  <li><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#f47230]" />Grade C <b className="ml-1 font-medium">13%</b></li>
+                </ul>
+              </div>
+            </div>
 
-              {/* Live HTML app-frame showing the actual MineLoop CRM release gate UI */}
-              <div className="ml-enter lg:col-span-6">
-                <div className="overflow-hidden rounded-xl border border-[#d9d5e2] bg-white shadow-sm">
-                  <div className="flex items-center justify-between border-b border-[#ebe8f0] bg-[#f3f1f7] px-4 py-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#c4531e]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#00806a]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#1f6b48]" />
-                    </div>
-                    <span className="font-mono-code text-xs font-medium text-[#6b6b78]">
-                      mineloop-crm / blocks / release-gate
-                    </span>
-                    <span className="rounded bg-[#e5f4ec] px-2 py-0.5 font-mono-code text-[11px] font-semibold text-[#175438]">
-                      SHA-256 Active
-                    </span>
-                  </div>
-
-                  <div className="space-y-4 p-4 sm:p-5">
-                    <div className="grid grid-cols-3 gap-2.5 text-left">
-                      <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-3">
-                        <p className="text-[11px] font-semibold text-[#1d63b8]">Grade A Water</p>
-                        <p className="font-mono-code mt-1 text-base font-bold">Plant Wash</p>
-                      </div>
-                      <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-3">
-                        <p className="text-[11px] font-semibold text-[#00806a]">Grade B Water</p>
-                        <p className="font-mono-code mt-1 text-base font-bold">Block Curing</p>
-                      </div>
-                      <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-3">
-                        <p className="text-[11px] font-semibold text-[#c4531e]">Grade C Fail-Safe</p>
-                        <p className="font-mono-code mt-1 text-base font-bold">Recirculate</p>
-                      </div>
-                    </div>
-
-                    <div className="divide-y divide-[#ebe8f0] rounded-lg border border-[#ebe8f0]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3">
-                        <div>
-                          <p className="font-mono-code text-xs font-bold text-[#1b1b22]">
-                            ML-SITE-YYMMDD-01-G
-                          </p>
-                          <p className="text-xs text-[#6b6b78]">
-                            Geopolymer · Paver (IS 15658) · Lab Pass
-                          </p>
-                        </div>
-                        <ReleaseGateBadge status="Released" />
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3">
-                        <div>
-                          <p className="font-mono-code text-xs font-bold text-[#1b1b22]">
-                            ML-SITE-YYMMDD-02-C
-                          </p>
-                          <p className="text-xs text-[#6b6b78]">
-                            OPC Cement · Shade curing with Grade B water
-                          </p>
-                        </div>
-                        <ReleaseGateBadge status="PendingTest" />
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#fbeae7]/40 px-3.5 py-3">
-                        <div>
-                          <p className="font-mono-code text-xs font-bold text-[#1b1b22]">
-                            ML-SITE-YYMMDD-03-C
-                          </p>
-                          <p className="text-xs text-[#962f21]">
-                            Compression fail · Permanently blocked from dispatch
-                          </p>
-                        </div>
-                        <ReleaseGateBadge status="Held" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            {/* floating preview: a lot moving through the release gate */}
+            <div className="absolute right-[6%] top-[16%] hidden w-[280px] rounded-[18px] border border-white/60 bg-white/55 p-3.5 shadow-[0_20px_50px_rgba(20,40,90,0.18)] backdrop-blur-md md:block lg:right-[9%]">
+              <div className="flex items-center justify-between text-[11px] text-[#2b2b33]">
+                <span className="font-mono-code">ML-SITE-YYMMDD-01-G</span>
+                <SampleChip />
+              </div>
+              <div className="mt-2.5 flex h-7 gap-[3px]" aria-hidden="true">
+                {Array.from({ length: 26 }).map((_, i) => (
+                  <span key={i} className={`flex-1 rounded-full ${i < 16 ? "bg-gradient-to-b from-[#6b8ff0] to-[#4a6fe0]" : "bg-white/80"}`} />
+                ))}
+              </div>
+              <div className="mt-2 flex items-center justify-between text-[10px] text-[#4a4a55]">
+                <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#4a6fe0]" />Cured</span>
+                <span>Awaiting test next</span>
               </div>
             </div>
           </div>
+        </div>
+      </header>
+
+      <main id="main-content">
+        {/* ------------------------------------------------------ insights intro */}
+        <section id="features" className="mx-auto max-w-[1200px] px-5 pt-10 sm:pt-16">
+          <div className="flex gap-2">
+            <Tag tone="green">Traceability</Tag>
+            <Tag tone="pink">Offline-first</Tag>
+          </div>
+          <div className="mt-6 grid grid-cols-1 items-end gap-6 md:grid-cols-2">
+            <h2 className="text-[2.4rem] font-normal leading-[1.05] tracking-[-0.025em] sm:text-[3.4rem]">
+              Data-backed
+              <br />
+              sludge <span className={`${serif} text-[1.06em]`}>traceability</span>
+            </h2>
+            <p className="max-w-md text-[15px] leading-relaxed text-[#5b5b66] md:justify-self-end">
+              One record from the settling pit to the buyer&apos;s yard. The site hub logs each batch
+              and its water, the CRM holds every lot to a tested release, and each slip carries a QR
+              passport anyone can verify.
+            </p>
+          </div>
+          <div className="mt-10">
+            <FeatureTabs />
+          </div>
         </section>
 
-        {/* Screen 2: Quality Release Gate */}
-        <section
-          id="release-gate"
-          className="border-t border-[#ebe8f0] bg-white py-16 sm:py-24"
-        >
-          <div className="ml-wrap space-y-10">
-            <div className="max-w-2xl space-y-3">
-              <h2 className="ml-h2 text-[#1b1b22]">Quality Release Gate blocks untested lots</h2>
-              <p className="text-base leading-relaxed text-[#6b6b78]">
-                PostgreSQL triggers enforce every state transition. A lot cannot reach dispatch
-                without a recorded compression-strength Pass, and Held lots cannot be silently
-                re-edited into Released.
-              </p>
-            </div>
+        {/* -------------------------------------------------------- products */}
+        <section id="products" className="pt-24 sm:pt-32">
+          <div className="mx-auto max-w-3xl px-5 text-center">
+            <h2 className="text-[2.4rem] font-normal leading-[1.05] tracking-[-0.025em] sm:text-[3.6rem]">
+              Blocks made from
+              <br />
+              <span className={`${serif} text-[1.08em]`}>recovered sludge</span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-lg text-[17px] leading-relaxed text-[#5b5b66]">
+              Each product is graded by its own strength test and released lot by lot, never by
+              promise.
+            </p>
+          </div>
+          <div className="mt-6">
+            <ProductCarousel />
+          </div>
+        </section>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {GATE_STAGES.map((item, idx) => (
-                <div key={item.stage} className="ml-card p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-code text-xs font-bold text-[#6b6b78]">
-                      0{idx + 1}
-                    </span>
-                    <ReleaseGateBadge status={item.stage} />
+        {/* ---------------------------------------------------- close the loop */}
+        <section id="passport" className="mx-auto max-w-[1200px] px-5 pt-24 sm:pt-32">
+          <div className="relative overflow-hidden rounded-[30px] border border-white bg-[linear-gradient(180deg,#cfe5fb_0%,#dcdcf6_55%,#ece6f7_100%)] px-4 pb-4 pt-14 shadow-[0_30px_80px_rgba(60,40,110,0.1)] sm:px-5 sm:pt-20">
+            <div className="relative mx-auto max-w-4xl text-center">
+              <p className="relative z-0 text-[3rem] font-medium leading-none tracking-[-0.04em] sm:text-[5.6rem]">
+                Close the Loop on
+              </p>
+              <div className="relative z-0 mt-2 flex items-end justify-between px-2 sm:px-6">
+                <span className={`${serif} text-[3.4rem] leading-none text-[#2a5de8] sm:text-[6.2rem]`}>every</span>
+                <span className="text-[3rem] font-medium leading-none tracking-[-0.04em] sm:text-[5.6rem]">Batch</span>
+              </div>
+              <BigStack className="pointer-events-none absolute left-1/2 top-[48%] z-10 hidden w-[64%] -translate-x-1/2 sm:block" />
+              <BigStack className="mx-auto mt-6 block w-full sm:hidden" />
+            </div>
+            <div className="relative z-20 mt-10 grid grid-cols-1 gap-3 sm:mt-16 md:grid-cols-3">
+              {[
+                { t: "Graded water", b: "Litres per grade for every batch, so reuse is counted, not guessed.", href: "#features" },
+                { t: "Tested release", b: "No lot leaves the yard without a recorded strength pass on file.", href: "#features" },
+                { t: "Block passport", b: "A QR on every slip opens the lot's history for buyers and inspectors.", href: "/login" },
+              ].map((c) => (
+                <div key={c.t} className="rounded-[20px] border border-white bg-white/85 p-5 backdrop-blur sm:p-6">
+                  <h3 className="text-[1.45rem] tracking-tight">{c.t}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5b5b66]">{c.b}</p>
+                  <div className="mt-5 flex items-center justify-between border-t border-[#ebe8f0] pt-4">
+                    <span className="text-[15px]">Find more</span>
+                    <Link href={c.href} aria-label={`Find more: ${c.t}`} className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e4e1ea] bg-white">
+                      <ChevronRight className="h-4 w-4" />
+                    </Link>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#3b3b46]">{item.note}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Screen 3: QR Block Passport */}
-        <section id="passport" className="border-t border-[#ebe8f0] bg-[#f4f2f7] py-16 sm:py-24">
-          <div className="ml-wrap grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-6">
-              <h2 className="ml-h2 text-[#1b1b22]">
-                QR Block Passports buyers verify without login
-              </h2>
-              <p className="text-base leading-relaxed text-[#6b6b78]">
-                Every dispatch slip carries a unique QR code resolving to a read-only provenance
-                page. Buyers inspect parent-batch water recovery, lab strength certification,
-                provisional CO₂ estimates, and the full SHA-256 stage hash chain.
-              </p>
-              <ul className="space-y-2.5 pt-2 text-sm text-[#1b1b22]">
-                <li className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#1f6b48]" />
-                  Append-only StageRecords detect any retroactive tampering
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Droplets className="h-4 w-4 shrink-0 text-[#1d63b8]" />
-                  Shows Grade A, B, and C water recovery for the parent sludge batch
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <QrCode className="h-4 w-4 shrink-0 text-[#00806a]" />
-                  Server-rendered for fast mobile scans on quarry cellular networks
-                </li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="mx-auto max-w-md rounded-2xl border border-[#d9d5e2] bg-white p-5 sm:p-6">
-                <div className="flex items-center justify-between border-b border-[#ebe8f0] pb-3">
-                  <span className="font-mono-code text-xs font-bold text-[#3b6fc4]">
-                    MINELOOP QR PASSPORT
-                  </span>
-                  <ReleaseGateBadge status="Dispatched" />
-                </div>
-                <div className="mt-4 space-y-3">
-                  <p className="font-mono-code text-lg font-bold text-[#1b1b22]">
-                    ML-TN01-261208-01-G
-                  </p>
-                  <div className="flex items-center gap-2 rounded-lg border border-[#a8d8bf] bg-[#e5f4ec] px-3 py-2 text-xs font-semibold text-[#175438]">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    SHA-256 Stage Chain Verified (5 records)
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-lg bg-[#f4f2f7] p-3">
-                      <p className="text-[#6b6b78]">Product Line</p>
-                      <p className="mt-0.5 font-semibold">Geopolymer (-G)</p>
-                    </div>
-                    <div className="rounded-lg bg-[#f4f2f7] p-3">
-                      <p className="text-[#6b6b78]">Certified Class</p>
-                      <p className="mt-0.5 font-semibold">Paver (IS 15658)</p>
-                    </div>
-                  </div>
-                  <p className="font-mono-code truncate text-[11px] text-[#6b6b78]">
-                    hash: 9f4c82d1a0b3e7f4...c81e04b2
-                  </p>
-                </div>
-              </div>
-            </div>
+        {/* ------------------------------------------------------------- bento */}
+        <section id="crew" className="mx-auto max-w-[1200px] px-5 pt-24 sm:pt-32">
+          <div className="text-center">
+            <Tag tone="pink">For every site</Tag>
+            <h2 className="mt-6 text-[2.4rem] font-normal leading-[1.05] tracking-[-0.025em] sm:text-[3.6rem]">
+              Offline-first, every stage,
+              <br />
+              <span className={`${serif} text-[1.08em]`}>every buyer</span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-[#5b5b66]">
+              Quarries lose signal. The site hub keeps working, holds every record and sends buyer
+              updates by SMS, then syncs with the CRM when the network is back.
+            </p>
           </div>
-        </section>
 
-        {/* Screen 4: Offline Quarry Edge */}
-        <section id="edge" className="border-t border-[#ebe8f0] bg-white py-16 sm:py-24">
-          <div className="ml-wrap space-y-10">
-            <div className="max-w-2xl space-y-3">
-              <h2 className="ml-h2 text-[#1b1b22]">
-                Site hub sync built for quarry outages
-              </h2>
-              <p className="text-base leading-relaxed text-[#6b6b78]">
-                Remote M-sand plants lose internet without warning. The site hub buffers
-                telemetry in a local SQLite WAL queue, syncs idempotently when connectivity returns,
-                and sends buyer dispatch alerts over a Neoway M590 GSM modem.
+          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {/* unified dashboard */}
+            <article className="relative overflow-hidden rounded-[26px] border border-white bg-[linear-gradient(160deg,#ffffff_45%,#fdf0f4_100%)] p-7 shadow-sm">
+              <h3 className="text-[1.6rem] tracking-tight">One dashboard</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#5b5b66]">
+                Batches, water, lots, tests and orders for each site in one place.
               </p>
-            </div>
-
-            {/* 3-Lane Hardware-to-Cloud Diagram Card */}
-            <div className="ml-card p-6 sm:p-8">
-              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-3">
-                <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-[#3b6fc4]">
-                    <Radio className="h-5 w-5" />
-                    <span className="font-mono-code text-xs font-bold uppercase">Quarry Edge</span>
-                  </div>
-                  <p className="text-base font-bold">Site Hub + Local SQLite</p>
-                  <p className="text-xs leading-relaxed text-[#6b6b78]">
-                    Logs load-cell water volumes and turbidity health locally first. Fail-safe locks
-                    diverter to Grade C on any sensor fault.
-                  </p>
+              <div className="mt-6 rounded-[18px] border border-[#f0edf3] bg-white p-4 shadow-[0_12px_30px_rgba(60,40,110,0.06)]">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span>Water trend</span>
+                  <SampleChip />
                 </div>
+                <svg viewBox="0 0 240 90" className="mt-2 h-24 w-full" aria-hidden="true">
+                  <defs>
+                    <pattern id="lp-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="#e06aa0" strokeWidth="2.2" />
+                    </pattern>
+                  </defs>
+                  <path d="M5 60 L45 45 L85 52 L120 20 L160 40 L200 30 L235 45 L235 70 L200 62 L160 70 L120 50 L85 75 L45 66 L5 80Z" fill="url(#lp-hatch)" opacity="0.8" />
+                  <line x1="120" y1="12" x2="120" y2="86" stroke="#1b1b22" strokeDasharray="3 3" />
+                  {[[5, 60], [45, 45], [85, 52], [120, 20], [160, 40], [200, 30], [235, 45]].map(([x, y]) => (
+                    <circle key={x} cx={x} cy={y} r="2.5" fill="#1b1b22" />
+                  ))}
+                </svg>
+              </div>
+            </article>
 
-                <div className="flex flex-col items-center justify-center gap-3 text-center">
-                  <svg
-                    viewBox="0 0 220 40"
-                    className="h-10 w-full max-w-[220px]"
-                    aria-hidden="true"
-                  >
-                    <line
-                      x1="10"
-                      y1="14"
-                      x2="210"
-                      y2="14"
-                      stroke="#3b6fc4"
-                      strokeWidth="2.5"
-                      className="ml-flow-line"
-                    />
-                    <line
-                      x1="210"
-                      y1="28"
-                      x2="10"
-                      y2="28"
-                      stroke="#00806a"
-                      strokeWidth="2.5"
-                      className="ml-flow-line"
-                    />
-                  </svg>
-                  <p className="font-mono-code text-xs text-[#6b6b78]">
-                    Idempotent Telemetry Sync ↑ · GSM SMS Outbox ↓
+            {/* the crew */}
+            <article className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,#2b2b31,#17171c)] p-7 text-white shadow-[0_24px_60px_rgba(20,20,30,0.25)]">
+              <h3 className="text-[1.6rem] tracking-tight">Built for the crew</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
+                Operators, the QA lab and dispatch each see their own steps, with voice and photo
+                entry on site phones.
+              </p>
+              <div className="relative mx-auto mt-4 h-52 w-full max-w-[300px]">
+                <Globe className="absolute inset-x-6 top-0 h-56 w-auto" />
+                {[
+                  { t: "Plant operator", c: "right-2 top-4" },
+                  { t: "QA lab", c: "left-0 top-[42%]" },
+                  { t: "Dispatch", c: "right-4 bottom-2" },
+                ].map((p) => (
+                  <span key={p.t} className={`absolute ${p.c} rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[12px] backdrop-blur`}>
+                    {p.t}
+                  </span>
+                ))}
+              </div>
+            </article>
+
+            {/* tall: circular site */}
+            <article className="relative row-span-2 flex min-h-[520px] flex-col overflow-hidden rounded-[26px] border border-white bg-white shadow-sm">
+              <div className="relative z-10 px-7 pt-7 text-center">
+                <Tag tone="white">Circular</Tag>
+                <h3 className="mt-4 text-[1.75rem] leading-tight tracking-tight">
+                  Clean water.
+                  <br />
+                  Stronger blocks.
+                </h3>
+                <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-[#5b5b66]">
+                  Sludge that used to fill pits comes back as reusable water and building material.
+                </p>
+              </div>
+              <div className="relative mt-4 flex-1">
+                <div className="absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-white to-transparent" />
+                <AerialSite className="absolute inset-0 h-full w-full" />
+                {[
+                  { t: "Grade A water", c: "left-[12%] top-[28%]" },
+                  { t: "Released", c: "right-[10%] top-[40%]" },
+                  { t: "Awaiting test", c: "left-[18%] top-[62%] text-base" },
+                ].map((p) => (
+                  <span key={p.t} className={`absolute z-20 ${p.c} rounded-full bg-white/90 px-3 py-1 text-[13px] shadow`}>
+                    {p.t}
+                  </span>
+                ))}
+              </div>
+            </article>
+
+            {/* wide: one pit to a plant */}
+            <article className="relative overflow-hidden rounded-[26px] border border-white bg-[radial-gradient(90%_120%_at_0%_100%,#ffe0a8_0%,transparent_60%),radial-gradient(80%_100%_at_100%_0%,#f2c4e6_0%,transparent_60%),linear-gradient(120deg,#fff4e2,#f8dcea)] p-7 shadow-sm md:col-span-2">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div className="flex flex-col">
+                  <h3 className="text-[1.6rem] leading-tight tracking-tight">
+                    From one settling pit
+                    <br />
+                    to a whole plant
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#5b5b66]">
+                    Start on a single bench, then add sites. Each site has its own hub, its own
+                    lot codes and its own team, all in one CRM.
                   </p>
+                  <Link href="/login" className="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#141418] px-5 text-sm text-white hover:bg-[#2a2a31] sm:mt-auto">
+                    Open the CRM <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
-
-                <div className="rounded-lg border border-[#ebe8f0] bg-[#f4f2f7] p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-[#1b1b22]">
-                    <Lock className="h-5 w-5" />
-                    <span className="font-mono-code text-xs font-bold uppercase">
-                      Cloud CRM + Alerts
-                    </span>
+                <div className="relative h-60">
+                  <div className="absolute inset-x-0 top-0 rotate-[5deg] rounded-[18px] border border-white bg-white/80 p-4 shadow-[0_16px_40px_rgba(120,60,90,0.15)] backdrop-blur">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-mono-code">ML-SITE-YYMMDD-02-C</span>
+                      <span className="flex items-center gap-1.5"><span className="rounded-full bg-[#fdeedd] px-1.5 text-[10px] text-[#b35a14]">Curing</span><SampleChip /></span>
+                    </div>
+                    <div className="mt-3 flex h-7 gap-[3px]" aria-hidden="true">
+                      {Array.from({ length: 24 }).map((_, i) => (
+                        <span key={i} className={`flex-1 rounded-full ${i < 19 ? "bg-gradient-to-b from-[#4fd18b] to-[#22b46a]" : "bg-[#eeeef2]"}`} />
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[10px] text-[#6b6b78]">
+                      <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#22b46a]" />Cured
+                      <span className="ml-3 mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#d6d6dd]" />Remaining
+                    </p>
                   </div>
-                  <p className="text-base font-bold">FastAPI + Neon Postgres</p>
-                  <p className="text-xs leading-relaxed text-[#6b6b78]">
-                    Multi-site RBAC, HttpOnly session security, WhatsApp Cloud API or wa.me links,
-                    and GSM 03.38 SMS queued back to the hub modem.
-                  </p>
+                  <div className="absolute inset-x-2 top-36 rotate-[5deg] rounded-[18px] border border-white/70 bg-white/60 p-4 opacity-80 shadow-sm backdrop-blur">
+                    <div className="flex items-center justify-between text-[11px] text-[#6b6b78]">
+                      <span className="font-mono-code">ML-SITE-YYMMDD-03-G</span>
+                      <span>Pressed</span>
+                    </div>
+                    <div className="mt-3 flex h-6 gap-[3px]" aria-hidden="true">
+                      {Array.from({ length: 24 }).map((_, i) => (
+                        <span key={i} className={`flex-1 rounded-full ${i < 9 ? "bg-gradient-to-b from-[#8aa6f3] to-[#5b7fe8]" : "bg-[#eeeef2]"}`} />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            </article>
           </div>
         </section>
       </main>
 
-      {/* Combined Closing CTA & Footer */}
-      <footer className="border-t border-[#ebe8f0] bg-[#1b1b22] py-16 text-[#f4f2f7]">
-        <div className="ml-wrap space-y-12">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-xl space-y-3">
-              <h2 className="ml-h2 text-white">Run your quarry on verified batch records</h2>
-              <p className="text-sm leading-relaxed text-[#cfcbd8] sm:text-base">
-                Sign in to review production, check lot releases, and manage dispatch.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/login"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#4a4a56] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2a2a33]"
-              >
-                Sign in
-              </Link>
-            </div>
+      {/* ---------------------------------------------------------------- footer */}
+      <footer className="mx-auto max-w-[1200px] px-5 pb-10 pt-24">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="flex items-center gap-2">
+              <MineLoopMark className="h-8 w-8" />
+              <span className="text-[1.6rem] tracking-tight">MineLoop</span>
+            </Link>
+            <p className="mt-4 max-w-[220px] text-sm leading-relaxed text-[#4a4a55]">
+              From settling pit to certified block.
+            </p>
           </div>
-
-          <div className="flex flex-col justify-between gap-4 border-t border-[#2e2e38] pt-6 text-xs text-[#a9a7b4] sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2">
-              <ShieldX className="h-4 w-4 text-[#1f6b48]" />
-              <span>MineLoop CRM · Closed-Loop M-Sand Sludge Recycling</span>
+          {[
+            {
+              h: "Product",
+              l: [
+                ["Water grading", "#features"],
+                ["Release gate", "#features"],
+                ["Block passports", "#passport"],
+                ["Products", "#products"],
+              ],
+            },
+            {
+              h: "For sites",
+              l: [
+                ["Offline site hub", "#crew"],
+                ["Roles and teams", "#crew"],
+                ["Sign in", "/login"],
+              ],
+            },
+            {
+              h: "MineLoop",
+              l: [
+                ["How it works", "#features"],
+                ["Back to top", "#top"],
+              ],
+            },
+          ].map((col) => (
+            <div key={col.h}>
+              <p className="text-[15px] font-medium">{col.h}</p>
+              <ul className="mt-4 space-y-3 text-sm text-[#5b5b66]">
+                {col.l.map(([t, href]) => (
+                  <li key={t}>
+                    <Link href={href} className="hover:text-[#141418]">{t}</Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex flex-wrap items-center gap-5">
-              <Link href="/login" className="hover:text-white">
-                Sign in
-              </Link>
-              <span>ops@mineloop.example</span>
-            </div>
-          </div>
+          ))}
+        </div>
+        <div className="mt-14 flex flex-col gap-2 border-t border-[#e2e1e6] pt-6 text-xs text-[#8a8a95] sm:flex-row sm:justify-between">
+          <span>Figures in the small previews are sample data, not measurements.</span>
+          <span>© 2026 MineLoop</span>
         </div>
       </footer>
     </div>
