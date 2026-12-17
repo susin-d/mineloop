@@ -4,6 +4,15 @@
 
 ---
 
+## Ask MineLoop (2026-12-17)
+
+D-76 adds chat to localhost and signed-in CRM pages. CRM tests and type checking passed. Hub compiled with no Rust tests. Checked the shared panel with simulated replies at mobile and desktop widths. Next, configure GEMINI_API_KEY separately on both servers and verify a non-sensitive question on each.
+
+
+## CRM layout (2026-12-17)
+
+The workspace spans the viewport on tablets and desktops (D-76). Next, check the signed-in dashboard on a wide display after deployment.
+
 ## Firmware actions (2026-12-17)
 
 Show code and Upload code are available in local USB monitor mode (D-75). Compile checks passed for the local sketches, including the separately edited Mega sketch. Simulated USB and CLI checks passed. No board was flashed. Next, confirm board wiring and compatibility before any authorized [supervised upload](../code/hub/README.md#supervised-firmware-upload).
