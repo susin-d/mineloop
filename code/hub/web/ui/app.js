@@ -34,6 +34,10 @@ function parts() {
   const list = state.components.filter(
     (c) => !el("filter").value || c.status === el("filter").value,
   );
+  if (state.ports.some((port) => port.station === "GSM")) {
+    const modem = new Set(["GSM modem", "SIM status", "Signal strength", "Network registration"]);
+    list.sort((a, b) => Number(modem.has(b.name)) - Number(modem.has(a.name)));
+  }
   el("parts").replaceChildren(
     ...list.map((c) => {
       let box = make("article", ""),
@@ -108,7 +112,8 @@ function render(s) {
   document.body.classList.remove("stale");
   put("notice", "");
   const live = [s.link, s.mega.link, s.pit.link].filter(Boolean).length;
-  put("mode", s.disconnected ? "USB · READ ONLY" : "BENCH · LOCAL");
+  const gsm = s.ports.some((port) => port.station === "GSM");
+  put("mode", s.disconnected ? (gsm ? "USB · GSM STATUS" : "USB · READ ONLY") : "BENCH · LOCAL");
   const count = (k) => s.components.filter((x) => x.status === k).length;
   const bad = s.fault || count("Fault") || count("Offline"),
     warn = count("Warning") || count("Unknown");

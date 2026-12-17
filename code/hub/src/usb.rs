@@ -1,4 +1,4 @@
-//! USB inventory and receive-only telemetry. Never writes to a port.
+//! USB inventory and receive-only telemetry. Only explicitly assigned GSM adapters receive status queries.
 //! Port of the former `code/bench/hub/usb_monitor.py`.
 
 use std::collections::{BTreeMap, HashMap};
@@ -160,6 +160,7 @@ struct Device {
     station: String,
     description: String,
     assignment: String,
+    gsm_capable: bool,
     identity: Identity,
     status: String,
 }
@@ -172,6 +173,7 @@ pub struct Monitor {
     pub assignments: BTreeMap<String, String>,
     pub retry: BTreeMap<String, f64>,
     pub error: String,
+    gsm_revision: u64,
 }
 
 impl Monitor {
@@ -179,6 +181,7 @@ impl Monitor {
         Monitor {
             configured,
             devices: vec![],
+            gsm_revision: 0,
             assignments: BTreeMap::new(),
             retry: BTreeMap::new(),
             error: "Scanning USB ports".into(),
@@ -192,11 +195,22 @@ impl Monitor {
         if !disconnected || !self.devices.iter().any(|d| d.port == port) {
             return false;
         }
+        if station == "GSM" {
+            if !self.devices.iter().any(|d| d.port == port && d.gsm_capable)
+                || self
+                    .assignments
+                    .iter()
+                    .any(|(p, s)| p != port && s == "GSM")
+            {
+                return false;
+            }
+            self.gsm_revision += 1;
+        }
         match station {
             "Auto" => {
                 self.assignments.remove(port);
             }
-            "Pit" | "Mega" | "Uno" | "Ignore" => {
+            "Pit" | "Mega" | "Uno" | "GSM" | "Ignore" => {
                 self.assignments.insert(port.into(), station.into());
             }
             _ => return false,
@@ -242,6 +256,7 @@ impl Monitor {
                         .get(&p.device)
                         .cloned()
                         .unwrap_or_else(|| "Auto".into()),
+                    gsm_capable: identify(p).is_empty(),
                     identity: p.identity(),
                     status: String::new(),
                 }
@@ -252,7 +267,9 @@ impl Monitor {
             *counts.entry(d.station.clone()).or_default() += 1;
         }
         for d in &mut self.devices {
-            d.status = if d.station == "Ignore" {
+            d.status = if d.station == "GSM" {
+                "Status checks"
+            } else if d.station == "Ignore" {
                 "Ignored"
             } else if d.station.is_empty() {
                 "Unassigned"
@@ -285,10 +302,20 @@ impl Monitor {
                     "station": d.station,
                     "description": d.description,
                     "assignment": d.assignment,
+                    "gsmCapable": d.gsm_capable,
                     "status": status,
                 })
             })
             .collect()
+    }
+
+    fn gsm_target(&self) -> Option<(String, Identity, u64)> {
+        self.devices
+            .iter()
+            .find(|d| {
+                d.station == "GSM" && self.assignments.get(&d.port).is_some_and(|s| s == "GSM")
+            })
+            .map(|d| (d.port.clone(), d.identity.clone(), self.gsm_revision))
     }
 
     /// Ports to listen on: port -> (station, identity).
@@ -447,10 +474,42 @@ impl Listener {
     }
 }
 
+// Run outside the hub lock and station reader. The SMS sender has priority.
+fn query_gsm(port: &str, identity: &Identity) -> Value {
+    use mineloop_gsm::{lock, modem, open};
+    let unavailable = |reason: &str| json!({"port": port, "reason": reason});
+    let Ok(_guard) = lock::acquire(Duration::ZERO) else {
+        return unavailable("Modem lock unavailable");
+    };
+    if !list_ports().is_ok_and(|ports| {
+        ports
+            .iter()
+            .any(|p| p.device == port && p.identity() == *identity && identify(p).is_empty())
+    }) {
+        return unavailable("Adapter unavailable");
+    }
+    let baud = std::env::var("MINELOOP_SMS_BAUD")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(9600);
+    let Ok(mut serial) = open(port, baud) else {
+        return unavailable("Port busy or unavailable");
+    };
+    let Ok(status) = modem::status(&mut serial) else {
+        return unavailable("Modem I/O error");
+    };
+    let mut report = status.to_json(epoch());
+    report["port"] = json!(port);
+    report
+}
+
 /// Scan every 2 s; in read-only mode also listen. Runs forever.
 pub fn run(hub: &Mutex<Hub>, opener: &Opener) {
     let mut listener = Listener::new();
     let mut next_scan = 0.0;
+    let mut next_check = 0.0;
+    let mut selected = None;
+    let mut check: Option<std::thread::JoinHandle<Value>> = None;
     loop {
         if mono() >= next_scan {
             let found = list_ports();
@@ -471,6 +530,34 @@ pub fn run(hub: &Mutex<Hub>, opener: &Opener) {
         let disconnected = hub.lock().map(|h| h.center.disconnected).unwrap_or(false);
         if disconnected {
             listener.listen(hub, opener);
+            if let Ok(mut h) = hub.lock() {
+                let target = h.monitor.as_ref().and_then(Monitor::gsm_target);
+                if target != selected {
+                    selected = target;
+                    h.center.gsm = selected
+                        .as_ref()
+                        .map(|(port, _, _)| json!({"port": port, "reason": "Checking modem"}));
+                    next_check = 0.0;
+                    // Discard results from a previous assignment.
+                    check = None;
+                }
+                if check.as_ref().is_some_and(|task| task.is_finished())
+                    && let Some(task) = check.take()
+                {
+                    h.center.gsm = Some(
+                        task.join()
+                            .unwrap_or_else(|_| json!({"reason": "Status check failed"})),
+                    );
+                }
+                if let Some((port, identity, _)) = &selected
+                    && check.is_none()
+                    && mono() >= next_check
+                {
+                    let (port, identity) = (port.clone(), identity.clone());
+                    check = Some(std::thread::spawn(move || query_gsm(&port, &identity)));
+                    next_check = mono() + 15.0;
+                }
+            }
         }
         std::thread::sleep(Duration::from_millis(if listener.any_open() {
             50

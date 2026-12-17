@@ -320,6 +320,11 @@ async fn dispatch(app: &App, ip: IpAddr, secure: bool, req: Request) -> Response
                 return status(StatusCode::FORBIDDEN);
             }
             let null = Value::Null;
+            if payload.get("station").and_then(Value::as_str) == Some("GSM")
+                && payload.get("confirmStatus").and_then(Value::as_bool) != Some(true)
+            {
+                return status(StatusCode::BAD_REQUEST);
+            }
             let ok = h.monitor.as_mut().is_some_and(|m| {
                 m.assign(
                     true,

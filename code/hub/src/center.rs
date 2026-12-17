@@ -110,6 +110,7 @@ pub struct Center {
     pub previous: BTreeMap<String, String>,
     pub history: History,
     pub mode: &'static str,
+    pub gsm: Option<Value>,
     pub metrics: Option<Metrics>,
     pub saved: f64,
     /// Set when history or a log could not be written.
@@ -179,6 +180,7 @@ impl Center {
             previous: BTreeMap::new(),
             history,
             mode,
+            gsm: None,
             metrics: None,
             saved: 0.0,
             storage_failed: false,

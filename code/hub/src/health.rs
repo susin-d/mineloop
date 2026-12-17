@@ -280,15 +280,24 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
         p.unknown("Manual reading", "No grade requested");
     }
 
-    // Passive report written by `mineloop-sms status`. Never take the modem's port.
-    let modem = read_json(&c.root.join("modem.json")).filter(|m| {
-        m.get("at")
-            .and_then(Value::as_f64)
-            .is_some_and(|t| 0.0 < t && t <= now)
+    // A dashboard assignment takes precedence over the external status file.
+    let modem = c.gsm.clone().or_else(|| {
+        read_json(&c.root.join("modem.json")).filter(|m| {
+            m.get("at")
+                .and_then(Value::as_f64)
+                .is_some_and(|t| 0.0 < t && t <= now)
+        })
     });
+    let source = c
+        .gsm
+        .as_ref()
+        .and_then(|m| m["port"].as_str())
+        .map(|port| format!("{port} · "))
+        .unwrap_or_default();
     let stamp = modem.as_ref().and_then(|m| m["at"].as_f64());
     for (key, name) in [
         ("connected", "GSM modem"),
+        ("sim_ready", "SIM status"),
         ("registered", "Network registration"),
         ("signal", "Signal strength"),
         ("delivered", "SMS delivery"),
@@ -299,12 +308,28 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
             .cloned()
             .unwrap_or(Value::Null);
         match (key, &value) {
+            ("connected" | "registered" | "sim_ready", Value::Bool(b)) => {
+                let detail = match (key, b) {
+                    ("connected", true) => "Responding",
+                    ("connected", false) => "No AT response",
+                    ("registered", true) => "Registered",
+                    ("registered", false) => "Not registered",
+                    (_, true) => "Ready",
+                    (_, false) => "Not ready",
+                };
+                p.add(
+                    name,
+                    if *b { "Healthy" } else { "Warning" },
+                    &format!("{source}{detail}"),
+                    None,
+                );
+            }
             ("signal", Value::Number(n)) if n.as_u64().is_some_and(|v| v <= 31) => {
                 let v = n.as_u64().unwrap_or(0);
                 p.add(
                     name,
                     if v == 0 { "Warning" } else { "Healthy" },
-                    &format!("CSQ {v} / 31"),
+                    &format!("{source}CSQ {v} / 31"),
                     None,
                 );
             }
@@ -317,7 +342,15 @@ pub fn inspect(center: &mut Center, sample: bool) -> Vec<Value> {
                 );
             }
             _ => {
-                p.unknown(name, "No modem report");
+                let reason = modem
+                    .as_ref()
+                    .and_then(|m| m["reason"].as_str())
+                    .unwrap_or("No modem report");
+                if key == "delivered" {
+                    p.unknown(name, "No delivery report");
+                } else {
+                    p.unknown(name, &format!("{source}{reason}"));
+                }
                 continue;
             }
         }

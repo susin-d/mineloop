@@ -1,6 +1,6 @@
 //! MineLoop bench hub for the laptop and the Raspberry Pi.
 //!
-//! * `--port none`: read-only USB monitor (default from the launchers).
+//! * `--port none`: USB monitor with optional operator-confirmed GSM queries.
 //! * otherwise: authenticated bench mode with heartbeats to the Uno and Mega.
 //!
 //! See `code/hub/README.md`.
@@ -75,9 +75,12 @@ impl Lan {
 #[derive(Parser, Debug)]
 #[command(version, about = "MineLoop bench hub (laptop and Raspberry Pi)")]
 struct Cli {
-    /// Uno serial port; `none` starts the read-only USB monitor
+    /// Uno serial port; `none` starts the USB monitor
     #[arg(long, env = "UNO_PORT")]
     port: Option<String>,
+    /// Leave this port unopened at USB monitor startup (repeatable)
+    #[arg(long)]
+    ignore_usb: Vec<String>,
     /// Mega serial port
     #[arg(long, env = "MEGA_PORT")]
     mega: Option<String>,
@@ -427,7 +430,15 @@ fn run(cli: Cli, code: Option<PathBuf>, data: PathBuf, builds: Builds) -> Result
     let app = Arc::new(App {
         hub: Mutex::new(Hub {
             center,
-            monitor: (!practice).then(|| Monitor::new(configured)),
+            monitor: (!practice).then(|| {
+                let mut monitor = Monitor::new(configured);
+                if monitor_only {
+                    for port in &cli.ignore_usb {
+                        monitor.assignments.insert(port.clone(), "Ignore".into());
+                    }
+                }
+                monitor
+            }),
         }),
         builds,
         password,

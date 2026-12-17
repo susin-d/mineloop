@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+mineloop-gsm = { path = "../gsm" }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
 axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

@@ -25,13 +25,29 @@ export function tools(el, api, make, clock) {
         if (s.disconnected) {
           const pick = make("select", "", "push");
           pick.setAttribute("aria-label", "Station for " + p.port);
-          for (const label of ["Auto", "Pit", "Mega", "Uno", "Ignore"])
+          const roles = ["Auto", "Pit", "Mega", "Uno"];
+          if (p.gsmCapable) roles.push("GSM");
+          roles.push("Ignore");
+          for (const label of roles)
             pick.add(new Option(label, label));
           pick.value = p.assignment;
           pick.onchange = async () => {
+            const gsm = pick.value === "GSM";
+            if (gsm && s.ports.some((other) => other.port !== p.port && other.assignment === "GSM")) {
+              pick.value = p.assignment;
+              el("feedback").textContent = "Release the existing GSM port first.";
+              return;
+            }
+            if (gsm && !confirm(
+              "Is " + p.port + " connected to the GSM modem? Start AT status checks every 15 seconds for SIM, signal and network registration. No SMS will be sent. Choose Ignore to stop."
+            )) {
+              pick.value = p.assignment;
+              return;
+            }
             pick.disabled = true;
             try {
-              await api("api/usb", { port: p.port, station: pick.value });
+              await api("api/usb", { port: p.port, station: pick.value, confirmStatus: gsm });
+              el("feedback").textContent = "";
             } catch (e) {
               pick.value = p.assignment;
               el("feedback").textContent = e.message;

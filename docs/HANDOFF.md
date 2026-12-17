@@ -4,6 +4,10 @@
 
 ---
 
+## GSM status (2026-12-17)
+
+Overview supports a confirmed GSM assignment for a generic USB adapter (D-70). Verified the dropdown and Health fields locally and simulated assignment, status and release. No live AT queries or SMS were sent. Next, after operator confirmation, check the actual modem using the [USB monitor instructions](../code/hub/README.md#usb-monitor).
+
 ## USB connections (2026-12-17)
 
 Verified that only Overview serves the USB connections section (D-69). Use Overview for port assignments and Signals for traffic. The station view checks below remain pending for live data.

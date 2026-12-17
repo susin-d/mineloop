@@ -24,7 +24,7 @@ For the Pi, build on the Pi itself with the same commands (Raspberry Pi OS 64-bi
 
 | Mode | Command | What it does |
 | :--- | :--- | :--- |
-| USB monitor | `mineloop-hub --port none` or double-click [`start_hub.bat`](start_hub.bat) | Read-only. Scans USB serial ports every 2 s and shows what each board reports. Sends nothing to any board. |
+| USB monitor | `mineloop-hub --port none` or double-click [`start_hub.bat`](start_hub.bat) | Scans USB every 2 s. Station monitoring is receive-only. GSM queries require a confirmed assignment. |
 | Bench | `mineloop-hub --port COM17 --mega COM14` | Controls Station 2 and the pit pump. Needs local grade limits, `MINELOOP_OPERATOR_PASSWORD` (12+ characters) and `PIT_KEY`. Starts locked; reset at the hub. Add `--pit-uno <port>` to run the pit through the [Uno backup](../station3/README.md#uno-backup--if-the-nodemcu-is-not-working) over USB instead of the NodeMCU. |
 | Firmware check | `mineloop-hub --check-firmware all` | Compile-checks the Mega, Uno, NodeMCU and Uno pit backup sketches with `arduino-cli` and exits. Never uploads. |
 
@@ -36,7 +36,9 @@ Leave `CUTOFF_VERIFIED` unset until a qualified person has checked the independe
 
 ### USB monitor
 
-Recognised Uno and Mega USB IDs and boards named NodeMCU are assigned automatically. Generic adapters such as the CH340 may be the GSM modem: set them to **Ignore**, or assign them to Pit, Mega or Uno with the selector on Overview, Health or Signals. If two ports claim one station, the hub listens to neither until one is ignored. Assignments clear when a device is removed or the hub restarts. Opening a port can reset some boards, so use this only on an isolated bench and stop the hub before handing ports to another program.
+Recognised Uno and Mega USB IDs and boards named NodeMCU are assigned automatically. Assign generic adapters on Overview under USB connections. Choose Ignore to release a port. Use `--ignore-usb COM14` to skip a port from startup (repeatable). If two ports claim one station, the hub listens to neither until one is ignored. Assignments clear when a device is removed or the hub restarts. Opening a port can reset some boards, so use this only on an isolated bench and stop the hub before handing ports to another program.
+
+**GSM status** — Confirm which generic adapter connects to the modem. CH340 identifies the adapter only. Select GSM for that port and confirm to start AT status checks every 15 seconds. Health shows modem response, SIM readiness, network registration and signal strength (CSQ). The hub uses the shared modem lock and the process environment variable `MINELOOP_SMS_BAUD` (default 9600). Only one modem can be selected. Ignore stops future checks. A check already underway may finish. While assigned, this report replaces the external modem.json view. This does not send SMS or configure CRM delivery.
 
 ## Data folder
 
