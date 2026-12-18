@@ -274,7 +274,7 @@ def load_cell(x, y):
     for hx in (x + 12, x + 26, x + W - 26, x + W - 12):
         c(hx, y + H / 2, 4, "#4B5563", "#1F2937", 0.6)
     r(x + 58, y + 5, 34, H - 10, "#F8FAFC", "#CBD5E1", 4, 0.8)                # epoxy over strain gauges
-    t(x + 75, y + 16, "5 kg", 6, "#6B7280", "middle", 700)
+    t(x + 75, y + 16, "20 kg", 6, "#6B7280", "middle", 700)
     ln(x + 40, y + H, x + 40, y + H + 10, "#4B5563", 6)                        # fixed-end bolt
     r(x - 6, y + H + 10, 64, 8, "#94A3B8", "#475569", 1, 0.8)
     r(x + 92, y - 10, 64, 8, "#94A3B8", "#475569", 1, 0.8)

@@ -581,7 +581,7 @@
   <circle cx="144.0" cy="223.0" r="4" fill="#4B5563" stroke="#1F2937" stroke-width="0.6"/>
   <circle cx="158.0" cy="223.0" r="4" fill="#4B5563" stroke="#1F2937" stroke-width="0.6"/>
   <rect x="78.0" y="215.0" width="34.0" height="16.0" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.8"/>
-  <text x="95.0" y="226.0" font-size="6" fill="#6B7280" text-anchor="middle" font-weight="700">5 kg</text>
+  <text x="95.0" y="226.0" font-size="6" fill="#6B7280" text-anchor="middle" font-weight="700">20 kg</text>
   <line x1="60.0" y1="236.0" x2="60.0" y2="246.0" stroke="#4B5563" stroke-width="6"/>
   <rect x="14.0" y="246.0" width="64.0" height="8.0" rx="1" fill="#94A3B8" stroke="#475569" stroke-width="0.8"/>
   <rect x="112.0" y="200.0" width="64.0" height="8.0" rx="1" fill="#94A3B8" stroke="#475569" stroke-width="0.8"/>

@@ -4,7 +4,7 @@
 // TFT shield: plugs straight onto the Mega (uses pins 2-9 and A0-A4).
 // HX711 -> Mega (far end, long double header):
 //   VCC -> 5V,  GND -> GND,  DT -> pin 22,  SCK -> pin 23
-// Load cell -> HX711: red E+, black E-, white A-, green A+   (B-, B+ empty)
+// Load cell (20 kg) -> HX711: red E+, black E-, white A-, green A+   (B-, B+ empty)
 // Optional: push button between pin 24 and GND = tare.
 //
 // Libraries (Tools -> Manage Libraries):
@@ -185,7 +185,8 @@ void drawWeight(float grams, bool calibrated, long delta) {
     return;
   }
   long g = (long)(grams + (grams >= 0 ? 0.5 : -0.5));
-  tft.setTextSize(7);
+  // Four characters fit at size 7 in portrait; the 20 kg cell can need more
+  tft.setTextSize(g > 9999 || g < -999 ? 5 : 7);
   tft.setCursor(14, 76);
   tft.print(g);
   tft.setTextSize(3);

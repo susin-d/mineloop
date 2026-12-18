@@ -76,7 +76,7 @@ Parts in hand for the bench prototype ([D-12](../docs/DECISIONS.md)). Wiring is 
 | **NodeMCU** | Pit node: feed-pump relay and level probe | `Active` |
 | **Arduino Mega** | Station 1: load cells via HX711, restart button, E-stop sense, alarm LED | `Active` |
 | **Arduino Uno** | Station 2: turbidity sensor and outlet servo | `Active` (availability to confirm) |
-| **Load Cell + HX711 Amplifier** | Bag weight for dewatering progress and water accounting. Bench: one 4-wire bar-type cell ([D-30](../docs/DECISIONS.md)). | `Active` |
+| **Load Cell + HX711 Amplifier** | Bag weight for dewatering progress and water accounting. Bench: one 20 kg 4-wire bar-type cell ([D-30](../docs/DECISIONS.md)). | `Active` |
 | **Analog Turbidity Sensor Module** | Bench water grading | `Active` (model to confirm) |
 | **SG90 Servo** | Swings the outlet tube over Grade A / B / C jars | `Active` |
 | **Relay Module** | Switches the feed pump | `Active` |
