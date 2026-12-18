@@ -4,6 +4,10 @@
 
 ---
 
+## Station 2 standalone outlet and pump sketch (2026-12-18)
+
+[`uno_outlet_pump`](../code/station2/uno_outlet_pump/uno_outlet_pump.ino) drives the outlet servo and filtrate pump from the Serial Monitor without the hub. It compiles for the Uno and its command logic was checked in a PC simulation; it has not been run on the board. Next: check the jar angles (45/90/135, versus 30/90/150 in `uno_grader`) on the bench.
+
 ## Station circuit diagrams (2026-12-17)
 
 Station 1 pins settled from the bench photo: the Mega runs the TFT build, with HX711 DT on 22, SCK on 23, VCC/GND from the double-header 5V and GND ends, and the tare button on 24. Mega pins have no D prefix, and there is no E-stop sense or alarm LED. BENCH-WIRING.md, the station1 README and both circuit sheets now say this. In the hub's USB monitor, assign the Mega's port to **Mega TFT** (9600 baud); the plain **Mega** assignment expects the older 115200-baud control firmware.
