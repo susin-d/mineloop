@@ -92,7 +92,7 @@ function nowIso(offsetMin = 0): string {
 export function defaultDemoState(): CrmDemoState {
   const nowSec = Math.floor(Date.now() / 1000);
   return {
-    enabled: false,
+    enabled: true,
     autoDrift: true,
     site: {
       code: "ML-01",
@@ -221,7 +221,8 @@ export function getDemoState(): CrmDemoState {
 }
 
 export function isDemoEnabled(): boolean {
-  return getDemoState().enabled;
+  // Standalone demo mode: always disconnected from backend.
+  return true;
 }
 
 export function saveDemoState(next: CrmDemoState): CrmDemoState {
@@ -859,4 +860,84 @@ export function demoCreateOrder(payload: { buyer_id: string; block_ids: string[]
     d.lots.Dispatched += payload.block_ids.length;
   });
   return order;
+}
+
+export function demoPublicPassport(qrToken: string) {
+  const st = getDemoState();
+  const lot =
+    demoBlocks().find((b) => b.qr_token === qrToken) ??
+    demoBlocks().find((b) => b.status === "Released") ??
+    demoBlocks()[0];
+  const now = new Date().toISOString();
+  return {
+    lot_code: lot?.lot_code ?? "ML-01-L101",
+    status: lot?.status ?? "Released",
+    site_code: st.site.code,
+    site_name: st.site.name,
+    site_district: st.site.district,
+    batch_code: "B-101",
+    production_date: now.slice(0, 10),
+    product_line_code: "G",
+    binder_type: "geopolymer",
+    product_line_name: "Geopolymer Block",
+    product_class: lot?.product_class ?? "Paver_IS15658",
+    quantity: lot?.quantity ?? 120,
+    press_force_kn: lot?.press_force_kn ?? "800",
+    avg_mass_kg: lot?.avg_mass_kg ?? "3.4",
+    avg_density_kg_m3: lot?.avg_density_kg_m3 ?? "2100",
+    grade_b_curing_confirmed: true,
+    water_recovery: {
+      grade_a_litres: String(st.water.gradeA),
+      grade_b_litres: String(st.water.gradeB),
+      grade_c_litres: String(st.water.gradeC),
+      failsafe_events: 0,
+      sample_count: 18,
+    },
+    quality_verification: {
+      id: "demo-qt-passport",
+      site_id: DEMO_SITE_ID,
+      block_id: lot?.id ?? "demo-lot-released-1",
+      tested_at: nowIso(120),
+      outcome: "Pass" as const,
+      assigned_product_class: lot?.product_class ?? "Paver_IS15658",
+      compression_mpa: "31.2",
+      moisture_pct: "4.1",
+      lab_certificate_key: null,
+      proof_ref: "DEMO-CERT-001",
+      notes: "Sample demo test record",
+    },
+    co2_estimate: null,
+    chain_verified: true,
+    chain_errors: [],
+    stage_records: [
+      {
+        seq_no: 1,
+        stage: "Pressed" as const,
+        recorded_at: nowIso(60 * 24 * 8),
+        evidence_photo_key: null,
+        payload_json: { press_force_kn: "800" },
+        prev_hash: "GENESIS",
+        record_hash: "demo-hash-001",
+      },
+      {
+        seq_no: 2,
+        stage: "Curing" as const,
+        recorded_at: nowIso(60 * 24 * 7),
+        evidence_photo_key: null,
+        payload_json: { grade_b_water: true },
+        prev_hash: "demo-hash-001",
+        record_hash: "demo-hash-002",
+      },
+      {
+        seq_no: 3,
+        stage: "Released" as const,
+        recorded_at: nowIso(120),
+        evidence_photo_key: null,
+        payload_json: { outcome: "Pass" },
+        prev_hash: "demo-hash-002",
+        record_hash: "demo-hash-003",
+      },
+    ],
+    delivery_code: "DLV-501",
+  };
 }

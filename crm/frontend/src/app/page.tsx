@@ -48,7 +48,7 @@ function LandingNav() {
       </Link>
       <a href="#passport" className={link}>Passport</a>
       <span className="hidden h-1 w-1 rounded-full bg-white/50 sm:block" aria-hidden="true" />
-      <Link href="/login" className={link}>Sign in</Link>
+      <Link href="/dashboard" className={link}>Open Demo</Link>
     </nav>
   );
 }
@@ -76,7 +76,7 @@ export default function LandingPage() {
               and gives every lot a passport buyers can check.
             </p>
             <Link
-              href="/login"
+              href="/dashboard"
               className="mt-7 inline-flex h-12 items-center rounded-full bg-[#141418] px-7 text-[15px] text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] hover:bg-[#2a2a31]"
             >
               Open the CRM
@@ -187,7 +187,7 @@ export default function LandingPage() {
               {[
                 { t: "Graded water", b: "Litres per grade for every batch, so reuse is counted, not guessed.", href: "#features" },
                 { t: "Tested release", b: "No lot leaves the yard without a recorded strength pass on file.", href: "#features" },
-                { t: "Block passport", b: "A QR on every slip opens the lot's history for buyers and inspectors.", href: "/login" },
+                { t: "Block passport", b: "A QR on every slip opens the lot's history for buyers and inspectors.", href: "/dashboard" },
               ].map((c) => (
                 <div key={c.t} className="rounded-[20px] border border-white bg-white/85 p-5 backdrop-blur sm:p-6">
                   <h3 className="text-[1.45rem] tracking-tight">{c.t}</h3>
@@ -308,7 +308,7 @@ export default function LandingPage() {
                     Start on a single bench, then add sites. Each site has its own hub, its own
                     lot codes and its own team, all in one CRM.
                   </p>
-                  <Link href="/login" className="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#141418] px-5 text-sm text-white hover:bg-[#2a2a31] sm:mt-auto">
+                  <Link href="/dashboard" className="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#141418] px-5 text-sm text-white hover:bg-[#2a2a31] sm:mt-auto">
                     Open the CRM <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -373,7 +373,7 @@ export default function LandingPage() {
               l: [
                 ["Offline site hub", "#crew"],
                 ["Roles and teams", "#crew"],
-                ["Sign in", "/login"],
+                ["Open demo", "/dashboard"],
               ],
             },
             {

@@ -30,45 +30,26 @@ import {
   demoNotificationConfig,
   demoOrders,
   demoProductLines,
+  demoPublicPassport,
   demoRecordQualityTest,
   demoSites,
   isDemoEnabled,
 } from "./demoStore";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  (process.env.NEXT_PUBLIC_API_PROXY === "1" ? "" : "http://localhost:8000");
-
-function authHeaders(): HeadersInit {
-  if (typeof window === "undefined") return {};
-  const token = window.localStorage.getItem("mineloop_jwt");
-  const devEmail = window.localStorage.getItem("mineloop_dev_email");
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  } else if (devEmail) {
-    headers["X-Dev-User-Email"] = devEmail;
-  }
-  return headers;
-}
+const DEMO_USER: AuthUser = {
+  id: "demo-user-001",
+  email: "demo@mineloop.local",
+  full_name: "Demo Operator",
+  is_org_admin: true,
+  is_super_admin: false,
+  memberships: { "demo-site-001": "OrgAdmin" },
+};
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const resp = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...authHeaders(),
-      ...(init?.headers || {}),
-    },
-    cache: "no-store",
-  });
-  if (!resp.ok) {
-    const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
-    throw new Error(errBody.detail || `Request failed (${resp.status})`);
-  }
-  if (resp.status === 204) return undefined as T;
-  return resp.json() as Promise<T>;
+  // Standalone demo mode: frontend is disconnected from the backend.
+  void path;
+  void init;
+  throw new Error("Demo mode: backend is disconnected.");
 }
 
 export interface AuthUser {
@@ -83,79 +64,56 @@ export interface AuthUser {
 export type ManagedUser = Omit<AuthUser, "is_org_admin"> & { active: boolean };
 
 export const crmApi = {
-  ask: (message: string) => apiFetch<{ answer: string }>("/api/v1/assistant", {
-    method: "POST", body: JSON.stringify({ message }),
+  ask: async (message: string) => ({
+    answer: `Demo mode is active (backend disconnected). You asked: "${message}". All KPIs, batches, block lots, and site hub readings shown here are local sample data.`,
   }),
-  stt: async (audio: Blob): Promise<{ transcript: string; language?: string | null }> => {
-    const resp = await fetch(`${API_BASE}/api/v1/assistant/stt`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": audio.type || "audio/webm",
-        ...authHeaders(),
-      },
-      body: audio,
-      cache: "no-store",
-    });
-    if (!resp.ok) {
-      const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
-      throw new Error(errBody.detail || `STT request failed (${resp.status})`);
-    }
-    return resp.json() as Promise<{ transcript: string; language?: string | null }>;
+  stt: async (_audio: Blob): Promise<{ transcript: string; language?: string | null }> => {
+    void _audio;
+    throw new Error("Voice STT is disabled in standalone demo mode.");
   },
-  tts: async (text: string): Promise<Blob> => {
-    const resp = await fetch(`${API_BASE}/api/v1/assistant/tts`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        ...authHeaders(),
-      },
-      body: JSON.stringify({ text }),
-      cache: "no-store",
-    });
-    if (!resp.ok) {
-      const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
-      throw new Error(errBody.detail || `TTS request failed (${resp.status})`);
-    }
-    return resp.blob();
+  tts: async (_text: string): Promise<Blob> => {
+    void _text;
+    throw new Error("Voice TTS is disabled in standalone demo mode.");
   },
-  users: () => apiFetch<ManagedUser[]>("/api/v1/admin/users"),
-  changeAccess: (id: string, change: { active: boolean } | { role: string | null }, site?: string) =>
-    apiFetch<void>(`/api/v1/admin/users/${id}${site ? "?site_id=" + site : ""}`, {
-      method: "PATCH", headers: { "X-Admin-Action": "access" }, body: JSON.stringify(change),
-    }),
-  createSite: (data: Pick<Site, "site_code" | "name" | "district" | "state">) =>
-    apiFetch<Site>("/api/v1/sites", { method: "POST", body: JSON.stringify(data) }),
-  // First-party Auth (HttpOnly session cookies)
-  signup: (payload: {
-    full_name: string;
-    email: string;
-    password: string;
-    role: string;
-    site_code?: string;
-    site_name?: string;
-    district?: string;
-    state?: string;
-  }) =>
-    apiFetch<{ user: AuthUser }>("/api/v1/auth/signup", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  login: (payload: { email: string; password: string }) =>
-    apiFetch<{ user: AuthUser }>("/api/v1/auth/login", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  logout: () =>
-    apiFetch<{ status: string }>("/api/v1/auth/logout", {
-      method: "POST",
-    }),
-  me: () => apiFetch<{ user: AuthUser }>("/api/v1/auth/me"),
+  users: async (): Promise<ManagedUser[]> => [
+    {
+      id: DEMO_USER.id,
+      email: DEMO_USER.email,
+      full_name: DEMO_USER.full_name,
+      is_super_admin: false,
+      memberships: DEMO_USER.memberships,
+      active: true,
+    },
+  ],
+  changeAccess: async (id: string, change: { active: boolean } | { role: string | null }, site?: string): Promise<void> => {
+    void id;
+    void change;
+    void site;
+  },
+  createSite: async (data: Pick<Site, "site_code" | "name" | "district" | "state">): Promise<Site> => ({
+    id: `demo-site-${Date.now()}`,
+    site_code: data.site_code,
+    name: data.name,
+    district: data.district,
+    state: data.state,
+    active: true,
+    created_at: new Date().toISOString(),
+  }),
+  // Auth bypassed in standalone demo mode
+  signup: async (_payload?: Record<string, unknown>) => {
+    void _payload;
+    return { user: DEMO_USER };
+  },
+  login: async (_payload?: { email: string; password: string }) => {
+    void _payload;
+    return { user: DEMO_USER };
+  },
+  logout: async () => ({ status: "ok" }),
+  me: async () => ({ user: DEMO_USER }),
 
   // Public (zero login)
-  getPublicPassport: (qrToken: string) =>
-    apiFetch<PublicPassport>(`/api/v1/public/passports/${encodeURIComponent(qrToken)}`),
+  getPublicPassport: async (qrToken: string): Promise<PublicPassport> =>
+    demoPublicPassport(qrToken),
 
   // Sites & Config
   listSites: () =>

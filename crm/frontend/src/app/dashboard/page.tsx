@@ -122,21 +122,10 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(280px,0.34fr)_minmax(0,1fr)]">
-        {/* Left: site feed (hub events), pinned to viewport height on desktop */}
-        <div className="order-2 xl:sticky xl:top-5 xl:order-1 xl:h-[calc(100dvh-2.5rem)] xl:max-h-[780px]">
-          <SiteFeed
-            feed={data?.feed ?? []}
-            hubsOnline={data?.hubs_online ?? 0}
-            hubsTotal={data?.hubs_total ?? 0}
-            faultsOnly={faultsOnly}
-            onToggleFaults={() => setFaultsOnly((v) => !v)}
-          />
-        </div>
-
-        {/* Right: greeting, KPIs, charts */}
-        <div className="order-1 min-w-0 space-y-5 xl:order-2">
-          <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
+      <div className="grid grid-cols-1 items-stretch gap-3.5 xl:grid-cols-[minmax(0,1fr)_minmax(310px,0.34fr)]">
+        {/* Left: greeting, KPIs, charts */}
+        <div className="min-w-0 space-y-3.5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="text-[2rem] font-medium leading-tight tracking-tight sm:text-[2.35rem]">
                 {greeting()}
@@ -177,7 +166,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
             <KpiCard
               title="Reusable water"
               value={data ? fmtL(reusable) : "—"}
@@ -207,9 +196,9 @@ export default function DashboardPage() {
             </KpiCard>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[1.5fr_1fr]">
-            <div className="min-w-0 space-y-5">
-              <section className="ml-card p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-3.5 2xl:grid-cols-[1.5fr_1fr]">
+            <div className="min-w-0 space-y-3.5">
+              <section className="ml-card p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-[1.05rem] font-medium">Water graded</h2>
@@ -233,7 +222,7 @@ export default function DashboardPage() {
                 <div className="mt-4">{data && <WaterWeekChart key={days} days={data.water_by_day} />}</div>
               </section>
 
-              <section className="ml-card p-5 sm:p-6">
+              <section className="ml-card p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-[1.05rem] font-medium">Waiting for a strength test</h2>
                   <Link href="/blocks" className="ml-btn-secondary text-sm">
@@ -269,7 +258,7 @@ export default function DashboardPage() {
               </section>
             </div>
 
-            <section className="ml-card flex flex-col p-5 sm:p-6">
+            <section className="ml-card flex flex-col p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[1.05rem] font-medium">Lot pipeline</h2>
                 <span className="rounded-full border border-[#ebe8f0] px-3 py-1.5 text-xs text-[#6b6b78]">
@@ -307,6 +296,17 @@ export default function DashboardPage() {
               </p>
             </section>
           </div>
+        </div>
+
+        {/* Right: MineLoop AI chat, filling viewport height with no wasted gap */}
+        <div className="xl:sticky xl:top-3 xl:h-[calc(100dvh-1.5rem)]">
+          <SiteFeed
+            feed={data?.feed ?? []}
+            hubsOnline={data?.hubs_online ?? 0}
+            hubsTotal={data?.hubs_total ?? 0}
+            faultsOnly={faultsOnly}
+            onToggleFaults={() => setFaultsOnly((v) => !v)}
+          />
         </div>
       </div>
     </AppShell>

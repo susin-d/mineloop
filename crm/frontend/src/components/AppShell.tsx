@@ -168,14 +168,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     try {
       await crmApi.logout();
     } catch {
-      // ignore network error on sign out
+      // ignore error
     }
-    document.cookie = "mineloop_auth_hint=; Path=/; Max-Age=0; SameSite=Lax";
-    router.push("/login");
+    router.push("/");
     router.refresh();
   };
 
   useEffect(() => {
+    if (pathname === "/dashboard") return;
     if (userName) return mountAssistant(crmApi.ask, "CRM " + (NAV_ITEMS.find(
       item => pathname === item.href || pathname.startsWith(item.href + "/")
     )?.label ?? "workspace"), { stt: crmApi.stt, tts: crmApi.tts });
@@ -186,7 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="ml-workspace min-h-screen max-md:pb-24">
       <div className="px-3 md:px-0">
-        <div className="md:ml-frame md:flex md:gap-5 md:pr-5 print:block">
+        <div className="md:ml-frame md:flex md:gap-3.5 md:pr-3.5 print:block">
           <header className="no-print sticky top-0 z-30 -mx-3 flex h-[var(--ml-nav-h)] items-center justify-between gap-3 bg-[#f4f2f7]/80 px-3 backdrop-blur md:mx-0 md:h-dvh md:min-h-[400px] md:w-20 md:shrink-0 md:flex-col md:justify-start md:border-r md:border-[#ebe8f0] md:bg-transparent md:py-4 md:backdrop-blur-none lg:w-48 lg:px-3.5">
             <Link href="/dashboard" aria-label="MineLoop" onClick={handleBrandClick} className="flex min-h-[40px] shrink-0 items-center gap-2.5 px-1">
               <MineLoopMark className="h-8 w-8" />
@@ -310,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main id="main-content" className="min-w-0 flex-1 pt-3 md:py-5 md:pb-20">
+          <main id="main-content" className="min-w-0 flex-1 pt-3 md:py-3.5">
             {children}
           </main>
         </div>
